@@ -72,6 +72,35 @@ Reducir riesgo operativo y técnico en cuatro ejes:
   - `ObservApp/appsettings.Local.json`
   - `ObservApp.Web/appsettings.Local.json`
 
+### 6) Continuación del plan (fase funcional)
+- **Exportación ICS** desde Historial:
+  - botón de exportación global y por sesión,
+  - generación de `.ics` vía `IObservationCalendarExportService`,
+  - guardado multiplataforma con `IFileSaveService`.
+- **Nuevas calculadoras disponibles**:
+  - Resolución (`/calculadoras/resolucion`),
+  - Escala de placa (`/calculadoras/escala-placa`),
+  - servicios dedicados + tests unitarios.
+- **Mejoras de mapa**:
+  - nueva capa base nocturna (NASA night lights) en `ObsMap`.
+- **Avisos de eclipse (web)**:
+  - programación de notificaciones del navegador para contactos futuros,
+  - integrado en la calculadora de tiempos de eclipse.
+- **Paginación UI**:
+  - Historial (10 elementos por página),
+  - Gestión de ubicaciones (10 elementos por página).
+- **Offline/sync base para observaciones**:
+  - `SupabaseService` mantiene caché en memoria y la usa como fallback ante fallo remoto.
+- **Migración gradual a DateTimeOffset**:
+  - propiedades puente `DateOffset/CreatedAtOffset/UpdatedAtOffset` en `ObservationSession`.
+- **Migrations Supabase**:
+  - guía de bootstrap desde cero `Documentacion/Supabase/BOOTSTRAP_MIGRATIONS.md`,
+  - migración de verificación `20261130100000_bootstrap_schema_verification.sql`.
+- **CI quality gate**:
+  - ampliado a `CS0618,CS8602` en workflows principales.
+- **Test de integración autenticado opcional**:
+  - `SupabaseServiceAuthenticatedIntegrationTests` (se activa por variables de entorno).
+
 ---
 
 ## Validación ejecutada
@@ -83,9 +112,9 @@ Reducir riesgo operativo y técnico en cuatro ejes:
 - `npm test` en `api/`
 
 Resultado final en sesión:
-- .NET tests: **268/268**
+- .NET tests: **279/279**
 - API tests: **6/6**
-- Builds Web/Windows: **correctos**
+- Builds Shared/Web.Client/Web/MAUI/Android: **correctos**
 
 ---
 
