@@ -1960,6 +1960,9 @@
   <data name="Obs_Error_NotAuthenticated" xml:space="preserve">
     <value>Utente non autenticato.</value>
   </data>
+  <data name="Obs_Error_Generic" xml:space="preserve">
+    <value>Impossibile completare l'operazione di osservazione. Riprova.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>Permesso di localizzazione negato.</value>
   </data>

@@ -1,6 +1,7 @@
 namespace ObservApp.Shared.Services;
 
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using Supabase.Gotrue;
 using Supabase.Gotrue.Interfaces;
 using AppStrings = ObservApp.Resources.Strings.App;
@@ -18,6 +19,7 @@ public sealed class AuthService : IAuthService
 	private readonly SupabaseClient _supabase;
 	private readonly IAuthSessionStore _sessionStore;
 	private readonly IStringLocalizer<AppStrings> _l;
+	private readonly ILogger<AuthService> _logger;
 	private readonly SemaphoreSlim _initializeLock = new(1, 1);
 	private bool _initialized;
 
@@ -35,11 +37,13 @@ public sealed class AuthService : IAuthService
 	public AuthService(
 		SupabaseClient supabase,
 		IAuthSessionStore sessionStore,
-		IStringLocalizer<AppStrings> localizer)
+		IStringLocalizer<AppStrings> localizer,
+		ILogger<AuthService> logger)
 	{
 		_supabase = supabase;
 		_sessionStore = sessionStore;
 		_l = localizer;
+		_logger = logger;
 	}
 
 	public async Task<bool> SignUpAsync(string email, string password)
@@ -347,6 +351,7 @@ public sealed class AuthService : IAuthService
 
 	private void SetErrorFromException(Exception ex)
 	{
+		_logger.LogWarning(ex, "Error en flujo de autenticación de Supabase.");
 		var key = MapAuthErrorKey(ex.Message) ?? "Auth_Error_Generic";
 		_lastErrorKey = key;
 		LastError = _l[key];

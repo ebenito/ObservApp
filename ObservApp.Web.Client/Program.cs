@@ -80,7 +80,13 @@ var syncfusionKey =
 	string.Empty;
 
 if (!string.IsNullOrEmpty(syncfusionKey))
+{
 	Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
+}
+else
+{
+	Console.WriteLine("[Startup][WARN] SyncfusionLicenseKey vacío; la UI de Syncfusion puede fallar en ejecución.");
+}
 
 builder.Services.AddSyncfusionBlazor();
 builder.Services.AddLocalization();

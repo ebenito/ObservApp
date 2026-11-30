@@ -1960,6 +1960,9 @@
   <data name="Obs_Error_NotAuthenticated" xml:space="preserve">
     <value>Пользователь не вошёл в систему.</value>
   </data>
+  <data name="Obs_Error_Generic" xml:space="preserve">
+    <value>Не удалось завершить операцию наблюдений. Попробуйте ещё раз.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>Доступ к геолокации запрещён.</value>
   </data>

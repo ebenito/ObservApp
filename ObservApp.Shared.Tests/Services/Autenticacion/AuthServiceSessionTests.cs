@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
 using ObservApp.Shared.Services;
 using Supabase.Gotrue;
 using Xunit;
@@ -32,7 +33,7 @@ public sealed class AuthServiceSessionTests
 		};
 
 		var client = new Supabase.Client("https://example.com", "anon-key", options);
-		return new AuthService(client, store, new KeyLocalizer());
+		return new AuthService(client, store, new KeyLocalizer(), NullLogger<AuthService>.Instance);
 	}
 
 	private static void MarkInitialized(AuthService service)

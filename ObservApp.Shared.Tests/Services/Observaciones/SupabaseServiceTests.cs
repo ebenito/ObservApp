@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
 using ObservApp.Shared.Models;
 using ObservApp.Shared.Services;
 using Xunit;
@@ -67,7 +68,7 @@ public sealed class SupabaseServiceTests
 		};
 
 		var client = new Supabase.Client("https://example.com", "anon-key", options);
-		return new SupabaseService(client, new KeyLocalizer());
+		return new SupabaseService(client, new KeyLocalizer(), NullLogger<SupabaseService>.Instance);
 	}
 
 	private static void MarkInitialized(SupabaseService service)

@@ -74,6 +74,8 @@ static void RegisterSyncfusionLicense(IConfiguration configuration)
 
     if (!string.IsNullOrEmpty(syncfusionKey))
         Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
+    else
+        Console.WriteLine("[Startup][WARN] SyncfusionLicenseKey vacío; la UI de Syncfusion puede fallar en ejecución.");
 }
 
 static void AddCorsPolicy(WebApplicationBuilder builder)

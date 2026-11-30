@@ -1,6 +1,7 @@
 namespace ObservApp.Shared.Services;
 
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using ObservApp.Shared.Models;
 using Supabase;
 using AppStrings = ObservApp.Resources.Strings.App;
@@ -12,6 +13,7 @@ public class SupabaseService : IObservationService
 {
 	private readonly Client _supabase;
 	private readonly IStringLocalizer<AppStrings> _l;
+	private readonly ILogger<SupabaseService> _logger;
 	private readonly SemaphoreSlim _initializeLock = new(1, 1);
 	private bool _initialized;
 	private string? _lastError;
@@ -22,10 +24,14 @@ public class SupabaseService : IObservationService
 		private set => _lastError = value;
 	}
 
-	public SupabaseService(Client supabase, IStringLocalizer<AppStrings> localizer)
+	public SupabaseService(
+		Client supabase,
+		IStringLocalizer<AppStrings> localizer,
+		ILogger<SupabaseService> logger)
 	{
 		_supabase = supabase;
 		_l = localizer;
+		_logger = logger;
 	}
 
 	public async Task<List<ObservationSession>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -51,7 +57,8 @@ public class SupabaseService : IObservationService
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al cargar sesiones de observación.");
+			LastError = _l["Obs_Error_Generic"];
 			return new List<ObservationSession>();
 		}
 	}
@@ -79,7 +86,8 @@ public class SupabaseService : IObservationService
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al obtener la sesión de observación {ObservationId}.", id);
+			LastError = _l["Obs_Error_Generic"];
 			return null;
 		}
 	}
@@ -128,7 +136,8 @@ public class SupabaseService : IObservationService
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al guardar la sesión de observación {ObservationId}.", session.Id);
+			LastError = _l["Obs_Error_Generic"];
 			return false;
 		}
 	}
@@ -156,7 +165,8 @@ public class SupabaseService : IObservationService
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al eliminar la sesión de observación {ObservationId}.", id);
+			LastError = _l["Obs_Error_Generic"];
 			return false;
 		}
 	}

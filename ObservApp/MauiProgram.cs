@@ -42,6 +42,8 @@ public static class MauiProgram
 
         if (!string.IsNullOrEmpty(syncfusionKey))
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
+        else
+            System.Diagnostics.Debug.WriteLine("[Startup][WARN] SyncfusionLicenseKey vacío; la UI de Syncfusion puede fallar en ejecución.");
 
         builder
             .UseMauiApp<App>()

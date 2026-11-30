@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using ObservApp.Shared.Models;
 using ObservApp.Shared.Services;
 using ObservApp.Shared.State;
@@ -22,7 +23,7 @@ public sealed class HomeViewModelTests
 		var favoriteService = new StubFavoriteLocationsService(favorites);
 		var obs = new StubObservationService();
 		var appState = new AppState { IsAuthenticated = false };
-		var sut = new HomeViewModel(locationService, favoriteService, obs, appState);
+		var sut = new HomeViewModel(locationService, favoriteService, obs, appState, NullLogger<HomeViewModel>.Instance);
 
 		await sut.InitializeAsync();
 
@@ -48,7 +49,7 @@ public sealed class HomeViewModelTests
 		};
 		var obs = new StubObservationService { SessionsToReturn = sessions };
 		var appState = new AppState { IsAuthenticated = true };
-		var sut = new HomeViewModel(locationService, favoriteService, obs, appState);
+		var sut = new HomeViewModel(locationService, favoriteService, obs, appState, NullLogger<HomeViewModel>.Instance);
 
 		await sut.LoadRecentSessionsAsync();
 
@@ -65,7 +66,7 @@ public sealed class HomeViewModelTests
 		var favoriteService = new StubFavoriteLocationsService([]);
 		var obs = new StubObservationService();
 		var appState = new AppState { IsAuthenticated = false };
-		var sut = new HomeViewModel(locationService, favoriteService, obs, appState);
+		var sut = new HomeViewModel(locationService, favoriteService, obs, appState, NullLogger<HomeViewModel>.Instance);
 
 		await sut.LoadRecentSessionsAsync();
 

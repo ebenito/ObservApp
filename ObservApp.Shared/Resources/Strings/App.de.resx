@@ -1960,6 +1960,9 @@
   <data name="Obs_Error_NotAuthenticated" xml:space="preserve">
     <value>Benutzer nicht angemeldet.</value>
   </data>
+  <data name="Obs_Error_Generic" xml:space="preserve">
+    <value>Der Beobachtungsvorgang konnte nicht abgeschlossen werden. Bitte versuche es erneut.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>Standortberechtigung verweigert.</value>
   </data>
