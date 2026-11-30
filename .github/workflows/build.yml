@@ -37,6 +37,11 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Run Shared tests
         run: dotnet test --project ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj --configuration Release
@@ -51,6 +56,8 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
 
       - name: Run API tests
         working-directory: api
@@ -76,6 +83,11 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v5
@@ -171,6 +183,11 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Install MAUI workload
         run: dotnet workload install maui
@@ -253,7 +270,7 @@ jobs:
 
   build-web:
     needs: [test-shared, test-api]
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_web) || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_web) || github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -266,6 +283,11 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Install GitVersion and jq
         shell: bash

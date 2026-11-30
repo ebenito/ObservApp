@@ -1,0 +1,102 @@
+# Estado de sesión: sprint de calidad ObservApp
+
+## Estado
+- Fecha: 2026-11-30
+- Cambios realizados localmente, todavía sin commit.
+- Worktree antes de esta sesión estaba limpio.
+
+## Completado
+
+### Autenticación
+- Eliminada la persistencia de email y contraseña.
+- Eliminados `IAuthCredentialStore`, `MauiAuthCredentialStore` y `BrowserAuthCredentialStore`.
+- Eliminado el checkbox «Recordarme» de `Login.razor`.
+- La sesión se conserva únicamente mediante access token y refresh token.
+- Limpieza automática de credenciales antiguas:
+  - MAUI: claves SecureStorage `auth.supabase.email` y `auth.supabase.password`.
+  - Web: localStorage `auth.supabase.credentials.enc` e IndexedDB `observapp-auth`.
+- Añadida persistencia del token renovado al recibir `AuthState.TokenRefreshed`.
+- Añadida limpieza de tokens al recibir `AuthState.SignedOut`.
+- Migrado registro de Supabase de `SignUp` obsoleto a `SignUpAsync(SignUpType.Email, ...)`.
+- Migrado `DefaultSupabaseSessionHandler` obsoleto a `SessionPersistence.Disabled`.
+- Los errores Supabase desconocidos ya no muestran texto interno: usan `Auth_Error_Generic`.
+
+### CI
+- Añadidos jobs `test-shared` y `test-api` en `.github/workflows/build.yml`.
+- Los builds Android, Windows y Web dependen de ambos jobs.
+- Los PR hacia `master` y `develop` disparan tests.
+- Añadido cache de NuGet (`actions/setup-dotnet`) en workflows de build y despliegue SWA.
+- Añadido cache npm (`actions/setup-node`) en jobs API de ambos workflows.
+
+### Tests
+- Añadidos tests de `AuthViewModel`.
+- Añadidos tests de `HistorialViewModel`.
+- Añadidos tests de `HomeViewModel`.
+- No se añadió bUnit por ahora: introducía advisories transitivos en la cadena de test.
+- Suite .NET: 260/260 correcta.
+- Suite API Node: 6/6 correcta.
+
+### Builds
+- `ObservApp.Shared`: correcto, 0 avisos/errores.
+- `ObservApp.Web.Client`: correcto, 0 avisos/errores.
+- `ObservApp.Web`: correcto, 0 avisos/errores.
+- Windows MAUI: correcto, 0 avisos/errores.
+- Android llegó al empaquetado; no finalizó en local por falta de espacio (`XABAA7000: No space left on device`). No hubo error de compilación de código.
+- `git diff --check`: correcto.
+
+## Archivos relevantes modificados
+- `.github/workflows/build.yml`
+- `ObservApp.Shared/Services/Autenticacion/AuthService.cs`
+- `ObservApp.Shared/Services/Autenticacion/IAuthService.cs`
+- `ObservApp.Shared/ViewModels/AuthViewModel.cs`
+- `ObservApp.Shared/Pages/Login/Login.razor`
+- `ObservApp/MauiProgram.cs`
+- `ObservApp.Web.Client/Program.cs`
+- `ObservApp.Web/Services/Autenticacion/SsrAuthService.cs`
+- `ObservApp.Shared.Tests/ViewModels/AuthViewModelTests.cs`
+- `ObservApp/wwwroot/index.html`
+- `ObservApp.Web.Client/wwwroot/index.html`
+
+## Eliminados
+- `ObservApp.Shared/Services/Autenticacion/IAuthCredentialStore.cs`
+- `ObservApp/Services/Autenticacion/MauiAuthCredentialStore.cs`
+- `ObservApp.Web.Client/Services/Autenticacion/BrowserAuthCredentialStore.cs`
+
+## Siguientes pasos recomendados
+
+### 1. Revisar y consolidar el cambio actual
+- Revisar diff funcional completo.
+- Confirmar mensaje/UX de reconexión tras quitar el checkbox.
+- Ejecutar build Android cuando haya suficiente espacio.
+- Crear commit si el usuario lo solicita.
+
+### 2. Añadir cobertura crítica
+- Tests de `AuthGuard` (preferible sin introducir nuevas dependencias con advisories, o con versión auditada).
+- Tests de fallos de almacenamiento de sesión.
+- Tests de `SupabaseService`, inicialmente con contratos/abstracciones o integración controlada.
+
+### 3. Robustecer CI
+- Duplicidad reducida: `build.yml` ya no publica web en push (ese flujo queda en Azure SWA); mantiene verificación web en PR y ejecución manual.
+- Pendiente: centralizar/estandarizar versionado GitVersion.
+- Pendiente: valorar fail-on-warning selectivo, no global de inmediato por warnings ILLink externos.
+
+### 4. Configuración y observabilidad
+- Validación de `SupabaseUrl` y `SupabaseAnonKey` añadida en MAUI y WASM.
+- Pendiente: validar también claves no críticas según entorno (p.ej. Syncfusion con comportamiento esperado).
+- Añadir logging/telemetría/crash reporting compatible con los tres hosts.
+- No registrar tokens, contraseñas ni datos sensibles.
+
+### 5. Datos y persistencia
+- Consolidar y verificar migraciones Supabase desde una base vacía.
+- Cambiar progresivamente fechas ambiguas a `DateTimeOffset`.
+- Añadir paginación a historial y ubicaciones.
+- Diseñar caché offline y sincronización.
+
+### 6. Producto
+- Exportación ICS.
+- Avisos push/locales de eclipse con app minimizada.
+- Calculadoras de resolución y escala de placa.
+- Capas adicionales y mejoras del mapa.
+
+## Nota operativa
+No hacer commit ni merge automáticamente. Retomar pidiendo primero revisar `session-state/files/estado-sesion-calidad.md` y `git status`.

@@ -47,6 +47,24 @@ async Task LoadOptionalConfigurationAsync(string relativeUrl)
 	}
 }
 
+static void ValidateSupabaseConfiguration(string supabaseUrl, string supabaseKey)
+{
+	if (string.IsNullOrWhiteSpace(supabaseUrl))
+	{
+		throw new InvalidOperationException("Falta la configuración obligatoria SupabaseUrl.");
+	}
+
+	if (!Uri.TryCreate(supabaseUrl, UriKind.Absolute, out _))
+	{
+		throw new InvalidOperationException("La configuración SupabaseUrl no es una URL válida.");
+	}
+
+	if (string.IsNullOrWhiteSpace(supabaseKey))
+	{
+		throw new InvalidOperationException("Falta la configuración obligatoria SupabaseAnonKey.");
+	}
+}
+
 #if STANDALONE_WASM
 // Solo activo en el build standalone para Azure Static Web Apps.
 // En modo hosted (local + MAUI) el servidor registra los root components
@@ -94,18 +112,7 @@ builder.Services.AddSingleton<AppState>();
 // ── Autenticación y persistencia con Supabase ────────────────────────────────
 var supabaseUrl = (builder.Configuration["SupabaseUrl"] ?? string.Empty).Trim();
 var supabaseKey = (builder.Configuration["SupabaseAnonKey"] ?? string.Empty).Trim();
-
-try
-{
-	Console.WriteLine($"[Startup] SupabaseUrl='{supabaseUrl}'");
-	Console.WriteLine($"[Startup] SupabaseAnonKey present={(string.IsNullOrEmpty(supabaseKey) ? "false" : "true")}");
-}
-catch { }
-
-if (!string.IsNullOrEmpty(supabaseUrl) && !Uri.TryCreate(supabaseUrl, UriKind.Absolute, out var _))
-{
-	Console.WriteLine($"[Startup][ERROR] SupabaseUrl no es una URL válida: '{supabaseUrl}'");
-}
+ValidateSupabaseConfiguration(supabaseUrl, supabaseKey);
 
 builder.Services.AddSingleton(sp =>
 {

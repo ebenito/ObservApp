@@ -71,6 +71,7 @@ public static class MauiProgram
         // ── Autenticación y persistencia con Supabase ──────────────────────────
         var supabaseUrl = (builder.Configuration["SupabaseUrl"] ?? string.Empty).Trim();
         var supabaseKey = (builder.Configuration["SupabaseAnonKey"] ?? string.Empty).Trim();
+        ValidateSupabaseConfiguration(supabaseUrl, supabaseKey);
 
         builder.Services.AddSingleton(sp =>
         {
@@ -174,5 +175,23 @@ public static class MauiProgram
     {
         SecureStorage.Default.Remove("auth.supabase.email");
         SecureStorage.Default.Remove("auth.supabase.password");
+    }
+
+    private static void ValidateSupabaseConfiguration(string supabaseUrl, string supabaseKey)
+    {
+        if (string.IsNullOrWhiteSpace(supabaseUrl))
+        {
+            throw new InvalidOperationException("Falta la configuración obligatoria SupabaseUrl.");
+        }
+
+        if (!Uri.TryCreate(supabaseUrl, UriKind.Absolute, out _))
+        {
+            throw new InvalidOperationException("La configuración SupabaseUrl no es una URL válida.");
+        }
+
+        if (string.IsNullOrWhiteSpace(supabaseKey))
+        {
+            throw new InvalidOperationException("Falta la configuración obligatoria SupabaseAnonKey.");
+        }
     }
 }
