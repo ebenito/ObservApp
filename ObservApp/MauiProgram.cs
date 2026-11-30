@@ -20,6 +20,7 @@ public static class MauiProgram
         ClearLegacyCredentials();
 
         var builder = MauiApp.CreateBuilder();
+        RegisterGlobalExceptionHooks();
 
         // ── Configuración — EmbeddedResource (funciona en Android y Windows) ─
         // appsettings.json        → commiteado, sin claves reales
@@ -119,11 +120,15 @@ public static class MauiProgram
         builder.Services.AddSingleton<IEclipseCalculatorService, EclipseCalculatorService>();
         builder.Services.AddSingleton<IAumentosCalculatorService, AumentosCalculatorService>();
         builder.Services.AddSingleton<IFovCalculatorService, FovCalculatorService>();
+        builder.Services.AddSingleton<IResolutionCalculatorService, ResolutionCalculatorService>();
+        builder.Services.AddSingleton<IPlateScaleCalculatorService, PlateScaleCalculatorService>();
+        builder.Services.AddSingleton<IObservationCalendarExportService, ObservationCalendarExportService>();
         builder.Services.AddSingleton<IEclipseExposureCalculatorService, EclipseExposureCalculatorService>();
         builder.Services.AddSingleton<ISolLunaCalculatorService, SolLunaCalculatorService>();
         builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
         builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
         builder.Services.AddSingleton<IEclipseAudioService, MauiEclipseAudioService>();
+        builder.Services.AddSingleton<IEclipseNotificationService, MauiEclipseNotificationService>();
 
         // ── Servicio de lectura de fuentes RSS (parser base) ─────────────────
         builder.Services.AddSingleton<IRssFeedService, RssFeedService>();
@@ -195,5 +200,28 @@ public static class MauiProgram
         {
             throw new InvalidOperationException("Falta la configuración obligatoria SupabaseAnonKey.");
         }
+    }
+
+    private static bool _globalHooksRegistered;
+
+    private static void RegisterGlobalExceptionHooks()
+    {
+        if (_globalHooksRegistered)
+        {
+            return;
+        }
+
+        _globalHooksRegistered = true;
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            System.Diagnostics.Debug.WriteLine($"[UnhandledException] {args.ExceptionObject}");
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            System.Diagnostics.Debug.WriteLine($"[UnobservedTaskException] {args.Exception}");
+            args.SetObserved();
+        };
     }
 }

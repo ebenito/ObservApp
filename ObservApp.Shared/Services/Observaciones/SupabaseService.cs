@@ -17,6 +17,7 @@ public class SupabaseService : IObservationService
 	private readonly SemaphoreSlim _initializeLock = new(1, 1);
 	private bool _initialized;
 	private string? _lastError;
+	private List<ObservationSession> _lastSuccessfulSessions = [];
 
 	public string? LastError
 	{
@@ -53,13 +54,19 @@ public class SupabaseService : IObservationService
 				.Where(o => o.UserId == userId)
 				.Get(cancellationToken: cancellationToken);
 
-			return result?.Models ?? new List<ObservationSession>();
+			var sessions = (result?.Models ?? new List<ObservationSession>())
+				.Select(NormalizeSessionDate)
+				.ToList();
+			_lastSuccessfulSessions = sessions;
+			return sessions;
 		}
 		catch (Exception ex)
 		{
 			_logger.LogError(ex, "Error al cargar sesiones de observación.");
 			LastError = _l["Obs_Error_Generic"];
-			return new List<ObservationSession>();
+			return _lastSuccessfulSessions.Count > 0
+				? _lastSuccessfulSessions.Select(s => s).ToList()
+				: new List<ObservationSession>();
 		}
 	}
 
@@ -82,7 +89,14 @@ public class SupabaseService : IObservationService
 				.Where(o => o.Id == id && o.UserId == userId)
 				.Single();
 
-			return result;
+			if (result is null)
+			{
+				return null;
+			}
+
+			var normalized = NormalizeSessionDate(result);
+			ReplaceCachedSession(normalized);
+			return normalized;
 		}
 		catch (Exception ex)
 		{
@@ -107,6 +121,7 @@ public class SupabaseService : IObservationService
 			}
 
 			session.UserId = userId;
+			session.Date = EnsureUtcDateTime(session.Date);
 
 			if (session.Id == Guid.Empty)
 			{
@@ -132,6 +147,7 @@ public class SupabaseService : IObservationService
 					.Insert(session);
 			}
 
+			ReplaceCachedSession(session);
 			return true;
 		}
 		catch (Exception ex)
@@ -161,6 +177,7 @@ public class SupabaseService : IObservationService
 				.Where(o => o.Id == id && o.UserId == userId)
 				.Delete();
 
+			_lastSuccessfulSessions = _lastSuccessfulSessions.Where(s => s.Id != id).ToList();
 			return true;
 		}
 		catch (Exception ex)
@@ -193,5 +210,36 @@ public class SupabaseService : IObservationService
 		{
 			_initializeLock.Release();
 		}
+	}
+
+	private static ObservationSession NormalizeSessionDate(ObservationSession session)
+	{
+		session.Date = EnsureUtcDateTime(session.Date);
+		return session;
+	}
+
+	private static DateTime EnsureUtcDateTime(DateTime value)
+	{
+		var offset = value.Kind switch
+		{
+			DateTimeKind.Utc => new DateTimeOffset(value, TimeSpan.Zero),
+			DateTimeKind.Local => new DateTimeOffset(value),
+			_ => new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Local))
+		};
+
+		return offset.UtcDateTime;
+	}
+
+	private void ReplaceCachedSession(ObservationSession session)
+	{
+		var normalized = NormalizeSessionDate(session);
+		var existingIndex = _lastSuccessfulSessions.FindIndex(s => s.Id == normalized.Id);
+		if (existingIndex >= 0)
+		{
+			_lastSuccessfulSessions[existingIndex] = normalized;
+			return;
+		}
+
+		_lastSuccessfulSessions.Add(normalized);
 	}
 }

@@ -7,6 +7,7 @@ using ObservApp.Web.Services;
 using Syncfusion.Blazor;
 
 var builder = WebApplication.CreateBuilder(args);
+RegisterGlobalExceptionHooks();
 ConfigureBuilder(builder);
 
 var app = builder.Build();
@@ -42,11 +43,15 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddScoped<IEclipseCalculatorService, EclipseCalculatorService>();
     builder.Services.AddScoped<IAumentosCalculatorService, AumentosCalculatorService>();
     builder.Services.AddScoped<IFovCalculatorService, FovCalculatorService>();
+    builder.Services.AddScoped<IResolutionCalculatorService, ResolutionCalculatorService>();
+    builder.Services.AddScoped<IPlateScaleCalculatorService, PlateScaleCalculatorService>();
+    builder.Services.AddScoped<IObservationCalendarExportService, ObservationCalendarExportService>();
     builder.Services.AddScoped<IEclipseExposureCalculatorService, EclipseExposureCalculatorService>();
     builder.Services.AddScoped<ISolLunaCalculatorService, SolLunaCalculatorService>();
     builder.Services.AddScoped<IHomeAstronomyService, HomeAstronomyService>();
     builder.Services.AddScoped<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
     builder.Services.AddScoped<IEclipseAudioService, SsrEclipseAudioService>();
+    builder.Services.AddScoped<IEclipseNotificationService, SsrEclipseNotificationService>();
     builder.Services.AddScoped<IRssFeedService, RssFeedService>();
     builder.Services.AddScoped<IAuthService, SsrAuthService>();
     builder.Services.AddScoped<IObservationService, SsrObservationService>();
@@ -256,4 +261,18 @@ static string BuildWpProxyPayload(HttpResponseMessage response, string json)
         ? tc.FirstOrDefault() ?? "0" : "0";
 
     return $"{{\"total\":{totalCount},\"totalPages\":{totalPages},\"posts\":{json}}}";
+}
+
+static void RegisterGlobalExceptionHooks()
+{
+    AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnhandledException] {args.ExceptionObject}"); } catch { }
+    };
+
+    TaskScheduler.UnobservedTaskException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnobservedTaskException] {args.Exception}"); } catch { }
+        args.SetObserved();
+    };
 }

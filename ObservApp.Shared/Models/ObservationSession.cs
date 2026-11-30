@@ -63,6 +63,37 @@ public class ObservationSession : BaseModel
 	/// <summary>Fecha de actualización.</summary>
 	[Column("updated_at")]
 	public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+	/// <summary>
+	/// Vista en DateTimeOffset para migración gradual sin romper el esquema actual.
+	/// </summary>
+	public DateTimeOffset DateOffset
+	{
+		get => ToDateTimeOffsetUtc(Date);
+		set => Date = value.UtcDateTime;
+	}
+
+	public DateTimeOffset CreatedAtOffset
+	{
+		get => ToDateTimeOffsetUtc(CreatedAt);
+		set => CreatedAt = value.UtcDateTime;
+	}
+
+	public DateTimeOffset UpdatedAtOffset
+	{
+		get => ToDateTimeOffsetUtc(UpdatedAt);
+		set => UpdatedAt = value.UtcDateTime;
+	}
+
+	private static DateTimeOffset ToDateTimeOffsetUtc(DateTime value)
+	{
+		return value.Kind switch
+		{
+			DateTimeKind.Utc => new DateTimeOffset(value, TimeSpan.Zero),
+			DateTimeKind.Local => value.ToUniversalTime(),
+			_ => DateTime.SpecifyKind(value, DateTimeKind.Local).ToUniversalTime()
+		};
+	}
 }
 
 public enum SeeingCondition

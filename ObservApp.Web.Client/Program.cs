@@ -13,6 +13,8 @@ using Syncfusion.Blazor;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
+RegisterGlobalExceptionHooks();
+
 using var startupConfigHttp = new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) };
 // En modo HOSTED: la configuración del cliente llega desde /api/client-config.
 // En modo STANDALONE: cargar appsettings.Local.json desde wwwroot.
@@ -107,11 +109,15 @@ builder.Services.AddSingleton<ITextToSpeechService, WebTextToSpeechService>();
 builder.Services.AddSingleton<IEclipseCalculatorService, EclipseCalculatorService>();
 builder.Services.AddSingleton<IAumentosCalculatorService, AumentosCalculatorService>();
 builder.Services.AddSingleton<IFovCalculatorService, FovCalculatorService>();
+builder.Services.AddSingleton<IResolutionCalculatorService, ResolutionCalculatorService>();
+builder.Services.AddSingleton<IPlateScaleCalculatorService, PlateScaleCalculatorService>();
+builder.Services.AddSingleton<IObservationCalendarExportService, ObservationCalendarExportService>();
 builder.Services.AddSingleton<IEclipseExposureCalculatorService, EclipseExposureCalculatorService>();
 builder.Services.AddSingleton<ISolLunaCalculatorService, SolLunaCalculatorService>();
 builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
 builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
 builder.Services.AddSingleton<IEclipseAudioService, WebEclipseAudioService>();
+builder.Services.AddSingleton<IEclipseNotificationService, WebEclipseNotificationService>();
 builder.Services.AddSingleton<IVersionService, VersionService>();
 builder.Services.AddSingleton<AppState>();
 
@@ -206,3 +212,17 @@ CultureInfo.DefaultThreadCurrentCulture = culture;
 CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 await host.RunAsync();
+
+static void RegisterGlobalExceptionHooks()
+{
+    AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnhandledException] {args.ExceptionObject}"); } catch { }
+    };
+
+    TaskScheduler.UnobservedTaskException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnobservedTaskException] {args.Exception}"); } catch { }
+        args.SetObserved();
+    };
+}
