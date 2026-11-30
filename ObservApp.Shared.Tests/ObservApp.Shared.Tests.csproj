@@ -18,7 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ObservApp.Shared\ObservApp.Shared.csproj" />
+    <ProjectReference Include="..\ObservApp.Shared\ObservApp.Shared.csproj"
+                      AdditionalProperties="TargetFramework=net10.0;TargetFrameworks=net10.0" />
   </ItemGroup>
 
   <ItemGroup>
