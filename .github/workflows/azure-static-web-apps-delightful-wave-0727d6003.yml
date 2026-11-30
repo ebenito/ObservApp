@@ -167,6 +167,9 @@ jobs:
       - name: Restore Web Client
         run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net10.0
 
+      - name: Obsolete API quality gate (net10.0)
+        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release -p:TargetFramework=net10.0 -warnaserror:CS0618 --no-restore
+
       - name: Publish Blazor WASM standalone
         shell: bash
         run: |

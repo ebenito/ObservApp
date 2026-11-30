@@ -32,8 +32,9 @@
 - Añadidos tests de `AuthViewModel`.
 - Añadidos tests de `HistorialViewModel`.
 - Añadidos tests de `HomeViewModel`.
-- No se añadió bUnit por ahora: introducía advisories transitivos en la cadena de test.
-- Suite .NET: 260/260 correcta.
+- Añadidos tests de `AuthGuardSessionRestorer` (sin bUnit y sin nuevas dependencias transitorias).
+- Añadidos tests de fallo de sesión en `AuthService` y de no autenticación en `SupabaseService`.
+- Suite .NET: 268/268 correcta.
 - Suite API Node: 6/6 correcta.
 
 ### Builds
@@ -73,13 +74,13 @@
 ### 2. Añadir cobertura crítica
 - Completado: tests de fallos de almacenamiento de sesión (`AuthServiceSessionTests`).
 - Completado: tests de `SupabaseService` para caminos de no autenticación (`SupabaseServiceTests`).
-- Pendiente: tests de `AuthGuard` sin incorporar dependencias de test con advisories transitivos.
+- Completado: cobertura de restauración de sesión usada por `AuthGuard` (`AuthGuardSessionRestorerTests`) sin dependencias de UI externas.
 - Pendiente: ampliar tests de `SupabaseService` con integración controlada/autenticada.
 
 ### 3. Robustecer CI
 - Duplicidad reducida: `build.yml` ya no publica web en push (ese flujo queda en Azure SWA); mantiene verificación web en PR y ejecución manual.
 - Completado: normalización GitVersion en workflows (`GITVERSION_TOOL_VERSION` por entorno y export coherente de `GITVERSION_MAJORMINORPATCH`).
-- Pendiente: valorar fail-on-warning selectivo, no global de inmediato por warnings ILLink externos.
+- Completado: gate selectivo de calidad en CI para obsoletos (`CS0618`) sobre `ObservApp.Shared` net10.0.
 
 ### 4. Configuración y observabilidad
 - Validación de `SupabaseUrl` y `SupabaseAnonKey` añadida en MAUI y WASM.

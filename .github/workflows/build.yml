@@ -47,6 +47,9 @@ jobs:
       - name: Run Shared tests
         run: dotnet test --project ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj --configuration Release
 
+      - name: Obsolete API quality gate (net10.0)
+        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release -p:TargetFramework=net10.0 -warnaserror:CS0618
+
   test-api:
     runs-on: ubuntu-latest
     steps:
