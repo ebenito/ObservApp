@@ -20,6 +20,12 @@ Documentación técnica completa del proyecto:
 
 ---
 
+### [Eclipse/](Eclipse/README.md)
+Diseño (sin implementar) de la automatización de fotografía de eclipses: decisiones, revisión de la
+rama `GPhoto2`, óptica del equipo, plan por fases, checklist del día y prompts para retomarlo.
+
+---
+
 ## 🗒️ Changelog
 
 Historial cronológico de cambios y nuevas funcionalidades:
