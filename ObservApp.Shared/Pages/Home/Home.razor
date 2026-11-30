@@ -12,6 +12,7 @@
 @inject IHomeAstronomyService HomeAstronomyService
 @inject AppState AppState
 @inject HomeViewModel HomeVM
+@inject NavigationManager NavManager
 
 <PageTitle>@L["AppName"] · @L["Home_Title"]</PageTitle>
 
@@ -301,15 +302,15 @@
     <section class="home-section">
         <h2 class="home-section-title">@L["Home_QuickAccess"]</h2>
         <div class="home-quick-grid">
-            <a class="home-qcard home-qcard--map" href="/mapa">
+            <button type="button" class="home-qcard home-qcard--map" @onclick="NavigateToMap">
                 <div class="home-qcard-icon">🗺️</div>
                 <div class="home-qcard-body">
                     <span class="home-qcard-title">@L["Nav_Map"]</span>
                     <span class="home-qcard-desc">@L["Home_Card_Map_Desc"]</span>
                 </div>
                 <span class="home-qcard-arrow">→</span>
-            </a>
-            <a class="home-qcard home-qcard--planning @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" href="@(AppState.IsAuthenticated ? "/planificacion" : "/login")" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
+            </button>
+            <button type="button" class="home-qcard home-qcard--planning @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" @onclick="NavigateToPlanning" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
                 <div class="home-qcard-icon">📅</div>
                 <div class="home-qcard-body">
                     <span class="home-qcard-title">
@@ -322,16 +323,16 @@
                     <span class="home-qcard-desc">@L["Home_Card_Planning_Desc"]</span>
                 </div>
                 <span class="home-qcard-arrow">→</span>
-            </a>
-            <a class="home-qcard home-qcard--ephemeris" href="/calculadoras/soluna">
+            </button>
+            <button type="button" class="home-qcard home-qcard--ephemeris" @onclick="NavigateToEphemeris">
                 <div class="home-qcard-icon">🌙</div>
                 <div class="home-qcard-body">
                     <span class="home-qcard-title">@L["Nav_Ephemeris"]</span>
                     <span class="home-qcard-desc">@L["Home_Card_Ephemeris_Desc"]</span>
                 </div>
                 <span class="home-qcard-arrow">→</span>
-            </a>
-            <a class="home-qcard home-qcard--calc @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" href="@(AppState.IsAuthenticated ? "/historial" : "/login")" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
+            </button>
+            <button type="button" class="home-qcard home-qcard--calc @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" @onclick="NavigateToHistory" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
                 <div class="home-qcard-icon">🧮</div>
                 <div class="home-qcard-body">
                     <span class="home-qcard-title">
@@ -344,7 +345,7 @@
                     <span class="home-qcard-desc">@L["Home_Recent_ViewAll"]</span>
                 </div>
                 <span class="home-qcard-arrow">→</span>
-            </a>
+            </button>
         </div>
     </section>
 
@@ -430,6 +431,11 @@
     {
         await HomeVM.SelectLocationAsync(e.Value?.ToString());
     }
+
+    private void NavigateToMap() => NavManager.NavigateTo("/mapa");
+    private void NavigateToPlanning() => NavManager.NavigateTo(AppState.IsAuthenticated ? "/planificacion" : "/login");
+    private void NavigateToEphemeris() => NavManager.NavigateTo("/calculadoras/soluna");
+    private void NavigateToHistory() => NavManager.NavigateTo(AppState.IsAuthenticated ? "/historial" : "/login");
 
     public void Dispose()
     {

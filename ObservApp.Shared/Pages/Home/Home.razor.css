@@ -330,12 +330,18 @@
 .home-qcard {
     display: flex;
     align-items: center;
+    width: 100%;
     gap: 14px;
     padding: 16px 18px;
     background: var(--obs-navy);
     border: 1.5px solid var(--obs-border);
     border-radius: var(--radius-lg);
+    color: inherit;
+    font: inherit;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
+    appearance: none;
     transition: border-color var(--transition), background var(--transition),
                 box-shadow var(--transition), transform var(--transition);
 }

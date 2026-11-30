@@ -1,5 +1,4 @@
 @inherits LayoutComponentBase
-@using Syncfusion.Blazor.Navigations
 @using Microsoft.Extensions.Localization
 @using ObservApp.Shared.Services
 @using Supabase.Gotrue
@@ -17,7 +16,7 @@
 <!-- AppBar -->
 <div class="obs-appbar">
     <div class="obs-appbar-left">
-        <button class="obs-hamburger" @onclick="ToggleSidebar" aria-label="@L["Nav_Home"]">
+        <button type="button" class="obs-hamburger" @onclick="ToggleSidebar" aria-label="@L["Nav_Home"]" aria-expanded="@_sidebarOpen" aria-controls="observapp-sidebar">
             <span></span>
             <span></span>
             <span></span>
@@ -35,14 +34,15 @@
 <!-- Sidebar + contenido -->
 <div class="obs-shell">
 
-    <SfSidebar @ref="_sidebar"
-               @bind-IsOpen="_sidebarOpen"
-               Width="260px"
-               Type="SidebarType.Over"
-               ShowBackdrop="true"
-               CloseOnDocumentClick="true"
-               ZIndex="1200"
-               CssClass="obs-sidebar">
+    <button class="obs-sidebar-backdrop @(_sidebarOpen ? "is-open" : string.Empty)"
+            @onclick="CloseSidebar"
+            aria-label="@L["Action_Close"]"
+            tabindex="@(_sidebarOpen ? 0 : -1)"></button>
+
+    <aside id="observapp-sidebar"
+           class="obs-sidebar @(_sidebarOpen ? "is-open" : string.Empty)"
+           aria-hidden="@(!_sidebarOpen)"
+           inert="@(!_sidebarOpen)">
 
         <div class="obs-sidebar-header">
             <span class="obs-brand-star" style="font-size:1.4rem;">★</span>
@@ -124,10 +124,10 @@
         </nav>
 
         <div class="obs-sidebar-footer">
-            <span>@L["AppName"] @L["AppVersion"] MAUI</span>
+            <span>@L["AppName"] @L["AppVersion"]</span>
         </div>
 
-    </SfSidebar>
+    </aside>
 
     <main class="obs-main">
         <div class="obs-content">
@@ -138,7 +138,6 @@
 </div>
 
 @code {
-    private SfSidebar _sidebar = default!;
     private bool _sidebarOpen = false;
 
     protected override void OnInitialized()
@@ -209,7 +208,15 @@
     {
         var code = Localization.CurrentLanguageCode;
         var dir  = code == "ar" ? "rtl" : "ltr";
-        await JS.InvokeVoidAsync("ObservApp.applyLang", code, dir);
+
+        try
+        {
+            await JS.InvokeVoidAsync("ObservApp.applyLang", code, dir);
+        }
+        catch (JSException ex)
+        {
+            Console.Error.WriteLine($"[MainLayout] No se pudo aplicar el idioma: {ex.Message}");
+        }
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
