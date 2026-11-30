@@ -6,6 +6,7 @@
 @using ObservApp.Shared.Models.PageModels
 @using ObservApp.Shared.Services
 @using ObservApp.Shared.ViewModels
+@using Microsoft.Extensions.Logging
 @implements IDisposable
 @inject IStringLocalizer<ObservApp.Resources.Strings.App> L
 @inject IEclipseCalculatorService EclipseCalc
@@ -13,147 +14,34 @@
 @inject AppState AppState
 @inject HomeViewModel HomeVM
 @inject NavigationManager NavManager
+@inject ILogger<Home> Logger
 
 <PageTitle>@L["AppName"] · @L["Home_Title"]</PageTitle>
 
 <div class="home-page">
 
-    <!-- ══ HERO ══════════════════════════════════════════════════════════ -->
-    <section class="home-hero">
-        <div class="home-hero-illustration" aria-hidden="true">
-            <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" class="home-svg">
-                <defs>
-                    <radialGradient id="hg-moon-glow" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#d0ccc0" stop-opacity=".30"/>
-                        <stop offset="100%" stop-color="#0d1b2a" stop-opacity="0"/>
-                    </radialGradient>
-                    <filter id="hg-blur"><feGaussianBlur stdDeviation="3"/></filter>
-                    <filter id="hg-blur-sm"><feGaussianBlur stdDeviation="1.5"/></filter>
-                    <filter id="hg-star-glow">
-                        <feGaussianBlur stdDeviation="3.5" result="blur"/>
-                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
-                    <linearGradient id="hg-sky" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#0a1520"/>
-                        <stop offset="100%" stop-color="#1b2a3b"/>
-                    </linearGradient>
-                    <linearGradient id="hg-horizon" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#243447" stop-opacity="0"/>
-                        <stop offset="100%" stop-color="#243447" stop-opacity="1"/>
-                    </linearGradient>
-                </defs>
-                <rect width="360" height="220" fill="url(#hg-sky)"/>
-                <path d="M-30 126 C 36 96, 112 72, 206 56 C 280 44, 338 38, 392 30"
-                      fill="none" stroke="#b7b0d1" stroke-width="20" stroke-linecap="round"
-                      opacity=".11" filter="url(#hg-blur)"/>
-                <path d="M0 116 C 58 90, 132 68, 214 56 C 284 46, 336 42, 372 38"
-                      fill="none" stroke="#f1effa" stroke-width="3" stroke-linecap="round"
-                      opacity=".10" filter="url(#hg-blur-sm)"/>
-                <circle cx="290" cy="48" r="54" fill="url(#hg-moon-glow)" filter="url(#hg-blur)"/>
-                <circle cx="290" cy="48" r="18" fill="#E8E6D9"/>
-                <circle cx="283" cy="43" r="3"   fill="#b0aca2" opacity=".35"/>
-                <circle cx="296" cy="55" r="2"   fill="#b0aca2" opacity=".28"/>
-                <ellipse cx="62" cy="102" rx="58" ry="24" fill="#2ec4b6" opacity=".07" filter="url(#hg-blur)"/>
-                <g class="home-svg-stars" fill="#dce8f8">
-                    <circle cx="20"  cy="18"  r="1.2" opacity=".9"/>
-                    <circle cx="55"  cy="8"   r="0.9" opacity=".7"/>
-                    <circle cx="145" cy="12"  r="0.8" opacity=".6"/>
-                    <circle cx="175" cy="30"  r="1.1" opacity=".8"/>
-                    <circle cx="210" cy="14"  r="1.3" opacity=".9"/>
-                    <circle cx="258" cy="18"  r="1.0" opacity=".75"/>
-                    <circle cx="345" cy="10"  r="1.2" opacity=".85"/>
-                    <circle cx="72"  cy="38"  r="1.1" opacity=".8"/>
-                    <circle cx="335" cy="72"  r="1.0" opacity=".7"/>
-                </g>
-                <g filter="url(#hg-star-glow)">
-                    <circle cx="160" cy="42" r="2.2" fill="#eef4ff"/>
-                    <line x1="160" y1="36" x2="160" y2="32" stroke="#eef4ff" stroke-width="0.8" opacity=".55"/>
-                    <line x1="160" y1="48" x2="160" y2="52" stroke="#eef4ff" stroke-width="0.8" opacity=".55"/>
-                    <line x1="154" y1="42" x2="150" y2="42" stroke="#eef4ff" stroke-width="0.8" opacity=".55"/>
-                    <line x1="166" y1="42" x2="170" y2="42" stroke="#eef4ff" stroke-width="0.8" opacity=".55"/>
-                </g>
-                <rect y="155" width="360" height="65" fill="url(#hg-horizon)"/>
-                <path d="M0 200 Q60 155 120 170 Q160 155 200 172 Q250 145 300 168 Q330 160 360 175 L360 220 L0 220 Z"
-                      fill="#1b2a3b" opacity=".9"/>
-                <path d="M0 210 Q80 185 180 195 Q260 180 360 192 L360 220 L0 220 Z" fill="#0d1b2a"/>
-                <g transform="translate(132, 122)">
-                    <line x1="25" y1="56" x2="5"  y2="84" stroke="#364e68" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="25" y1="56" x2="25" y2="86" stroke="#364e68" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="25" y1="56" x2="45" y2="84" stroke="#364e68" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="10" y1="72" x2="40" y2="72" stroke="#364e68" stroke-width="1.5" stroke-linecap="round"/>
-                    <circle cx="25" cy="56" r="5" fill="#243447" stroke="#364e68" stroke-width="1.5"/>
-                    <g transform="translate(22, 56)">
-                        <g class="home-svg-scope-tube">
-                            <rect x="-8" y="-16" width="44" height="20" rx="4" fill="#243447" stroke="#2ec4b6" stroke-width="1.5"/>
-                            <ellipse cx="36" cy="-6" rx="3.5" ry="10" fill="#1b2a3b" stroke="#2ec4b6" stroke-width="1.2"/>
-                            <rect x="-15" y="-13" width="7" height="10" rx="1.8" fill="#1b2a3b" stroke="#f4c430" stroke-width="1.1"/>
-                            <rect x="4" y="-22" width="16" height="4.5" rx="1.4" fill="#243447" stroke="#94a3b8" stroke-width="1"/>
-                            <line x1="41" y1="-6" x2="57" y2="-6" stroke="#2ec4b6" stroke-width="1" stroke-dasharray="3 2" opacity=".5"/>
-                        </g>
-                    </g>
-                </g>
-            </svg>
-        </div>
-        <div class="home-hero-text">
-            <div class="home-hero-badge">
-                <span class="home-hero-star">★</span> ObservApp
-            </div>
-            <h1 class="home-hero-title">@L["Home_Welcome"]</h1>
-            <p class="home-hero-subtitle">@L["Home_Subtitle"]</p>
-        </div>
-    </section>
-
-    @if (AppState.IsAuthenticated)
-    {
-        <section class="home-section">
-            <div class="home-welcome-card">
-                <div class="home-welcome-row">
-                    <span class="home-welcome-icon" aria-hidden="true">👤</span>
-                    <h2 class="home-welcome-title">@L["Home_Welcome_User", AppState.UserDisplayName]</h2>
+    <section class="home-pro-hero">
+        <div class="home-pro-main">
+            <div class="home-context-header">
+                <div class="home-context-copy">
+                    <p class="home-context-kicker">@L["AppName"]</p>
+                    <h1 class="home-context-title">@L["Home_Welcome"]</h1>
+                    <p class="home-context-subtitle">@L["Home_Subtitle"]</p>
                 </div>
-                <p class="home-welcome-count">@L["Home_Sessions_Count", _sessionCount]</p>
-                <div class="home-welcome-links">
-                    <a class="home-inline-link" href="/historial">@L["Nav_History"]</a>
-                    <a class="home-inline-link" href="/planificacion">@L["Nav_Planning"]</a>
-                </div>
-            </div>
-        </section>
 
-        @if (_showRecentSessions)
-        {
-            <section class="home-section">
-                <h2 class="home-section-title">@L["Home_Recent_Title"]</h2>
-
-                @if (_recentSessions.Count > 0)
+                @if (AppState.IsAuthenticated)
                 {
-                    <div class="home-recent-list">
-                        @foreach (var session in _recentSessions)
-                        {
-                            <a class="home-recent-item" href="/historial">
-                                <span class="home-recent-date">@session.Date.ToLocalTime().ToString("d")</span>
-                                <span class="home-recent-title">@session.Title</span>
-                            </a>
-                        }
-                    </div>
-                    <a class="home-inline-link" href="/historial">@L["Home_Recent_ViewAll"]</a>
-                }
-                else
-                {
-                    <div class="home-recent-empty">
-                        <p>@L["Home_Recent_Empty"]</p>
-                        <a class="home-inline-link" href="/planificacion">@L["Home_Recent_StartNow"]</a>
+                    <div class="home-context-user">
+                        <span class="home-context-user-icon" aria-hidden="true">👤</span>
+                        <div>
+                            <strong>@L["Home_Welcome_User", AppState.UserDisplayName]</strong>
+                            <span>@L["Home_Sessions_Count", _sessionCount]</span>
+                        </div>
                     </div>
                 }
-            </section>
-        }
-    }
+            </div>
 
-    <!-- ══ PANEL SITUACIÓN ASTRONÓMICA ════════════════════════════════════ -->
-    <section class="home-section">
-        <div class="home-astro-header">
-            <h2 class="home-section-title">@L["Home_Now_Title"]</h2>
-            <div class="home-astro-actions">
-                <!-- Selector de ubicación favorita -->
+            <div class="home-context-toolbar">
                 @if (_favLocations != null && _favLocations.Count > 0)
                 {
                     <select class="home-loc-select" @onchange="OnFavLocationChanged">
@@ -164,7 +52,7 @@
                         }
                     </select>
                 }
-                <!-- Botón GPS -->
+
                 <button class="home-gps-btn @(_gpsLoading ? "loading" : "")"
                         @onclick="OnUsarGpsAsync"
                         disabled="@_gpsLoading"
@@ -180,200 +68,266 @@
                     @L["SolLuna_UseGPS"]
                 </button>
             </div>
-        </div>
 
-        <!-- Indicador de ubicación activa -->
-        <div class="home-loc-badge">
-            <span class="home-loc-icon">📍</span>
-            <span class="home-loc-text">@_locationLabel</span>
-        </div>
-
-        @if (_gpsError != null)
-        {
-            <div class="home-error-note">⚠️ @_gpsError</div>
-        }
-
-        @if (_astroData != null)
-        {
-            <div class="home-astro-grid">
-
-                <!-- Sol -->
-                <div class="home-astro-card home-astro-card--sun">
-                    <div class="home-astro-card-header">
-                        <span class="home-astro-icon">☀️</span>
-                        <span class="home-astro-label">@L["SolLuna_Tab_Sun"]</span>
-                        <span class="home-astro-badge @(_astroData.IsDaytime ? "badge--day" : "badge--night")">
-                            @(_astroData.IsDaytime ? L["Home_Sun_Up"] : L["Home_Sun_Down"])
-                        </span>
-                    </div>
-                    <div class="home-astro-rows">
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">🌅 @L["SolLuna_Sunrise"]</span>
-                            <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Sunrise)</span>
-                        </div>
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">🌇 @L["SolLuna_Sunset"]</span>
-                            <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Sunset)</span>
-                        </div>
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">🌃 @L["Home_AstroNight"]</span>
-                            <span class="home-astro-row-value @(_astroData.IsAstroNight ? "value--active" : "")">
-                                @(_astroData.IsAstroNight ? L["Home_AstroNight_Active"] : HomeUiFormatter.FormatTime(_astroData.AstroTwilightEnd))
-                            </span>
-                        </div>
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">⏱ @L["SolLuna_DayLength"]</span>
-                            <span class="home-astro-row-value">@_astroData.DayLength</span>
-                        </div>
-                    </div>
+            <div class="home-pro-status-row">
+                <div class="home-loc-badge">
+                    <span class="home-loc-icon">📍</span>
+                    <span class="home-loc-text">@_locationLabel</span>
                 </div>
-
-                <!-- Luna -->
-                <div class="home-astro-card home-astro-card--moon">
-                    <div class="home-astro-card-header">
-                        <span class="home-astro-icon">@_astroData.MoonEmoji</span>
-                        <span class="home-astro-label">@L["SolLuna_Tab_Moon"]</span>
-                    </div>
-                    <div class="home-moon-phase-display">
-                        <span class="home-moon-emoji">@_astroData.MoonEmoji</span>
-                        <div class="home-moon-info">
-                            <span class="home-moon-name">@_astroData.MoonPhaseName</span>
-                            <div class="home-moon-illum-bar">
-                                <div class="home-moon-illum-fill"
-                                     style="width:@(_astroData.MoonIllumination.ToString("F0", CultureInfo.InvariantCulture))%">
-                                </div>
-                            </div>
-                            <span class="home-moon-pct">@_astroData.MoonIllumination.ToString("F0")%</span>
-                        </div>
-                    </div>
-                    <div class="home-astro-rows">
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">🌕 @L["SolLuna_Moonrise"]</span>
-                            <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Moonrise)</span>
-                        </div>
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">🌑 @L["SolLuna_Moonset"]</span>
-                            <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Moonset)</span>
-                        </div>
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">📅 @L["SolLuna_LunarAge"]</span>
-                            <span class="home-astro-row-value">@_astroData.MoonAge.ToString("F1") @L["SolLuna_Days"]</span>
-                        </div>
-                        <div class="home-astro-row">
-                            <span class="home-astro-row-label">🔭 @L["Home_NextFullMoon"]</span>
-                            <span class="home-astro-row-value">@_astroData.NextFullMoon</span>
-                        </div>
-                    </div>
-                </div>
-
+                <span class="home-context-status">@CurrentSkyStatus</span>
             </div>
 
-            <!-- Próximo eclipse -->
-            @if (_nextEclipse != null)
+            @if (_astroData != null)
             {
-                <div class="home-eclipse-card">
-                    <div class="home-eclipse-icon">🌑</div>
-                    <div class="home-eclipse-body">
-                        <span class="home-eclipse-label">@L["Home_NextEclipse"]</span>
-                        <span class="home-eclipse-name">
-                            @_nextEclipse.Date.ToString("d MMM yyyy") —
-                            @HomeUiFormatter.EclipseTypeName(L, _nextEclipse.MaxType)
+                <div class="home-pro-metrics">
+                    <div class="home-pro-metric">
+                        <span>🌅 @L["SolLuna_Sunrise"]</span>
+                        <strong>@HomeUiFormatter.FormatTime(_astroData.Sunrise)</strong>
+                    </div>
+                    <div class="home-pro-metric">
+                        <span>🌇 @L["SolLuna_Sunset"]</span>
+                        <strong>@HomeUiFormatter.FormatTime(_astroData.Sunset)</strong>
+                    </div>
+                    <div class="home-pro-metric">
+                        <span>🌙 @L["SolLuna_Tab_Moon"]</span>
+                        <strong>@_astroData.MoonIllumination.ToString("F0")%</strong>
+                    </div>
+                </div>
+            }
+
+            @if (_gpsError != null)
+            {
+                <div class="home-error-note">⚠️ @_gpsError</div>
+            }
+        </div>
+
+        <aside class="home-pro-actions">
+            <h2 class="home-section-title">@L["Home_QuickAccess"]</h2>
+            <div class="home-primary-grid">
+                <button type="button" class="home-qcard home-qcard--planning @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" @onclick="NavigateToPlanning" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
+                    <div class="home-qcard-icon">📅</div>
+                    <div class="home-qcard-body">
+                        <span class="home-qcard-title">
+                            @L["Nav_Planning"]
+                            @if (!AppState.IsAuthenticated)
+                            {
+                                <span class="home-qcard-lock" aria-hidden="true">🔒</span>
+                            }
                         </span>
-                        <span class="home-eclipse-region">@L[_nextEclipse.RegionKey]</span>
+                        <span class="home-qcard-desc">@L["Home_Card_Planning_Desc"]</span>
                     </div>
-                    <div class="home-eclipse-countdown">
-                        <span class="home-eclipse-days">@_daysToEclipse</span>
-                        <span class="home-eclipse-days-label">@L["EclipseTimer_Days"]</span>
+                    <span class="home-qcard-arrow">→</span>
+                </button>
+
+                <button type="button" class="home-qcard home-qcard--ephemeris" @onclick="NavigateToEphemeris">
+                    <div class="home-qcard-icon">🌙</div>
+                    <div class="home-qcard-body">
+                        <span class="home-qcard-title">@L["Nav_Ephemeris"]</span>
+                        <span class="home-qcard-desc">@L["Home_Card_Ephemeris_Desc"]</span>
                     </div>
-                    <a class="home-eclipse-link" href="/calculadoras/eclipse-solar">→</a>
+                    <span class="home-qcard-arrow">→</span>
+                </button>
+
+                <button type="button" class="home-qcard home-qcard--map" @onclick="NavigateToMap">
+                    <div class="home-qcard-icon">🗺️</div>
+                    <div class="home-qcard-body">
+                        <span class="home-qcard-title">@L["Nav_Map"]</span>
+                        <span class="home-qcard-desc">@L["Home_Card_Map_Desc"]</span>
+                    </div>
+                    <span class="home-qcard-arrow">→</span>
+                </button>
+            </div>
+        </aside>
+    </section>
+
+    <section class="home-section">
+        <h2 class="home-section-title">@L["Home_Recent_Title"]</h2>
+
+        @if (AppState.IsAuthenticated && _showRecentSessions)
+        {
+            @if (_recentSessions.Count > 0)
+            {
+                <div class="home-recent-list">
+                    @foreach (var session in _recentSessions)
+                    {
+                        <a class="home-recent-item" href="/historial">
+                            <span class="home-recent-date">@session.Date.ToLocalTime().ToString("d")</span>
+                            <span class="home-recent-title">@session.Title</span>
+                        </a>
+                    }
+                </div>
+                <a class="home-inline-link" href="/historial">@L["Home_Recent_ViewAll"]</a>
+            }
+            else
+            {
+                <div class="home-recent-empty">
+                    <p>@L["Home_Recent_Empty"]</p>
+                    <a class="home-inline-link" href="/planificacion">@L["Home_Recent_StartNow"]</a>
                 </div>
             }
         }
-        else if (_calculating)
+        else
         {
-            <div class="home-calculating">
-                <span class="home-spinner"></span>
-                <span>@L["Status_Loading"]</span>
+            <div class="home-auth-note">
+                <p>@L["Home_Lock_Hint"]</p>
+                <button type="button" class="home-auth-btn" @onclick="NavigateToLogin">@L["Nav_SignIn"]</button>
             </div>
         }
     </section>
 
-    <!-- ══ ACCESO RÁPIDO ══════════════════════════════════════════════════ -->
     <section class="home-section">
-        <h2 class="home-section-title">@L["Home_QuickAccess"]</h2>
-        <div class="home-quick-grid">
-            <button type="button" class="home-qcard home-qcard--map" @onclick="NavigateToMap">
-                <div class="home-qcard-icon">🗺️</div>
-                <div class="home-qcard-body">
-                    <span class="home-qcard-title">@L["Nav_Map"]</span>
-                    <span class="home-qcard-desc">@L["Home_Card_Map_Desc"]</span>
-                </div>
-                <span class="home-qcard-arrow">→</span>
-            </button>
-            <button type="button" class="home-qcard home-qcard--planning @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" @onclick="NavigateToPlanning" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
-                <div class="home-qcard-icon">📅</div>
-                <div class="home-qcard-body">
-                    <span class="home-qcard-title">
-                        @L["Nav_Planning"]
-                        @if (!AppState.IsAuthenticated)
-                        {
-                            <span class="home-qcard-lock" aria-hidden="true">🔒</span>
-                        }
-                    </span>
-                    <span class="home-qcard-desc">@L["Home_Card_Planning_Desc"]</span>
-                </div>
-                <span class="home-qcard-arrow">→</span>
-            </button>
-            <button type="button" class="home-qcard home-qcard--ephemeris" @onclick="NavigateToEphemeris">
-                <div class="home-qcard-icon">🌙</div>
-                <div class="home-qcard-body">
-                    <span class="home-qcard-title">@L["Nav_Ephemeris"]</span>
-                    <span class="home-qcard-desc">@L["Home_Card_Ephemeris_Desc"]</span>
-                </div>
-                <span class="home-qcard-arrow">→</span>
-            </button>
-            <button type="button" class="home-qcard home-qcard--calc @(AppState.IsAuthenticated ? string.Empty : "home-qcard--locked")" @onclick="NavigateToHistory" title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)">
-                <div class="home-qcard-icon">🧮</div>
-                <div class="home-qcard-body">
-                    <span class="home-qcard-title">
-                        @L["Nav_History"]
-                        @if (!AppState.IsAuthenticated)
-                        {
-                            <span class="home-qcard-lock" aria-hidden="true">🔒</span>
-                        }
-                    </span>
-                    <span class="home-qcard-desc">@L["Home_Recent_ViewAll"]</span>
-                </div>
-                <span class="home-qcard-arrow">→</span>
-            </button>
+        <h2 class="home-section-title">@L["Home_Features_Title"]</h2>
+
+        <div class="home-hub-group">
+            <h3 class="home-hub-title">@L["Nav_Section_Main"]</h3>
+            <div class="home-hub-grid">
+                <a class="home-hub-link" href="/mapa"><span>🗺️</span>@L["Nav_Map"]</a>
+                <a class="home-hub-link" href="/efemerides"><span>🌙</span>@L["Nav_Ephemeris"]</a>
+            </div>
+        </div>
+
+        <div class="home-hub-group">
+            <h3 class="home-hub-title">@L["Nav_Section_Planning"]</h3>
+            <div class="home-hub-grid">
+                <a class="home-hub-link @(AppState.IsAuthenticated ? string.Empty : "home-hub-link--locked")"
+                   href="@(AppState.IsAuthenticated ? "/planificacion" : "/login")"
+                   title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)"><span>📅</span>@L["Nav_Planning"]</a>
+                <a class="home-hub-link @(AppState.IsAuthenticated ? string.Empty : "home-hub-link--locked")"
+                   href="@(AppState.IsAuthenticated ? "/historial" : "/login")"
+                   title="@(AppState.IsAuthenticated ? null : L["Home_Lock_Hint"].Value)"><span>📜</span>@L["Nav_History"]</a>
+            </div>
+        </div>
+
+        <div class="home-hub-group">
+            <h3 class="home-hub-title">@L["Nav_Section_Tools"]</h3>
+            <div class="home-hub-grid">
+                <a class="home-hub-link" href="/calculadoras"><span>🧮</span>@L["Nav_Calculators"]</a>
+                <a class="home-hub-link" href="/senales"><span>📡</span>@L["Nav_Signals"]</a>
+            </div>
+        </div>
+
+        <div class="home-hub-group">
+            <h3 class="home-hub-title">@L["Nav_Section_Personal"]</h3>
+            <div class="home-hub-grid">
+                <a class="home-hub-link" href="/configuracion"><span>⚙️</span>@L["Nav_Settings"]</a>
+                <a class="home-hub-link" href="/configuracion/ubicaciones"><span>⭐</span>@L["Map_Favorites_Manage"]</a>
+                <a class="home-hub-link" href="/about"><span>ℹ️</span>@L["Nav_About"]</a>
+                @if (!AppState.IsAuthenticated)
+                {
+                    <a class="home-hub-link" href="/login"><span>🔑</span>@L["Nav_SignIn"]</a>
+                }
+            </div>
         </div>
     </section>
 
-    <!-- ══ CARACTERÍSTICAS ════════════════════════════════════════════════ -->
     <section class="home-section">
-        <h2 class="home-section-title">@L["Home_Features_Title"]</h2>
-        <div class="home-features-grid">
-            <div class="home-feat">
-                <div class="home-feat-icon home-feat-icon--aurora">🔭</div>
-                <h3 class="home-feat-title">@L["Home_Feature1_Title"]</h3>
-                <p class="home-feat-desc">@L["Home_Feature1_Desc"]</p>
-            </div>
-            <div class="home-feat">
-                <div class="home-feat-icon home-feat-icon--star">🧮</div>
-                <h3 class="home-feat-title">@L["Home_Feature2_Title"]</h3>
-                <p class="home-feat-desc">@L["Home_Feature2_Desc"]</p>
-            </div>
-            <div class="home-feat">
-                <div class="home-feat-icon home-feat-icon--nebula">📷</div>
-                <h3 class="home-feat-title">@L["Home_Feature3_Title"]</h3>
-                <p class="home-feat-desc">@L["Home_Feature3_Desc"]</p>
-            </div>
-            <div class="home-feat">
-                <div class="home-feat-icon home-feat-icon--mars">📜</div>
-                <h3 class="home-feat-title">@L["Home_Feature4_Title"]</h3>
-                <p class="home-feat-desc">@L["Home_Feature4_Desc"]</p>
-            </div>
-        </div>
+        <details class="home-astro-details" open>
+            <summary class="home-astro-summary">
+                <span>@L["Home_Now_Title"]</span>
+                <span class="home-astro-summary-state">@CurrentSkyStatus</span>
+            </summary>
+
+            @if (_astroData != null)
+            {
+                <div class="home-astro-grid">
+
+                    <div class="home-astro-card home-astro-card--sun">
+                        <div class="home-astro-card-header">
+                            <span class="home-astro-icon">☀️</span>
+                            <span class="home-astro-label">@L["SolLuna_Tab_Sun"]</span>
+                            <span class="home-astro-badge @(_astroData.IsDaytime ? "badge--day" : "badge--night")">
+                                @(_astroData.IsDaytime ? L["Home_Sun_Up"] : L["Home_Sun_Down"])
+                            </span>
+                        </div>
+                        <div class="home-astro-rows">
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">🌅 @L["SolLuna_Sunrise"]</span>
+                                <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Sunrise)</span>
+                            </div>
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">🌇 @L["SolLuna_Sunset"]</span>
+                                <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Sunset)</span>
+                            </div>
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">🌃 @L["Home_AstroNight"]</span>
+                                <span class="home-astro-row-value @(_astroData.IsAstroNight ? "value--active" : "")">
+                                    @(_astroData.IsAstroNight ? L["Home_AstroNight_Active"] : HomeUiFormatter.FormatTime(_astroData.AstroTwilightEnd))
+                                </span>
+                            </div>
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">⏱ @L["SolLuna_DayLength"]</span>
+                                <span class="home-astro-row-value">@_astroData.DayLength</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="home-astro-card home-astro-card--moon">
+                        <div class="home-astro-card-header">
+                            <span class="home-astro-icon">@_astroData.MoonEmoji</span>
+                            <span class="home-astro-label">@L["SolLuna_Tab_Moon"]</span>
+                        </div>
+                        <div class="home-moon-phase-display">
+                            <span class="home-moon-emoji">@_astroData.MoonEmoji</span>
+                            <div class="home-moon-info">
+                                <span class="home-moon-name">@_astroData.MoonPhaseName</span>
+                                <div class="home-moon-illum-bar">
+                                    <div class="home-moon-illum-fill"
+                                         style="width:@(_astroData.MoonIllumination.ToString("F0", CultureInfo.InvariantCulture))%">
+                                    </div>
+                                </div>
+                                <span class="home-moon-pct">@_astroData.MoonIllumination.ToString("F0")%</span>
+                            </div>
+                        </div>
+                        <div class="home-astro-rows">
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">🌕 @L["SolLuna_Moonrise"]</span>
+                                <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Moonrise)</span>
+                            </div>
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">🌑 @L["SolLuna_Moonset"]</span>
+                                <span class="home-astro-row-value">@HomeUiFormatter.FormatTime(_astroData.Moonset)</span>
+                            </div>
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">📅 @L["SolLuna_LunarAge"]</span>
+                                <span class="home-astro-row-value">@_astroData.MoonAge.ToString("F1") @L["SolLuna_Days"]</span>
+                            </div>
+                            <div class="home-astro-row">
+                                <span class="home-astro-row-label">🔭 @L["Home_NextFullMoon"]</span>
+                                <span class="home-astro-row-value">@_astroData.NextFullMoon</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                @if (_nextEclipse != null)
+                {
+                    <div class="home-eclipse-card">
+                        <div class="home-eclipse-icon">🌑</div>
+                        <div class="home-eclipse-body">
+                            <span class="home-eclipse-label">@L["Home_NextEclipse"]</span>
+                            <span class="home-eclipse-name">
+                                @_nextEclipse.Date.ToString("d MMM yyyy") —
+                                @HomeUiFormatter.EclipseTypeName(L, _nextEclipse.MaxType)
+                            </span>
+                            <span class="home-eclipse-region">@L[_nextEclipse.RegionKey]</span>
+                        </div>
+                        <div class="home-eclipse-countdown">
+                            <span class="home-eclipse-days">@_daysToEclipse</span>
+                            <span class="home-eclipse-days-label">@L["EclipseTimer_Days"]</span>
+                        </div>
+                        <a class="home-eclipse-link" href="/calculadoras/eclipse-solar">→</a>
+                    </div>
+                }
+            }
+            else if (_calculating)
+            {
+                <div class="home-calculating">
+                    <span class="home-spinner"></span>
+                    <span>@L["Status_Loading"]</span>
+                </div>
+            }
+        </details>
     </section>
 
     <footer class="home-footer">
@@ -432,10 +386,29 @@
         await HomeVM.SelectLocationAsync(e.Value?.ToString());
     }
 
+    private string CurrentSkyStatus
+    {
+        get
+        {
+            var data = _astroData;
+            if (data == null)
+            {
+                return L["Status_Loading"];
+            }
+
+            if (data.IsAstroNight)
+            {
+                return L["Home_AstroNight_Active"];
+            }
+
+            return data.IsDaytime ? L["Home_Sun_Up"] : L["Home_Sun_Down"];
+        }
+    }
+
     private void NavigateToMap() => NavManager.NavigateTo("/mapa");
     private void NavigateToPlanning() => NavManager.NavigateTo(AppState.IsAuthenticated ? "/planificacion" : "/login");
-    private void NavigateToEphemeris() => NavManager.NavigateTo("/calculadoras/soluna");
-    private void NavigateToHistory() => NavManager.NavigateTo(AppState.IsAuthenticated ? "/historial" : "/login");
+    private void NavigateToEphemeris() => NavManager.NavigateTo("/efemerides");
+    private void NavigateToLogin() => NavManager.NavigateTo("/login");
 
     public void Dispose()
     {
@@ -489,11 +462,16 @@
                 .OrderBy(e => e.Date)
                 .FirstOrDefault();
 
-            if (_nextEclipse != null)
-                _daysToEclipse = (int)Math.Ceiling(
-                    (_nextEclipse.Date - DateTime.UtcNow).TotalDays);
+            _daysToEclipse = _nextEclipse == null
+                ? 0
+                : (int)Math.Ceiling((_nextEclipse.Date - DateTime.UtcNow).TotalDays);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "No se pudo calcular el próximo eclipse en Home.");
+            _nextEclipse = null;
+            _daysToEclipse = 0;
+        }
     }
 
     }
