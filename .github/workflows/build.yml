@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "master", "develop" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "master", "develop" ]
   workflow_dispatch:
     inputs:
       build_android:
@@ -27,7 +27,39 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  test-shared:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run Shared tests
+        run: dotnet test --project ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj --configuration Release
+
+  test-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Run API tests
+        working-directory: api
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
   build-android:
+    needs: [test-shared, test-api]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_android }}
     runs-on: windows-latest
     env:
@@ -125,6 +157,7 @@ jobs:
           if-no-files-found: warn
 
   build-windows:
+    needs: [test-shared, test-api]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_windows }}
     runs-on: windows-latest
 
@@ -219,6 +252,7 @@ jobs:
           if-no-files-found: error
 
   build-web:
+    needs: [test-shared, test-api]
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_web) || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')) }}
     runs-on: ubuntu-latest
 

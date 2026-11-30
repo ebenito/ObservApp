@@ -117,7 +117,7 @@ builder.Services.AddSingleton(sp =>
 		// SupabaseUrl falta o es inválida, falla con
 		// "Failed to start Websocket client ... net_WebSockets_Scheme" y bloquea el login.
 		AutoConnectRealtime = false,
-		SessionHandler = new DefaultSupabaseSessionHandler(),
+		SessionHandler = Supabase.Gotrue.SessionPersistence.Disabled,
 		HttpClient = httpClientFactory.Create(),
 		StorageClientOptions = new Supabase.Storage.ClientOptions
 		{
@@ -133,7 +133,6 @@ builder.Services.AddSingleton(sp =>
 
 
 builder.Services.AddSingleton<IAuthSessionStore, BrowserAuthSessionStore>();
-builder.Services.AddSingleton<IAuthCredentialStore, BrowserAuthCredentialStore>();
 builder.Services.AddSingleton<IAuthService, AuthService>();
 builder.Services.AddSingleton<SupabaseService>();
 builder.Services.AddSingleton<IObservationService>(

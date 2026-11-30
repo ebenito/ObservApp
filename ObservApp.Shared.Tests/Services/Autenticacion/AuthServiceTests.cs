@@ -25,7 +25,7 @@ public sealed class AuthServiceTests
 	}
 
 	[Fact]
-	public void MapAuthErrorKey_UnknownMessage_ReturnsNullSoRawMessageIsShown()
+	public void MapAuthErrorKey_UnknownMessage_ReturnsNullForSafeGenericFallback()
 	{
 		Assert.Null(AuthService.MapAuthErrorKey("Something unexpected happened"));
 	}

@@ -17,6 +17,8 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        ClearLegacyCredentials();
+
         var builder = MauiApp.CreateBuilder();
 
         // ── Configuración — EmbeddedResource (funciona en Android y Windows) ─
@@ -77,14 +79,13 @@ public static class MauiProgram
                 AutoRefreshToken = true,
                 // La app no usa Realtime; evita abrir un websocket en cada arranque.
                 AutoConnectRealtime = false,
-                SessionHandler = new DefaultSupabaseSessionHandler()
+                SessionHandler = Supabase.Gotrue.SessionPersistence.Disabled
             };
 
             return new Client(supabaseUrl, supabaseKey, options);
         });
 
         builder.Services.AddSingleton<IAuthSessionStore, MauiAuthSessionStore>();
-        builder.Services.AddSingleton<IAuthCredentialStore, MauiAuthCredentialStore>();
         builder.Services.AddSingleton<IAuthService, AuthService>();
         builder.Services.AddSingleton<SupabaseService>();
         builder.Services.AddSingleton<IObservationService>(sp => sp.GetRequiredService<SupabaseService>());
@@ -167,5 +168,11 @@ public static class MauiProgram
 #endif
 
         return builder.Build();
+    }
+
+    private static void ClearLegacyCredentials()
+    {
+        SecureStorage.Default.Remove("auth.supabase.email");
+        SecureStorage.Default.Remove("auth.supabase.password");
     }
 }

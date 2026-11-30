@@ -2,21 +2,21 @@ namespace ObservApp.Shared.Services;
 
 using Microsoft.Extensions.Localization;
 using Supabase.Gotrue;
+using Supabase.Gotrue.Interfaces;
 using AppStrings = ObservApp.Resources.Strings.App;
 using SupabaseClient = Supabase.Client;
 
 /// <summary>
 /// Servicio de autenticación directa con Supabase Auth.
 /// Los mensajes de <see cref="LastError"/> salen del sistema de traducciones
-/// (claves <c>Auth_Error_*</c>); los errores de Supabase se mapean a claves
-/// en <see cref="MapAuthErrorKey"/> y, si no se reconocen, se muestran tal cual.
+/// (claves <c>Auth_Error_*</c>); los errores no reconocidos se sustituyen por
+/// un mensaje genérico para no exponer detalles internos.
 /// </summary>
 public sealed class AuthService : IAuthService
 {
 	private static readonly TimeSpan SupabaseOperationTimeout = TimeSpan.FromSeconds(8);
 	private readonly SupabaseClient _supabase;
 	private readonly IAuthSessionStore _sessionStore;
-	private readonly IAuthCredentialStore _credentialStore;
 	private readonly IStringLocalizer<AppStrings> _l;
 	private readonly SemaphoreSlim _initializeLock = new(1, 1);
 	private bool _initialized;
@@ -35,12 +35,10 @@ public sealed class AuthService : IAuthService
 	public AuthService(
 		SupabaseClient supabase,
 		IAuthSessionStore sessionStore,
-		IAuthCredentialStore credentialStore,
 		IStringLocalizer<AppStrings> localizer)
 	{
 		_supabase = supabase;
 		_sessionStore = sessionStore;
-		_credentialStore = credentialStore;
 		_l = localizer;
 	}
 
@@ -51,8 +49,11 @@ public sealed class AuthService : IAuthService
 			ClearError();
 			await EnsureInitializedAsync();
 
-			var session = await _supabase.Auth.SignUp(email, password);
-			if (session?.User is null)
+			var signUp = await _supabase.Auth.SignUpAsync(
+				Supabase.Gotrue.Constants.SignUpType.Email,
+				email,
+				password);
+			if (signUp.User is null)
 			{
 				SetError("Auth_Error_SignUpFailed");
 				return false;
@@ -68,7 +69,7 @@ public sealed class AuthService : IAuthService
 		}
 	}
 
-	public async Task<bool> LoginAsync(string email, string password, bool rememberCredentials = false)
+	public async Task<bool> LoginAsync(string email, string password)
 	{
 		try
 		{
@@ -83,15 +84,6 @@ public sealed class AuthService : IAuthService
 			}
 
 			await PersistSessionAsync(session);
-			if (rememberCredentials)
-			{
-				await PersistCredentialsAsync(email, password);
-			}
-			else
-			{
-				await _credentialStore.ClearAsync();
-			}
-
 			OnAuthStateChanged?.Invoke(CurrentUser);
 			return true;
 		}
@@ -202,10 +194,9 @@ public sealed class AuthService : IAuthService
 				return false;
 			}
 
-			// La sesión de recuperación ya es una sesión normal: se persiste y se
-			// olvidan las credenciales recordadas, que tenían la contraseña antigua.
+			// La sesión de recuperación ya es una sesión normal y se persiste con los
+			// mismos tokens que cualquier otra sesión.
 			await PersistSessionAsync(_supabase.Auth.CurrentSession);
-			await _credentialStore.ClearAsync();
 			OnAuthStateChanged?.Invoke(CurrentUser);
 			return true;
 		}
@@ -232,7 +223,6 @@ public sealed class AuthService : IAuthService
 		finally
 		{
 			await _sessionStore.ClearAsync();
-			await _credentialStore.ClearAsync();
 			OnAuthStateChanged?.Invoke(null);
 		}
 	}
@@ -272,19 +262,7 @@ public sealed class AuthService : IAuthService
 				await _sessionStore.ClearAsync();
 			}
 
-			var (email, password) = await _credentialStore.LoadAsync();
-			if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-			{
-				return false;
-			}
-
-			var loggedIn = await LoginAsync(email, password, rememberCredentials: true);
-			if (!loggedIn && string.Equals(_lastErrorKey, "Auth_Error_InvalidCredentials", StringComparison.Ordinal))
-			{
-				await _credentialStore.ClearAsync();
-			}
-
-			return loggedIn;
+			return false;
 		}
 		catch (Exception ex)
 		{
@@ -309,12 +287,34 @@ public sealed class AuthService : IAuthService
 				return;
 			}
 
+			_supabase.Auth.AddStateChangedListener(HandleAuthStateChanged);
 			await _supabase.InitializeAsync();
 			_initialized = true;
 		}
 		finally
 		{
 			_initializeLock.Release();
+		}
+	}
+
+	private async void HandleAuthStateChanged(
+		IGotrueClient<User, Session> sender,
+		Supabase.Gotrue.Constants.AuthState state)
+	{
+		try
+		{
+			if (state == Supabase.Gotrue.Constants.AuthState.TokenRefreshed)
+			{
+				await PersistSessionAsync(sender.CurrentSession);
+			}
+			else if (state == Supabase.Gotrue.Constants.AuthState.SignedOut)
+			{
+				await _sessionStore.ClearAsync();
+			}
+		}
+		catch
+		{
+			SetError("Auth_Error_Generic");
 		}
 	}
 
@@ -329,16 +329,6 @@ public sealed class AuthService : IAuthService
 		}
 
 		await _sessionStore.SaveAsync(accessToken, refreshToken);
-	}
-
-	private async Task PersistCredentialsAsync(string email, string password)
-	{
-		if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-		{
-			return;
-		}
-
-		await _credentialStore.SaveAsync(email, password);
 	}
 
 	// ── Errores ──────────────────────────────────────────────────────────────
@@ -357,9 +347,9 @@ public sealed class AuthService : IAuthService
 
 	private void SetErrorFromException(Exception ex)
 	{
-		var key = MapAuthErrorKey(ex.Message);
+		var key = MapAuthErrorKey(ex.Message) ?? "Auth_Error_Generic";
 		_lastErrorKey = key;
-		LastError = key is null ? ex.Message : _l[key];
+		LastError = _l[key];
 	}
 
 	/// <summary>
