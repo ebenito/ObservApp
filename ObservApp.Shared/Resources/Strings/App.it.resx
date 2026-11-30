@@ -2251,4 +2251,34 @@
   <data name="MapLoc_Error_Sync" xml:space="preserve">
     <value>Impossibile sincronizzare i luoghi: {0}</value>
   </data>
+  <data name="Calc_Label_Wavelength" xml:space="preserve">
+    <value>Lunghezza d'onda</value>
+  </data>
+  <data name="Calc_Label_PixelSize" xml:space="preserve">
+    <value>Dimensione pixel</value>
+  </data>
+  <data name="Calc_Label_SensorWidth" xml:space="preserve">
+    <value>Larghezza sensore</value>
+  </data>
+  <data name="Calc_Label_SensorHeight" xml:space="preserve">
+    <value>Altezza sensore</value>
+  </data>
+  <data name="Calc_Label_Scale" xml:space="preserve">
+    <value>Scala</value>
+  </data>
+  <data name="Calc_Label_FovWidth" xml:space="preserve">
+    <value>Campo orizzontale</value>
+  </data>
+  <data name="Calc_Label_FovHeight" xml:space="preserve">
+    <value>Campo verticale</value>
+  </data>
+  <data name="Calc_Label_Theta" xml:space="preserve">
+    <value>Risoluzione teorica</value>
+  </data>
+  <data name="Map_Layer_Night" xml:space="preserve">
+    <value>Notte (luci)</value>
+  </data>
+  <data name="Hist_ExportIcs" xml:space="preserve">
+    <value>Esporta ICS</value>
+  </data>
 </root>

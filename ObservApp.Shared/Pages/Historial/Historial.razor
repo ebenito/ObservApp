@@ -6,6 +6,8 @@
 @inject IStringLocalizer<ObservApp.Resources.Strings.App> L
 @inject HistorialViewModel VM
 @inject NavigationManager NavManager
+@inject IFileSaveService FileSaver
+@inject IObservationCalendarExportService CalendarExport
 
 <PageTitle>@L["Hist_Title"]</PageTitle>
 
@@ -22,14 +24,24 @@
                     <p class="hist-subtitle">@L["Hist_Subtitle", VM.Sessions.Count]</p>
                 </div>
             </div>
-            <button class="hist-primary-btn" @onclick="GoToNewSession">
-                + @L["Hist_NewSession"]
-            </button>
+            <div class="hist-header-actions">
+                <button class="hist-secondary-btn" @onclick="ExportAllAsIcsAsync">
+                    📅 @L["Hist_ExportIcs"]
+                </button>
+                <button class="hist-primary-btn" @onclick="GoToNewSession">
+                    + @L["Hist_NewSession"]
+                </button>
+            </div>
         </div>
 
         @if (!string.IsNullOrWhiteSpace(VM.ErrorMessage))
         {
             <div class="hist-error-banner">⚠️ @VM.ErrorMessage</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_exportMessage))
+        {
+            <div class="hist-error-banner">@_exportMessage</div>
         }
 
         @if (VM.IsBusy)
@@ -50,7 +62,7 @@
         else
         {
             <section class="hist-list" aria-label="@L["Hist_Title"]">
-                @foreach (var session in VM.Sessions)
+                @foreach (var session in PagedSessions)
                 {
                     var pendingDelete = _pendingDeleteId == session.Id;
                     <article class="hist-card">
@@ -97,6 +109,15 @@
                     </article>
                 }
             </section>
+
+            @if (TotalPages > 1)
+            {
+                <div class="hist-pagination">
+                    <button class="hist-secondary-btn" @onclick="PreviousPage" disabled="@(_currentPage == 1)">@L["Signals_PrevPage"]</button>
+                    <span>@L["Signals_Page"] @_currentPage / @TotalPages</span>
+                    <button class="hist-secondary-btn" @onclick="NextPage" disabled="@(_currentPage >= TotalPages)">@L["Signals_NextPage"]</button>
+                </div>
+            }
         }
     </div>
 
@@ -192,6 +213,7 @@
             </div>
 
             <div class="hist-detail-actions">
+                <button class="hist-secondary-btn" @onclick="ExportSelectedAsIcsAsync">📅 @L["Hist_ExportIcs"]</button>
                 <button class="hist-primary-btn" @onclick="EditSelectedSession">@L["Hist_Edit"]</button>
                 <button class="hist-secondary-btn" @onclick="CloseDetails">@L["Hist_Close"]</button>
             </div>
@@ -201,13 +223,17 @@
 
 @code {
     private readonly string _emptyStateSvg = BuildEmptyStateSvg();
+    private const int PageSize = 10;
     private Guid? _pendingDeleteId;
     private bool _showDetail;
     private ObservationSession? _selectedSession;
+    private int _currentPage = 1;
+    private string? _exportMessage;
 
     protected override async Task OnInitializedAsync()
     {
         await VM.LoadSessionsCommand.ExecuteAsync(null);
+        _currentPage = 1;
     }
 
     private void GoToNewSession() => NavManager.NavigateTo("/planificacion");
@@ -255,6 +281,75 @@
         {
             CloseDetails();
         }
+
+        if (_currentPage > TotalPages)
+        {
+            _currentPage = Math.Max(1, TotalPages);
+        }
+    }
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(VM.Sessions.Count / (double)PageSize));
+
+    private IEnumerable<ObservationSession> PagedSessions =>
+        VM.Sessions.Skip((_currentPage - 1) * PageSize).Take(PageSize);
+
+    private void NextPage()
+    {
+        if (_currentPage < TotalPages)
+        {
+            _currentPage++;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (_currentPage > 1)
+        {
+            _currentPage--;
+        }
+    }
+
+    private async Task ExportAllAsIcsAsync()
+    {
+        await ExportSessionsAsIcsAsync(VM.Sessions);
+    }
+
+    private async Task ExportSelectedAsIcsAsync()
+    {
+        if (_selectedSession is null)
+        {
+            return;
+        }
+
+        await ExportSessionsAsIcsAsync([_selectedSession]);
+    }
+
+    private async Task ExportSessionsAsIcsAsync(IEnumerable<ObservationSession> sessions)
+    {
+        _exportMessage = null;
+        var list = sessions.ToList();
+        if (list.Count == 0)
+        {
+            return;
+        }
+
+        var icsContent = CalendarExport.BuildIcs(list);
+        var bytes = Encoding.UTF8.GetBytes(icsContent);
+        var fileName = list.Count == 1
+            ? $"observapp-session-{list[0].Date:yyyyMMdd}.ics"
+            : $"observapp-sessions-{DateTime.UtcNow:yyyyMMddHHmmss}.ics";
+
+        var ok = await FileSaver.SaveAsync(fileName, bytes, "text/calendar");
+        if (ok)
+        {
+            _exportMessage = string.Format(CultureInfo.CurrentCulture, L["MapLoc_Export_Done"], list.Count);
+            return;
+        }
+
+        var error = FileSaver.LastError;
+        _exportMessage = string.IsNullOrWhiteSpace(error)
+            ? string.Format(CultureInfo.CurrentCulture, L["MapLoc_Error_Export"], L["Status_NoData"].Value)
+            : string.Format(CultureInfo.CurrentCulture, L["MapLoc_Error_Export"], error);
     }
 
     private static string GetSessionTitle(ObservationSession session)

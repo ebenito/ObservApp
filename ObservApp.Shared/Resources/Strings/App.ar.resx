@@ -2251,4 +2251,34 @@
   <data name="MapLoc_Error_Sync" xml:space="preserve">
     <value>تعذّرت مزامنة المواقع: {0}</value>
   </data>
+  <data name="Calc_Label_Wavelength" xml:space="preserve">
+    <value>الطول الموجي</value>
+  </data>
+  <data name="Calc_Label_PixelSize" xml:space="preserve">
+    <value>حجم البكسل</value>
+  </data>
+  <data name="Calc_Label_SensorWidth" xml:space="preserve">
+    <value>عرض المستشعر</value>
+  </data>
+  <data name="Calc_Label_SensorHeight" xml:space="preserve">
+    <value>ارتفاع المستشعر</value>
+  </data>
+  <data name="Calc_Label_Scale" xml:space="preserve">
+    <value>المقياس</value>
+  </data>
+  <data name="Calc_Label_FovWidth" xml:space="preserve">
+    <value>المجال الأفقي</value>
+  </data>
+  <data name="Calc_Label_FovHeight" xml:space="preserve">
+    <value>المجال العمودي</value>
+  </data>
+  <data name="Calc_Label_Theta" xml:space="preserve">
+    <value>الدقة النظرية</value>
+  </data>
+  <data name="Map_Layer_Night" xml:space="preserve">
+    <value>الليل (الأضواء)</value>
+  </data>
+  <data name="Hist_ExportIcs" xml:space="preserve">
+    <value>تصدير ICS</value>
+  </data>
 </root>

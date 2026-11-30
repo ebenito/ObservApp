@@ -50,7 +50,7 @@
                 }
                 else
                 {
-                    @foreach (var loc in _locations)
+                    @foreach (var loc in PagedLocations)
                     {
                         <div class="fav-item">
                             <div class="fav-item-info" @onclick="() => LoadToForm(loc)">
@@ -68,6 +68,15 @@
                                     🗑️
                                 </button>
                             </div>
+                        </div>
+                    }
+
+                    @if (TotalPages > 1)
+                    {
+                        <div class="fav-pagination">
+                            <button class="fav-btn" @onclick="PreviousPage" disabled="@(_currentPage == 1)">@L["Signals_PrevPage"]</button>
+                            <span>@L["Signals_Page"] @_currentPage / @TotalPages</span>
+                            <button class="fav-btn" @onclick="NextPage" disabled="@(_currentPage >= TotalPages)">@L["Signals_NextPage"]</button>
                         </div>
                     }
                 }
@@ -193,6 +202,8 @@
 </div>
 
 @code {
+    private const int PageSize = 10;
+    private int _currentPage = 1;
     private List<FavoriteLocation>? _locations;
     private DotNetObjectReference<GestionUbicaciones>? _dotNetRef;
     // Campos formulario
@@ -231,6 +242,11 @@
     private async Task CargarListaAsync()
     {
         _locations = await FavLocationsService.GetFavoriteLocationsAsync();
+        if (_currentPage > TotalPages)
+        {
+            _currentPage = Math.Max(1, TotalPages);
+        }
+
         StateHasChanged();
     }
     private async Task InicializarMapaAsync()
@@ -475,6 +491,27 @@
         _isEditing = false;
         _showValidationError = false;
     }
+    private IEnumerable<FavoriteLocation> PagedLocations =>
+        (_locations ?? []).Skip((_currentPage - 1) * PageSize).Take(PageSize);
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling((_locations?.Count ?? 0) / (double)PageSize));
+
+    private void NextPage()
+    {
+        if (_currentPage < TotalPages)
+        {
+            _currentPage++;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (_currentPage > 1)
+        {
+            _currentPage--;
+        }
+    }
+
     public void Dispose()
     {
         _dotNetRef?.Dispose();

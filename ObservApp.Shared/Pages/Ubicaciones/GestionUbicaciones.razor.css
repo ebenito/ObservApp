@@ -103,6 +103,16 @@
     gap: 12px;
 }
 
+.fav-pagination {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--obs-comet);
+    flex-wrap: wrap;
+}
+
 .fav-empty {
     text-align: center;
     padding: 30px;

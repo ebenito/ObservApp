@@ -10,6 +10,7 @@
 @inject ILocationStateService LocationState
 @inject IEclipseCalculatorService EclipseCalc
 @inject IEclipseAudioService AudioService
+@inject IEclipseNotificationService NotificationService
 
 <PageTitle>@L["EclipseTimer_Title"] — ObservApp</PageTitle>
 
@@ -118,11 +119,21 @@
                     </div>
                 </div>
                 <!-- Toggle audio -->
-                <button class="eclt-audio-toggle @(_audioEnabled ? "on" : "off")"
-                        @onclick="ToggleAudio">
-                    @(_audioEnabled ? "🔔" : "🔕")
-                    @(_audioEnabled ? L["EclipseTimer_AudioOn"] : L["EclipseTimer_AudioOff"])
-                </button>
+                <div class="eclt-header-actions">
+                    <button class="eclt-audio-toggle @(_audioEnabled ? "on" : "off")"
+                            @onclick="ToggleAudio">
+                        @(_audioEnabled ? "🔔" : "🔕")
+                        @(_audioEnabled ? L["EclipseTimer_AudioOn"] : L["EclipseTimer_AudioOff"])
+                    </button>
+                    @if (NotificationService.IsSupported)
+                    {
+                        <button class="eclt-audio-toggle @(_notificationsArmed ? "on" : "off")"
+                                @onclick="ArmNotificationsAsync">
+                            @(_notificationsArmed ? "📲" : "📳")
+                            @L["EclipseTimer_TestAlert"]
+                        </button>
+                    }
+                </div>
             </div>
 
             @if (_result.Metrics != null)
@@ -337,6 +348,7 @@
     private string? _gpsError;
     private string? _gpsSourceLabel;
     private bool    _audioEnabled = true;
+    private bool    _notificationsArmed;
 
     // Cuenta atrás
     private EclipseContact? _nextEvent;
@@ -442,6 +454,11 @@
         if (_selectedEclipse == null) return;
         _result = EclipseCalc.Calculate(_selectedEclipse, _lat, _lon, _alt);
         UpdateNextEvent();
+
+        if (_notificationsArmed)
+        {
+            _ = ArmNotificationsAsync();
+        }
     }
 
     private void UpdateNextEvent()
@@ -942,6 +959,30 @@
     private async Task TestEventAlertAsync(EclipseContact contact)
     {
         await AudioService.AnnounceEventAsync(GetAlertMessage(contact.Kind));
+    }
+
+    private async Task ArmNotificationsAsync()
+    {
+        if (_result is null || !NotificationService.IsSupported)
+        {
+            _notificationsArmed = false;
+            return;
+        }
+
+        var title = _selectedEclipse is null
+            ? L["AppName"].Value
+            : $"{L["AppName"].Value} · {_selectedEclipse.Date.ToLocalTime():d MMM yyyy}";
+
+        var notifications = _result.Contacts
+            .Where(c => c.UtcTime > DateTime.UtcNow)
+            .Select(c => new EclipseNotificationRequest(
+                c.UtcTime,
+                title,
+                GetAlertMessage(c.Kind)))
+            .Where(n => !string.IsNullOrWhiteSpace(n.Body))
+            .ToList();
+
+        _notificationsArmed = await NotificationService.ScheduleAsync(notifications);
     }
 
     // Extraer el texto de alerta a método para reutilizar

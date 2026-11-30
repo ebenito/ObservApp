@@ -1,0 +1,65 @@
+.rescalc-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+}
+
+.rescalc-header h1 {
+    margin: 0 0 6px;
+    color: var(--obs-moon);
+}
+
+.rescalc-header p {
+    margin: 0 0 14px;
+    color: var(--obs-comet);
+}
+
+.rescalc-card {
+    border: 1px solid var(--obs-border);
+    background: var(--obs-navy);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.rescalc-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.rescalc-grid label {
+    color: var(--obs-comet);
+    display: grid;
+    gap: 6px;
+}
+
+.rescalc-grid input {
+    border: 1px solid var(--obs-border);
+    border-radius: var(--radius-md);
+    background: var(--obs-deep);
+    color: var(--obs-moon);
+    padding: 10px 12px;
+}
+
+.rescalc-btn {
+    margin-top: 12px;
+    border: 1px solid var(--obs-aurora);
+    background: rgba(46, 196, 182, .15);
+    color: var(--obs-aurora);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-weight: 600;
+}
+
+.rescalc-results {
+    display: grid;
+    gap: 10px;
+}
+
+.rescalc-results > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--obs-moon);
+}

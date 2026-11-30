@@ -35,6 +35,13 @@
     margin-bottom: 24px;
 }
 
+.hist-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
 .hist-header-copy {
     display: flex;
     align-items: flex-start;
@@ -156,6 +163,15 @@
     grid-template-columns: 1fr;
     gap: 16px;
     animation: hist-fade-in 260ms ease;
+}
+
+.hist-pagination {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    color: var(--obs-comet);
 }
 
 .hist-card {

@@ -1,0 +1,66 @@
+@page "/calculadoras/escala-placa"
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IPlateScaleCalculatorService Calculator
+
+<PageTitle>@L["Calc_PlateScale_Title"]</PageTitle>
+
+<div class="platescale-page">
+    <div class="platescale-header-back">
+        <BackButton Text="Action_Back" CssClass="platescale-back" DefaultUrl="/calculadoras" />
+    </div>
+
+    <div class="platescale-header">
+        <h1>@L["Calc_PlateScale_Title"]</h1>
+        <p>@L["Calc_PlateScale_Desc"]</p>
+    </div>
+
+    <section class="platescale-card">
+        <div class="platescale-grid">
+            <label>
+                @L["FOV_FocalLength"] (mm)
+                <input type="number" min="100" max="10000" step="1" @bind="_focalLengthMm" />
+            </label>
+            <label>
+                @L["Calc_Label_PixelSize"] (μm)
+                <input type="number" min="1" max="20" step="0.1" @bind="_pixelSizeMicrons" />
+            </label>
+            <label>
+                @L["Calc_Label_SensorWidth"] (px)
+                <input type="number" min="100" max="20000" step="1" @bind="_sensorWidthPx" />
+            </label>
+            <label>
+                @L["Calc_Label_SensorHeight"] (px)
+                <input type="number" min="100" max="20000" step="1" @bind="_sensorHeightPx" />
+            </label>
+        </div>
+
+        <button class="platescale-btn" @onclick="Calculate">@L["FOV_Calculate"]</button>
+    </section>
+
+    @if (_result.HasValue)
+    {
+        <section class="platescale-card platescale-results">
+            <div><span>@L["Calc_Label_Scale"]</span><strong>@_result.Value.ArcsecPerPixel.ToString("F2")″/px</strong></div>
+            <div><span>@L["Calc_Label_FovWidth"]</span><strong>@_result.Value.FieldWidthArcmin.ToString("F1")′</strong></div>
+            <div><span>@L["Calc_Label_FovHeight"]</span><strong>@_result.Value.FieldHeightArcmin.ToString("F1")′</strong></div>
+        </section>
+    }
+</div>
+
+@code {
+    private double _focalLengthMm = 900;
+    private double _pixelSizeMicrons = 3.75;
+    private int _sensorWidthPx = 3000;
+    private int _sensorHeightPx = 2000;
+    private PlateScaleCalculationResult? _result;
+
+    protected override void OnInitialized()
+    {
+        Calculate();
+    }
+
+    private void Calculate()
+    {
+        _result = Calculator.Calculate(new PlateScaleCalculationInput(_focalLengthMm, _pixelSizeMicrons, _sensorWidthPx, _sensorHeightPx));
+    }
+}

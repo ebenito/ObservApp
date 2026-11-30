@@ -1,0 +1,56 @@
+@page "/calculadoras/resolucion"
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IResolutionCalculatorService Calculator
+
+<PageTitle>@L["Calc_Resolution_Title"]</PageTitle>
+
+<div class="rescalc-page">
+    <div class="rescalc-header-back">
+        <BackButton Text="Action_Back" CssClass="rescalc-back" DefaultUrl="/calculadoras" />
+    </div>
+
+    <div class="rescalc-header">
+        <h1>@L["Calc_Resolution_Title"]</h1>
+        <p>@L["Calc_Resolution_Desc"]</p>
+    </div>
+
+    <section class="rescalc-card">
+        <div class="rescalc-grid">
+            <label>
+                @L["MagCalc_Aperture"] (mm)
+                <input type="number" min="20" max="1000" step="1" @bind="_apertureMm" />
+            </label>
+            <label>
+                @L["Calc_Label_Wavelength"] (nm)
+                <input type="number" min="380" max="750" step="1" @bind="_wavelengthNm" />
+            </label>
+        </div>
+
+        <button class="rescalc-btn" @onclick="Calculate">@L["FOV_Calculate"]</button>
+    </section>
+
+    @if (_result.HasValue)
+    {
+        <section class="rescalc-card rescalc-results">
+            <div><span>Dawes</span><strong>@_result.Value.DawesLimitArcsec.ToString("F2")″</strong></div>
+            <div><span>Rayleigh</span><strong>@_result.Value.RayleighLimitArcsec.ToString("F2")″</strong></div>
+            <div><span>@L["Calc_Label_Theta"]</span><strong>@_result.Value.TheoreticalResolutionMicrorad.ToString("F2") μrad</strong></div>
+        </section>
+    }
+</div>
+
+@code {
+    private double _apertureMm = 130;
+    private double _wavelengthNm = 550;
+    private ResolutionCalculationResult? _result;
+
+    protected override void OnInitialized()
+    {
+        Calculate();
+    }
+
+    private void Calculate()
+    {
+        _result = Calculator.Calculate(new ResolutionCalculationInput(_apertureMm, _wavelengthNm));
+    }
+}

@@ -83,6 +83,11 @@ window.observApp.multiMap = (function () {
             topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
                 maxZoom: 17,
                 attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
+            }),
+            night: L.tileLayer('https://gibs-{s}.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_CityLights_2012/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg', {
+                subdomains: ['a', 'b', 'c'],
+                maxZoom: 8,
+                attribution: 'Imagery &copy; NASA EOSDIS GIBS'
             })
             // CARTO (dark_all) descartada: sus teselas muestran un aviso pidiendo API key.
             // Si alguien la tenía guardada en localStorage, create() vuelve a 'osm'.
