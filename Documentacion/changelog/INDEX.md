@@ -1,11 +1,23 @@
 # Índice de Cambios - Octubre 2024 a Enero 2025
 
 ## Última Actualización
-**2025-01-15** - Implementación de autenticación y persistencia en Supabase
+**2026-11-30** - Sprint de calidad y endurecimiento (autenticación, CI, tests y observabilidad)
 
 ---
 
 ## 📚 Changelog del Proyecto
+
+### 2026-11: Sprint de calidad y endurecimiento
+**Archivo:** `2026_11_sprint_calidad_endurecimiento.md`
+
+Mejoras transversales de calidad:
+- Seguridad de sesión (sin persistencia de contraseña)
+- Hardening de autenticación Supabase
+- CI con gates y cache
+- Cobertura de tests ampliada
+- Observabilidad y errores localizados
+
+---
 
 ### 2025-01: Autenticación y Persistencia en Supabase
 **Archivo:** `2025_01-autenticacion-supabase.md`
