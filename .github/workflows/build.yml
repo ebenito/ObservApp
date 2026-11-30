@@ -25,6 +25,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  GITVERSION_TOOL_VERSION: '6.3.0'
 
 jobs:
   test-shared:
@@ -123,7 +124,7 @@ jobs:
       - name: Install GitVersion
         shell: pwsh
         run: |
-          dotnet tool install --global GitVersion.Tool --version 6.3.0
+          dotnet tool install --global GitVersion.Tool --version $env:GITVERSION_TOOL_VERSION
           $env:Path += ";$env:USERPROFILE\.dotnet\tools"
 
       - name: Calculate version with GitVersion
@@ -193,7 +194,7 @@ jobs:
         run: dotnet workload install maui
 
       - name: Install GitVersion
-        run: dotnet tool install --global GitVersion.Tool --version 6.3.0
+        run: dotnet tool install --global GitVersion.Tool --version ${{ env.GITVERSION_TOOL_VERSION }}
 
       - name: Calculate version with GitVersion
         id: gitversion
@@ -292,7 +293,7 @@ jobs:
       - name: Install GitVersion and jq
         shell: bash
         run: |
-          dotnet tool install --global GitVersion.Tool --version 6.3.0
+          dotnet tool install --global GitVersion.Tool --version "$GITVERSION_TOOL_VERSION"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install -y jq
@@ -315,6 +316,7 @@ jobs:
             echo "GITVERSION_INFORMATIONALVERSION=$INFORMATIONAL_VERSION"
             echo "GITVERSION_MAJOR=$(jq -r '.Major' gitversion.json)"
             echo "GITVERSION_MINOR=$(jq -r '.Minor' gitversion.json)"
+            echo "GITVERSION_MAJORMINORPATCH=$(jq -r '.MajorMinorPatch' gitversion.json)"
           } >> "$GITHUB_ENV"
 
           echo "Version: $FULL_VERSION"

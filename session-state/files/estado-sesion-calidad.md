@@ -71,13 +71,14 @@
 - Crear commit si el usuario lo solicita.
 
 ### 2. Añadir cobertura crítica
-- Tests de `AuthGuard` (preferible sin introducir nuevas dependencias con advisories, o con versión auditada).
-- Tests de fallos de almacenamiento de sesión.
-- Tests de `SupabaseService`, inicialmente con contratos/abstracciones o integración controlada.
+- Completado: tests de fallos de almacenamiento de sesión (`AuthServiceSessionTests`).
+- Completado: tests de `SupabaseService` para caminos de no autenticación (`SupabaseServiceTests`).
+- Pendiente: tests de `AuthGuard` sin incorporar dependencias de test con advisories transitivos.
+- Pendiente: ampliar tests de `SupabaseService` con integración controlada/autenticada.
 
 ### 3. Robustecer CI
 - Duplicidad reducida: `build.yml` ya no publica web en push (ese flujo queda en Azure SWA); mantiene verificación web en PR y ejecución manual.
-- Pendiente: centralizar/estandarizar versionado GitVersion.
+- Completado: normalización GitVersion en workflows (`GITVERSION_TOOL_VERSION` por entorno y export coherente de `GITVERSION_MAJORMINORPATCH`).
 - Pendiente: valorar fail-on-warning selectivo, no global de inmediato por warnings ILLink externos.
 
 ### 4. Configuración y observabilidad

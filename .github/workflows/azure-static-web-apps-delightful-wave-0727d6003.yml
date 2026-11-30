@@ -11,6 +11,9 @@ on:
       - develop
       - master
 
+env:
+  GITVERSION_TOOL_VERSION: '6.3.0'
+
 permissions:
   contents: read
   actions: read
@@ -56,9 +59,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          
+
           echo "Installing GitVersion..."
-          dotnet tool install --global GitVersion.Tool --version 6.3.0
+          dotnet tool install --global GitVersion.Tool --version "$GITVERSION_TOOL_VERSION"
           
           echo "Installing jq..."
           sudo apt-get update && sudo apt-get install -y jq
@@ -126,6 +129,7 @@ jobs:
             echo "GITVERSION_INFORMATIONALVERSION=$INFORMATIONAL_VERSION"
             echo "GITVERSION_MAJOR=$MAJOR"
             echo "GITVERSION_MINOR=$MINOR"
+            echo "GITVERSION_MAJORMINORPATCH=$(jq -r '.MajorMinorPatch' gitversion.json)"
           } >> "$GITHUB_ENV"
 
           echo "Version calculated: $FULL_VERSION"
