@@ -28,17 +28,6 @@
                     <h1 class="home-context-title">@L["Home_Welcome"]</h1>
                     <p class="home-context-subtitle">@L["Home_Subtitle"]</p>
                 </div>
-
-                @if (AppState.IsAuthenticated)
-                {
-                    <div class="home-context-user">
-                        <span class="home-context-user-icon" aria-hidden="true">👤</span>
-                        <div>
-                            <strong>@L["Home_Welcome_User", AppState.UserDisplayName]</strong>
-                            <span>@L["Home_Sessions_Count", _sessionCount]</span>
-                        </div>
-                    </div>
-                }
             </div>
 
             <div class="home-context-toolbar">
@@ -98,6 +87,13 @@
             @if (_gpsError != null)
             {
                 <div class="home-error-note">⚠️ @_gpsError</div>
+            }
+
+            @if (AppState.IsAuthenticated)
+            {
+                <div class="home-profile-slot">
+                    <HomeProfileCard SessionCount="_sessionCount" />
+                </div>
             }
         </div>
 
@@ -209,6 +205,10 @@
         <div class="home-hub-group">
             <h3 class="home-hub-title">@L["Nav_Section_Personal"]</h3>
             <div class="home-hub-grid">
+                @if (AppState.IsAuthenticated)
+                {
+                    <a class="home-hub-link" href="/perfil"><span>👤</span>@L["Nav_Profile"]</a>
+                }
                 <a class="home-hub-link" href="/configuracion"><span>⚙️</span>@L["Nav_Settings"]</a>
                 <a class="home-hub-link" href="/configuracion/ubicaciones"><span>⭐</span>@L["Map_Favorites_Manage"]</a>
                 <a class="home-hub-link" href="/about"><span>ℹ️</span>@L["Nav_About"]</a>

@@ -43,6 +43,9 @@
     <EmbeddedResource Include="Resources\dso-catalog.json">
       <LogicalName>ObservApp.Shared.Resources.dso-catalog.json</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\equipment-catalog.json">
+      <LogicalName>ObservApp.Shared.Resources.equipment-catalog.json</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>
@@ -58,6 +61,8 @@
     <!-- Login.razor.css es CSS aislado; con un ámbito común lo comparten Login, ConfirmOtp y ResetPassword -->
     <None Update="Pages\Login\Login.razor.css" CssScope="b-login-shared" />
     <Content Update="Pages\Login\*.razor" CssScope="b-login-shared" />
+    <None Update="Pages\Perfil\Perfil.razor.css" CssScope="b-perfil-shared" />
+    <Content Update="Pages\Perfil\*.razor" CssScope="b-perfil-shared" />
   </ItemGroup>
 
 </Project>

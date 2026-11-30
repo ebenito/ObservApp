@@ -1,0 +1,227 @@
+@using System.Globalization
+@using ObservApp.Shared.Models
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IEquipmentService EquipmentService
+@inject IEquipmentCatalogProvider Catalog
+
+<section class="prf-card">
+    <div class="prf-card-head">
+        <h2 class="prf-card-title">🔭 @L["Profile_Telescopes"]</h2>
+        @if (_form is null)
+        {
+            <button class="prf-btn" @onclick="StartManual">➕ @L["Equipment_AddManual"]</button>
+        }
+    </div>
+
+    @if (Equipment.Telescopes.Count == 0 && _form is null)
+    {
+        <p class="prf-empty">@L["Equipment_Empty_Telescopes"]</p>
+    }
+
+    <ul class="prf-list">
+        @foreach (var t in Equipment.Telescopes)
+        {
+            <li class="prf-item">
+                <div class="prf-item-info">
+                    <span class="prf-item-name">
+                        @t.GetDisplayName()
+                        @if (t.IsDefault)
+                        {
+                            <span class="prf-badge prf-badge--star">★ @L["Equipment_Default_Badge"]</span>
+                        }
+                        @if (t.IsManual)
+                        {
+                            <span class="prf-badge">@L["Equipment_Manual_Badge"]</span>
+                        }
+                    </span>
+                    <span class="prf-item-specs">
+                        Ø @F0(t.ApertureMm) mm · F @F0(t.FocalMm) mm · f/@F1(t.GetFocalRatio())
+                        @if (!string.IsNullOrEmpty(t.OpticalType))
+                        {
+                            <text> · @L[TypeKey(t.OpticalType)]</text>
+                        }
+                    </span>
+                </div>
+                <div class="prf-item-actions">
+                    @if (!t.IsDefault)
+                    {
+                        <button class="prf-icon-btn" title="@L["Equipment_SetDefault"]" @onclick="() => SetDefaultAsync(t.Id)">☆</button>
+                    }
+                    <button class="prf-icon-btn" title="@L["Action_Edit"]" @onclick="() => Edit(t)">✏️</button>
+                    <button class="prf-icon-btn prf-icon-btn--danger @(_confirmDeleteId == t.Id ? "confirm" : null)"
+                            title="@L["Action_Delete"]" @onclick="() => DeleteAsync(t.Id)">
+                        @(_confirmDeleteId == t.Id ? L["Equipment_ConfirmDelete"].Value : "🗑️")
+                    </button>
+                </div>
+            </li>
+        }
+    </ul>
+
+    @if (_error != null)
+    {
+        <div class="prf-error">⚠️ @_error</div>
+    }
+
+    @if (_form is null)
+    {
+        <div class="prf-search">
+            <input class="prf-input" type="search" placeholder="@L["Equipment_SearchCatalog"]"
+                   @bind="_query" @bind:event="oninput" />
+            @if (!string.IsNullOrWhiteSpace(_query))
+            {
+                var results = Catalog.SearchTelescopes(_query, 12);
+                @if (results.Count == 0)
+                {
+                    <p class="prf-hint">@L["Equipment_NoResults"]</p>
+                }
+                else
+                {
+                    <ul class="prf-results">
+                        @foreach (var r in results)
+                        {
+                            <li>
+                                <button type="button" class="prf-result" @onclick="() => StartFromCatalog(r)">
+                                    <span>@r.Brand @r.Name</span>
+                                    <small>@F0(r.ApertureMm)/@F0(r.FocalMm) · @L[TypeKey(r.Type)]</small>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <div class="prf-form">
+            <div class="prf-form-grid">
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Brand"]</span>
+                    <input class="prf-input" type="text" maxlength="60" @bind="_form.Brand" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Model"]</span>
+                    <input class="prf-input" type="text" maxlength="80" @bind="_form.Name" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_OpticalType"]</span>
+                    <select class="prf-input" @bind="_form.OpticalType">
+                        <option value="">—</option>
+                        @foreach (var type in TelescopeOpticalTypes.All)
+                        {
+                            <option value="@type">@L[TypeKey(type)]</option>
+                        }
+                    </select>
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Aperture"] (mm)</span>
+                    <input class="prf-input" type="number" min="1" max="2000" step="1" @bind="_form.ApertureMm" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_FocalLength"] (mm)</span>
+                    <input class="prf-input" type="number" min="1" max="20000" step="1" @bind="_form.FocalMm" />
+                </label>
+                <div class="prf-field prf-field--readout">
+                    <span class="prf-label">f/</span>
+                    <strong>@F1(_form.GetFocalRatio())</strong>
+                </div>
+            </div>
+
+            <div class="prf-actions">
+                <button class="prf-btn" @onclick="Cancel">@L["Action_Cancel"]</button>
+                <button class="prf-btn prf-btn--accent" @onclick="SaveAsync" disabled="@_saving">💾 @L["Action_Save"]</button>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public UserEquipmentSet Equipment { get; set; } = UserEquipmentSet.Empty;
+
+    private UserTelescope? _form;
+    private string _query = string.Empty;
+    private string? _error;
+    private bool _saving;
+    private Guid? _confirmDeleteId;
+
+    internal static string TypeKey(string type) => "Equipment_Type_" + type.Replace('-', '_');
+
+    private void StartManual()
+    {
+        _form = new UserTelescope { IsManual = true };
+        _error = null;
+    }
+
+    private void StartFromCatalog(TelescopeCatalogEntry entry)
+    {
+        _form = EquipmentFactory.FromCatalog(entry);
+        _query = string.Empty;
+        _error = null;
+    }
+
+    private void Edit(UserTelescope telescope)
+    {
+        _form = telescope.Clone();
+        _error = null;
+    }
+
+    private void Cancel()
+    {
+        _form = null;
+        _error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            EquipmentFactory.UpdateManualFlag(_form, Catalog);
+            if (await EquipmentService.SaveTelescopeAsync(_form))
+            {
+                _form = null;
+                _error = null;
+            }
+            else
+            {
+                _error = EquipmentService.LastError;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task SetDefaultAsync(Guid id)
+    {
+        if (!await EquipmentService.SetDefaultTelescopeAsync(id))
+        {
+            _error = EquipmentService.LastError;
+        }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        // Doble clic para borrar: el primero pide confirmación.
+        if (_confirmDeleteId != id)
+        {
+            _confirmDeleteId = id;
+            return;
+        }
+
+        _confirmDeleteId = null;
+        if (!await EquipmentService.DeleteTelescopeAsync(id))
+        {
+            _error = EquipmentService.LastError;
+        }
+    }
+
+    private static string F0(double v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    private static string F1(double v) => v.ToString("0.#", CultureInfo.CurrentCulture);
+}

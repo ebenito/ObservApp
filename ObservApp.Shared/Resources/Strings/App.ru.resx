@@ -2281,4 +2281,250 @@
   <data name="Hist_ExportIcs" xml:space="preserve">
     <value>Экспорт ICS</value>
   </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="Profile_Subtitle" xml:space="preserve">
+    <value>Настройте приложение под себя и сохраните своё оборудование</value>
+  </data>
+  <data name="Profile_Edit" xml:space="preserve">
+    <value>Редактировать профиль</value>
+  </data>
+  <data name="Profile_Section_Identity" xml:space="preserve">
+    <value>Личные данные</value>
+  </data>
+  <data name="Profile_Nick" xml:space="preserve">
+    <value>Никнейм</value>
+  </data>
+  <data name="Profile_Nick_Hint" xml:space="preserve">
+    <value>От {0} до {1} символов: буквы, цифры, точка, дефис или подчёркивание.</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>Эл. почта</value>
+  </data>
+  <data name="Profile_Avatar" xml:space="preserve">
+    <value>Аватар</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Профиль сохранён</value>
+  </data>
+  <data name="Profile_Telescopes" xml:space="preserve">
+    <value>Телескопы</value>
+  </data>
+  <data name="Profile_Eyepieces" xml:space="preserve">
+    <value>Окуляры</value>
+  </data>
+  <data name="Profile_Cameras" xml:space="preserve">
+    <value>Камеры</value>
+  </data>
+  <data name="Profile_Home_CreateCta" xml:space="preserve">
+    <value>Создайте профиль: выберите никнейм и аватар</value>
+  </data>
+  <data name="Profile_Home_AddEquipmentCta" xml:space="preserve">
+    <value>Добавьте свой телескоп и окуляры</value>
+  </data>
+  <data name="Profile_Home_MainTelescope" xml:space="preserve">
+    <value>Основной телескоп</value>
+  </data>
+  <data name="Profile_Home_ExitPupil" xml:space="preserve">
+    <value>Выходной зрачок</value>
+  </data>
+  <data name="Profile_Error_Load" xml:space="preserve">
+    <value>Не удалось загрузить профиль.</value>
+  </data>
+  <data name="Profile_Error_Save" xml:space="preserve">
+    <value>Не удалось сохранить профиль.</value>
+  </data>
+  <data name="Profile_Error_NickTaken" xml:space="preserve">
+    <value>Этот никнейм уже занят. Попробуйте другой.</value>
+  </data>
+  <data name="Profile_Error_NickInvalid" xml:space="preserve">
+    <value>Никнейм может содержать только буквы, цифры, точку, дефис или подчёркивание.</value>
+  </data>
+  <data name="Profile_Error_NickLength" xml:space="preserve">
+    <value>Никнейм должен содержать от {0} до {1} символов.</value>
+  </data>
+  <data name="Equipment_Telescope" xml:space="preserve">
+    <value>Телескоп</value>
+  </data>
+  <data name="Equipment_Eyepiece" xml:space="preserve">
+    <value>Окуляр</value>
+  </data>
+  <data name="Equipment_Camera" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="Equipment_Picker_Title" xml:space="preserve">
+    <value>Моё оборудование</value>
+  </data>
+  <data name="Equipment_Picker_Manual" xml:space="preserve">
+    <value>— Ввести вручную —</value>
+  </data>
+  <data name="Equipment_Picker_ConfigureHint" xml:space="preserve">
+    <value>Сохраните оборудование в профиле, чтобы эти поля заполнялись автоматически</value>
+  </data>
+  <data name="Equipment_SearchCatalog" xml:space="preserve">
+    <value>Поиск в каталоге…</value>
+  </data>
+  <data name="Equipment_AddManual" xml:space="preserve">
+    <value>Ввести вручную</value>
+  </data>
+  <data name="Equipment_NoResults" xml:space="preserve">
+    <value>Нет в каталоге. Можно ввести вручную.</value>
+  </data>
+  <data name="Equipment_Empty_Telescopes" xml:space="preserve">
+    <value>Вы ещё не добавили телескопы.</value>
+  </data>
+  <data name="Equipment_Empty_Eyepieces" xml:space="preserve">
+    <value>Вы ещё не добавили окуляры.</value>
+  </data>
+  <data name="Equipment_Empty_Cameras" xml:space="preserve">
+    <value>Вы ещё не добавили камеры.</value>
+  </data>
+  <data name="Equipment_Brand" xml:space="preserve">
+    <value>Производитель</value>
+  </data>
+  <data name="Equipment_Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="Equipment_OpticalType" xml:space="preserve">
+    <value>Оптическая схема</value>
+  </data>
+  <data name="Equipment_Aperture" xml:space="preserve">
+    <value>Апертура</value>
+  </data>
+  <data name="Equipment_FocalLength" xml:space="preserve">
+    <value>Фокусное расстояние</value>
+  </data>
+  <data name="Equipment_Afov" xml:space="preserve">
+    <value>Видимое поле (AFOV)</value>
+  </data>
+  <data name="Equipment_FieldStop" xml:space="preserve">
+    <value>Полевая диафрагма (необязательно)</value>
+  </data>
+  <data name="Equipment_Barrel" xml:space="preserve">
+    <value>Посадочный диаметр</value>
+  </data>
+  <data name="Equipment_Barrel_Unknown" xml:space="preserve">
+    <value>Не указан</value>
+  </data>
+  <data name="Equipment_PixelSize" xml:space="preserve">
+    <value>Размер пикселя</value>
+  </data>
+  <data name="Equipment_WidthPx" xml:space="preserve">
+    <value>Ширина (пикс.)</value>
+  </data>
+  <data name="Equipment_HeightPx" xml:space="preserve">
+    <value>Высота (пикс.)</value>
+  </data>
+  <data name="Equipment_IsColor" xml:space="preserve">
+    <value>Цветной сенсор</value>
+  </data>
+  <data name="Equipment_Color" xml:space="preserve">
+    <value>Цветная</value>
+  </data>
+  <data name="Equipment_Mono" xml:space="preserve">
+    <value>Монохромная</value>
+  </data>
+  <data name="Equipment_UsedWith" xml:space="preserve">
+    <value>Использую с</value>
+  </data>
+  <data name="Equipment_UsedWith_Hint" xml:space="preserve">
+    <value>Отметьте телескопы, с которыми вы используете этот окуляр, напрямую или через адаптер.</value>
+  </data>
+  <data name="Equipment_UsedWith_None" xml:space="preserve">
+    <value>Не привязан к телескопам</value>
+  </data>
+  <data name="Equipment_Manual_Badge" xml:space="preserve">
+    <value>Вручную</value>
+  </data>
+  <data name="Equipment_Default_Badge" xml:space="preserve">
+    <value>Основной</value>
+  </data>
+  <data name="Equipment_SetDefault" xml:space="preserve">
+    <value>Сделать основным</value>
+  </data>
+  <data name="Equipment_ConfirmDelete" xml:space="preserve">
+    <value>Удалить?</value>
+  </data>
+  <data name="Equipment_Error_Load" xml:space="preserve">
+    <value>Не удалось загрузить оборудование.</value>
+  </data>
+  <data name="Equipment_Error_Save" xml:space="preserve">
+    <value>Не удалось сохранить оборудование.</value>
+  </data>
+  <data name="Equipment_Error_Delete" xml:space="preserve">
+    <value>Не удалось удалить оборудование.</value>
+  </data>
+  <data name="Equipment_Error_NameRequired" xml:space="preserve">
+    <value>Укажите модель.</value>
+  </data>
+  <data name="Equipment_Error_Positive" xml:space="preserve">
+    <value>Оптические параметры должны быть положительными числами.</value>
+  </data>
+  <data name="Equipment_Type_newtonian" xml:space="preserve">
+    <value>Ньютон</value>
+  </data>
+  <data name="Equipment_Type_dobsonian" xml:space="preserve">
+    <value>Добсон</value>
+  </data>
+  <data name="Equipment_Type_refractor_apo" xml:space="preserve">
+    <value>Апохроматический рефрактор</value>
+  </data>
+  <data name="Equipment_Type_refractor_achromat" xml:space="preserve">
+    <value>Ахроматический рефрактор</value>
+  </data>
+  <data name="Equipment_Type_sct" xml:space="preserve">
+    <value>Шмидт-Кассегрен</value>
+  </data>
+  <data name="Equipment_Type_maksutov" xml:space="preserve">
+    <value>Максутов</value>
+  </data>
+  <data name="Equipment_Type_rc" xml:space="preserve">
+    <value>Ричи-Кретьен</value>
+  </data>
+  <data name="Equipment_Type_astrograph" xml:space="preserve">
+    <value>Астрограф</value>
+  </data>
+  <data name="Equipment_Type_smart" xml:space="preserve">
+    <value>Умный телескоп</value>
+  </data>
+  <data name="Avatar_Saturn" xml:space="preserve">
+    <value>Сатурн</value>
+  </data>
+  <data name="Avatar_Moon" xml:space="preserve">
+    <value>Луна</value>
+  </data>
+  <data name="Avatar_Sun" xml:space="preserve">
+    <value>Солнце</value>
+  </data>
+  <data name="Avatar_Earth" xml:space="preserve">
+    <value>Земля</value>
+  </data>
+  <data name="Avatar_Mars" xml:space="preserve">
+    <value>Марс</value>
+  </data>
+  <data name="Avatar_Jupiter" xml:space="preserve">
+    <value>Юпитер</value>
+  </data>
+  <data name="Avatar_Galaxy" xml:space="preserve">
+    <value>Галактика</value>
+  </data>
+  <data name="Avatar_Nebula" xml:space="preserve">
+    <value>Туманность</value>
+  </data>
+  <data name="Avatar_Comet" xml:space="preserve">
+    <value>Комета</value>
+  </data>
+  <data name="Avatar_Telescope" xml:space="preserve">
+    <value>Телескоп</value>
+  </data>
+  <data name="Avatar_Constellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="Avatar_Eclipse" xml:space="preserve">
+    <value>Затмение</value>
+  </data>
 </root>

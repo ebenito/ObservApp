@@ -79,6 +79,7 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 | `/configuracion/ubicaciones` | `GestionUbicaciones.razor` — favoritas en local + `favorite_locations` + fila en `location_entries` (`is_favorite`, `favorite_id`); el Mapa sube las que falten |
 | `/login`, `/confirm-otp` | `Login.razor`, `ConfirmOtp.razor` |
 | `/reset-password` | `ResetPassword.razor` — recuperación por código OTP (plantilla "Reset Password" de Supabase con `{{ .Token }}`) |
+| `/perfil` | `Perfil.razor` — **privada** (AuthGuard). Nick + avatar (`profiles`, galería `AvatarCatalog`) y equipo: telescopios, oculares (n:m con telescopios) y cámaras (`user_*`). Catálogo local `Resources/equipment-catalog.json`; `is_manual` si no viene del catálogo o se editó su óptica. Las calculadoras usan `<MyEquipmentPicker>`; la portada, `<HomeProfileCard>` |
 | `/configuracion` | `Configuracion.razor` |
 | `/about` | `AboutPage.razor` |
 

@@ -1,0 +1,200 @@
+@using System.Globalization
+@using ObservApp.Shared.Models
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IEquipmentService EquipmentService
+@inject IEquipmentCatalogProvider Catalog
+
+<section class="prf-card">
+    <div class="prf-card-head">
+        <h2 class="prf-card-title">📷 @L["Profile_Cameras"]</h2>
+        @if (_form is null)
+        {
+            <button class="prf-btn" @onclick="StartManual">➕ @L["Equipment_AddManual"]</button>
+        }
+    </div>
+
+    @if (Equipment.Cameras.Count == 0 && _form is null)
+    {
+        <p class="prf-empty">@L["Equipment_Empty_Cameras"]</p>
+    }
+
+    <ul class="prf-list">
+        @foreach (var c in Equipment.Cameras)
+        {
+            <li class="prf-item">
+                <div class="prf-item-info">
+                    <span class="prf-item-name">
+                        @c.GetDisplayName()
+                        @if (c.IsManual)
+                        {
+                            <span class="prf-badge">@L["Equipment_Manual_Badge"]</span>
+                        }
+                    </span>
+                    <span class="prf-item-specs">
+                        @F2(c.PixelSizeUm) µm · @c.WidthPx × @c.HeightPx px ·
+                        @F1(c.GetSensorWidthMm()) × @F1(c.GetSensorHeightMm()) mm ·
+                        @(c.IsColor ? L["Equipment_Color"] : L["Equipment_Mono"])
+                    </span>
+                </div>
+                <div class="prf-item-actions">
+                    <button class="prf-icon-btn" title="@L["Action_Edit"]" @onclick="() => Edit(c)">✏️</button>
+                    <button class="prf-icon-btn prf-icon-btn--danger @(_confirmDeleteId == c.Id ? "confirm" : null)"
+                            title="@L["Action_Delete"]" @onclick="() => DeleteAsync(c.Id)">
+                        @(_confirmDeleteId == c.Id ? L["Equipment_ConfirmDelete"].Value : "🗑️")
+                    </button>
+                </div>
+            </li>
+        }
+    </ul>
+
+    @if (_error != null)
+    {
+        <div class="prf-error">⚠️ @_error</div>
+    }
+
+    @if (_form is null)
+    {
+        <div class="prf-search">
+            <input class="prf-input" type="search" placeholder="@L["Equipment_SearchCatalog"]"
+                   @bind="_query" @bind:event="oninput" />
+            @if (!string.IsNullOrWhiteSpace(_query))
+            {
+                var results = Catalog.SearchCameras(_query, 12);
+                @if (results.Count == 0)
+                {
+                    <p class="prf-hint">@L["Equipment_NoResults"]</p>
+                }
+                else
+                {
+                    <ul class="prf-results">
+                        @foreach (var r in results)
+                        {
+                            <li>
+                                <button type="button" class="prf-result" @onclick="() => StartFromCatalog(r)">
+                                    <span>@r.Brand @r.Name</span>
+                                    <small>@F2(r.PixelSizeUm) µm · @r.WidthPx × @r.HeightPx</small>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <div class="prf-form">
+            <div class="prf-form-grid">
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Brand"]</span>
+                    <input class="prf-input" type="text" maxlength="60" @bind="_form.Brand" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Model"]</span>
+                    <input class="prf-input" type="text" maxlength="80" @bind="_form.Name" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_PixelSize"] (µm)</span>
+                    <input class="prf-input" type="number" min="0.5" max="30" step="0.01" @bind="_form.PixelSizeUm" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_WidthPx"]</span>
+                    <input class="prf-input" type="number" min="1" max="30000" step="1" @bind="_form.WidthPx" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_HeightPx"]</span>
+                    <input class="prf-input" type="number" min="1" max="30000" step="1" @bind="_form.HeightPx" />
+                </label>
+                <label class="prf-check prf-check--inline">
+                    <input type="checkbox" @bind="_form.IsColor" />
+                    <span>@L["Equipment_IsColor"]</span>
+                </label>
+            </div>
+
+            <div class="prf-actions">
+                <button class="prf-btn" @onclick="Cancel">@L["Action_Cancel"]</button>
+                <button class="prf-btn prf-btn--accent" @onclick="SaveAsync" disabled="@_saving">💾 @L["Action_Save"]</button>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public UserEquipmentSet Equipment { get; set; } = UserEquipmentSet.Empty;
+
+    private UserCamera? _form;
+    private string _query = string.Empty;
+    private string? _error;
+    private bool _saving;
+    private Guid? _confirmDeleteId;
+
+    private void StartManual()
+    {
+        _form = new UserCamera { IsManual = true };
+        _error = null;
+    }
+
+    private void StartFromCatalog(CameraCatalogEntry entry)
+    {
+        _form = EquipmentFactory.FromCatalog(entry);
+        _query = string.Empty;
+        _error = null;
+    }
+
+    private void Edit(UserCamera camera)
+    {
+        _form = camera.Clone();
+        _error = null;
+    }
+
+    private void Cancel()
+    {
+        _form = null;
+        _error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            EquipmentFactory.UpdateManualFlag(_form, Catalog);
+            if (await EquipmentService.SaveCameraAsync(_form))
+            {
+                _form = null;
+                _error = null;
+            }
+            else
+            {
+                _error = EquipmentService.LastError;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        if (_confirmDeleteId != id)
+        {
+            _confirmDeleteId = id;
+            return;
+        }
+
+        _confirmDeleteId = null;
+        if (!await EquipmentService.DeleteCameraAsync(id))
+        {
+            _error = EquipmentService.LastError;
+        }
+    }
+
+    private static string F1(double v) => v.ToString("0.#", CultureInfo.CurrentCulture);
+    private static string F2(double v) => v.ToString("0.##", CultureInfo.CurrentCulture);
+}

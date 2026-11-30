@@ -2281,4 +2281,250 @@
   <data name="Hist_ExportIcs" xml:space="preserve">
     <value>ICS exportieren</value>
   </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Mein Profil</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Mein Profil</value>
+  </data>
+  <data name="Profile_Subtitle" xml:space="preserve">
+    <value>Passe dein Erlebnis an und speichere deine Beobachtungsausrüstung</value>
+  </data>
+  <data name="Profile_Edit" xml:space="preserve">
+    <value>Profil bearbeiten</value>
+  </data>
+  <data name="Profile_Section_Identity" xml:space="preserve">
+    <value>Identität</value>
+  </data>
+  <data name="Profile_Nick" xml:space="preserve">
+    <value>Spitzname</value>
+  </data>
+  <data name="Profile_Nick_Hint" xml:space="preserve">
+    <value>{0} bis {1} Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>E-Mail</value>
+  </data>
+  <data name="Profile_Avatar" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Profil gespeichert</value>
+  </data>
+  <data name="Profile_Telescopes" xml:space="preserve">
+    <value>Teleskope</value>
+  </data>
+  <data name="Profile_Eyepieces" xml:space="preserve">
+    <value>Okulare</value>
+  </data>
+  <data name="Profile_Cameras" xml:space="preserve">
+    <value>Kameras</value>
+  </data>
+  <data name="Profile_Home_CreateCta" xml:space="preserve">
+    <value>Erstelle dein Profil: wähle einen Spitznamen und einen Avatar</value>
+  </data>
+  <data name="Profile_Home_AddEquipmentCta" xml:space="preserve">
+    <value>Füge dein Teleskop und deine Okulare hinzu</value>
+  </data>
+  <data name="Profile_Home_MainTelescope" xml:space="preserve">
+    <value>Hauptteleskop</value>
+  </data>
+  <data name="Profile_Home_ExitPupil" xml:space="preserve">
+    <value>Austrittspupille</value>
+  </data>
+  <data name="Profile_Error_Load" xml:space="preserve">
+    <value>Das Profil konnte nicht geladen werden.</value>
+  </data>
+  <data name="Profile_Error_Save" xml:space="preserve">
+    <value>Das Profil konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="Profile_Error_NickTaken" xml:space="preserve">
+    <value>Dieser Spitzname ist bereits vergeben. Versuche einen anderen.</value>
+  </data>
+  <data name="Profile_Error_NickInvalid" xml:space="preserve">
+    <value>Der Spitzname darf nur Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich enthalten.</value>
+  </data>
+  <data name="Profile_Error_NickLength" xml:space="preserve">
+    <value>Der Spitzname muss {0} bis {1} Zeichen lang sein.</value>
+  </data>
+  <data name="Equipment_Telescope" xml:space="preserve">
+    <value>Teleskop</value>
+  </data>
+  <data name="Equipment_Eyepiece" xml:space="preserve">
+    <value>Okular</value>
+  </data>
+  <data name="Equipment_Camera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="Equipment_Picker_Title" xml:space="preserve">
+    <value>Meine Ausrüstung</value>
+  </data>
+  <data name="Equipment_Picker_Manual" xml:space="preserve">
+    <value>— Manuell eingeben —</value>
+  </data>
+  <data name="Equipment_Picker_ConfigureHint" xml:space="preserve">
+    <value>Speichere deine Ausrüstung im Profil, um diese Werte automatisch auszufüllen</value>
+  </data>
+  <data name="Equipment_SearchCatalog" xml:space="preserve">
+    <value>Im Katalog suchen…</value>
+  </data>
+  <data name="Equipment_AddManual" xml:space="preserve">
+    <value>Manuell eingeben</value>
+  </data>
+  <data name="Equipment_NoResults" xml:space="preserve">
+    <value>Nicht im Katalog. Du kannst es manuell eingeben.</value>
+  </data>
+  <data name="Equipment_Empty_Telescopes" xml:space="preserve">
+    <value>Du hast noch keine Teleskope hinzugefügt.</value>
+  </data>
+  <data name="Equipment_Empty_Eyepieces" xml:space="preserve">
+    <value>Du hast noch keine Okulare hinzugefügt.</value>
+  </data>
+  <data name="Equipment_Empty_Cameras" xml:space="preserve">
+    <value>Du hast noch keine Kameras hinzugefügt.</value>
+  </data>
+  <data name="Equipment_Brand" xml:space="preserve">
+    <value>Marke</value>
+  </data>
+  <data name="Equipment_Model" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="Equipment_OpticalType" xml:space="preserve">
+    <value>Optischer Typ</value>
+  </data>
+  <data name="Equipment_Aperture" xml:space="preserve">
+    <value>Öffnung</value>
+  </data>
+  <data name="Equipment_FocalLength" xml:space="preserve">
+    <value>Brennweite</value>
+  </data>
+  <data name="Equipment_Afov" xml:space="preserve">
+    <value>Scheinbares Feld (AFOV)</value>
+  </data>
+  <data name="Equipment_FieldStop" xml:space="preserve">
+    <value>Feldblende (optional)</value>
+  </data>
+  <data name="Equipment_Barrel" xml:space="preserve">
+    <value>Steckhülse</value>
+  </data>
+  <data name="Equipment_Barrel_Unknown" xml:space="preserve">
+    <value>Keine Angabe</value>
+  </data>
+  <data name="Equipment_PixelSize" xml:space="preserve">
+    <value>Pixelgröße</value>
+  </data>
+  <data name="Equipment_WidthPx" xml:space="preserve">
+    <value>Breite (px)</value>
+  </data>
+  <data name="Equipment_HeightPx" xml:space="preserve">
+    <value>Höhe (px)</value>
+  </data>
+  <data name="Equipment_IsColor" xml:space="preserve">
+    <value>Farbsensor</value>
+  </data>
+  <data name="Equipment_Color" xml:space="preserve">
+    <value>Farbe</value>
+  </data>
+  <data name="Equipment_Mono" xml:space="preserve">
+    <value>Monochrom</value>
+  </data>
+  <data name="Equipment_UsedWith" xml:space="preserve">
+    <value>Ich nutze es mit</value>
+  </data>
+  <data name="Equipment_UsedWith_Hint" xml:space="preserve">
+    <value>Markiere die Teleskope, an denen du dieses Okular nutzt, direkt oder mit Adapter.</value>
+  </data>
+  <data name="Equipment_UsedWith_None" xml:space="preserve">
+    <value>Keinem Teleskop zugeordnet</value>
+  </data>
+  <data name="Equipment_Manual_Badge" xml:space="preserve">
+    <value>Manuell</value>
+  </data>
+  <data name="Equipment_Default_Badge" xml:space="preserve">
+    <value>Haupt</value>
+  </data>
+  <data name="Equipment_SetDefault" xml:space="preserve">
+    <value>Als Haupt festlegen</value>
+  </data>
+  <data name="Equipment_ConfirmDelete" xml:space="preserve">
+    <value>Löschen?</value>
+  </data>
+  <data name="Equipment_Error_Load" xml:space="preserve">
+    <value>Deine Ausrüstung konnte nicht geladen werden.</value>
+  </data>
+  <data name="Equipment_Error_Save" xml:space="preserve">
+    <value>Die Ausrüstung konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="Equipment_Error_Delete" xml:space="preserve">
+    <value>Die Ausrüstung konnte nicht gelöscht werden.</value>
+  </data>
+  <data name="Equipment_Error_NameRequired" xml:space="preserve">
+    <value>Gib das Modell an.</value>
+  </data>
+  <data name="Equipment_Error_Positive" xml:space="preserve">
+    <value>Optische Werte müssen positive Zahlen sein.</value>
+  </data>
+  <data name="Equipment_Type_newtonian" xml:space="preserve">
+    <value>Newton</value>
+  </data>
+  <data name="Equipment_Type_dobsonian" xml:space="preserve">
+    <value>Dobson</value>
+  </data>
+  <data name="Equipment_Type_refractor_apo" xml:space="preserve">
+    <value>Apochromatischer Refraktor</value>
+  </data>
+  <data name="Equipment_Type_refractor_achromat" xml:space="preserve">
+    <value>Achromatischer Refraktor</value>
+  </data>
+  <data name="Equipment_Type_sct" xml:space="preserve">
+    <value>Schmidt-Cassegrain</value>
+  </data>
+  <data name="Equipment_Type_maksutov" xml:space="preserve">
+    <value>Maksutov</value>
+  </data>
+  <data name="Equipment_Type_rc" xml:space="preserve">
+    <value>Ritchey-Chrétien</value>
+  </data>
+  <data name="Equipment_Type_astrograph" xml:space="preserve">
+    <value>Astrograph</value>
+  </data>
+  <data name="Equipment_Type_smart" xml:space="preserve">
+    <value>Smart-Teleskop</value>
+  </data>
+  <data name="Avatar_Saturn" xml:space="preserve">
+    <value>Saturn</value>
+  </data>
+  <data name="Avatar_Moon" xml:space="preserve">
+    <value>Mond</value>
+  </data>
+  <data name="Avatar_Sun" xml:space="preserve">
+    <value>Sonne</value>
+  </data>
+  <data name="Avatar_Earth" xml:space="preserve">
+    <value>Erde</value>
+  </data>
+  <data name="Avatar_Mars" xml:space="preserve">
+    <value>Mars</value>
+  </data>
+  <data name="Avatar_Jupiter" xml:space="preserve">
+    <value>Jupiter</value>
+  </data>
+  <data name="Avatar_Galaxy" xml:space="preserve">
+    <value>Galaxie</value>
+  </data>
+  <data name="Avatar_Nebula" xml:space="preserve">
+    <value>Nebel</value>
+  </data>
+  <data name="Avatar_Comet" xml:space="preserve">
+    <value>Komet</value>
+  </data>
+  <data name="Avatar_Telescope" xml:space="preserve">
+    <value>Teleskop</value>
+  </data>
+  <data name="Avatar_Constellation" xml:space="preserve">
+    <value>Sternbild</value>
+  </data>
+  <data name="Avatar_Eclipse" xml:space="preserve">
+    <value>Finsternis</value>
+  </data>
 </root>

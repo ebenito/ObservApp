@@ -544,6 +544,14 @@
 
 .home-pro-main {
     padding: 22px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* La tarjeta de perfil ocupa el hueco inferior del bloque principal. */
+.home-profile-slot {
+    margin-top: auto;
+    padding-top: 16px;
 }
 
 .home-pro-actions {
@@ -581,28 +589,6 @@
     color: var(--obs-comet);
     max-width: 620px;
     font-size: 0.88rem;
-}
-
-.home-context-user {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    background: rgba(36, 52, 71, 0.8);
-    border: 1px solid rgba(46, 64, 87, 0.75);
-    border-radius: var(--radius-md);
-    padding: 9px 11px;
-}
-
-.home-context-user strong {
-    display: block;
-    color: var(--obs-moon);
-    font-size: 0.8rem;
-}
-
-.home-context-user span {
-    display: block;
-    color: var(--obs-comet);
-    font-size: 0.72rem;
 }
 
 .home-context-toolbar {

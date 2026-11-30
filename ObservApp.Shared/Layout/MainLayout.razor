@@ -96,7 +96,9 @@
             @if (AppState.IsAuthenticated)
             {
                 <div class="obs-user-block">
-                    <div class="obs-user-name">@AppState.UserDisplayName</div>
+                    <a class="obs-nav-link @IsActive("/perfil")" href="/perfil" @onclick="CloseSidebar" title="@L["Nav_Profile"]">
+                        <span class="obs-nav-icon">👤</span> <span class="obs-user-name">@AppState.UserDisplayName</span>
+                    </a>
                     <button class="obs-nav-link obs-nav-exit" @onclick="SignOutAsync">
                         <span class="obs-nav-icon">🚪</span> @L["Nav_SignOut"]
                     </button>

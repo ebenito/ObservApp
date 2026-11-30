@@ -1,0 +1,413 @@
+/* Ámbito compartido (b-perfil-shared) por Perfil, PerfilTelescopios, PerfilOculares y PerfilCamaras. */
+
+.prf-page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+}
+
+.prf-header-back {
+    margin-bottom: -4px;
+}
+
+.prf-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.prf-title {
+    margin: 0;
+    color: var(--obs-moon);
+    font-size: 1.5rem;
+}
+
+.prf-subtitle {
+    margin: 4px 0 0;
+    color: var(--obs-comet);
+    font-size: 0.88rem;
+}
+
+.prf-card {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    background: linear-gradient(165deg, rgba(13, 27, 42, 0.95), rgba(27, 42, 59, 0.92));
+    border: 1px solid rgba(46, 64, 87, 0.88);
+    border-radius: var(--radius-xl, 18px);
+    box-shadow: 0 12px 30px rgba(2, 8, 24, 0.35);
+}
+
+.prf-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.prf-card-title {
+    margin: 0;
+    color: var(--obs-star);
+    font-size: 1rem;
+}
+
+.prf-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.prf-field {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.prf-field--readout {
+    align-content: end;
+}
+
+.prf-field--readout strong {
+    color: var(--obs-star);
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.prf-label {
+    color: var(--obs-comet);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.prf-hint {
+    margin: 0;
+    color: var(--obs-comet);
+    font-size: 0.72rem;
+    opacity: 0.85;
+}
+
+.prf-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    background: rgba(13, 27, 42, 0.95);
+    color: var(--obs-moon);
+    font-size: 0.9rem;
+}
+
+.prf-input:focus {
+    outline: none;
+    border-color: var(--obs-star);
+}
+
+.prf-input:disabled {
+    opacity: 0.6;
+}
+
+.prf-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 10px;
+}
+
+.prf-avatar-btn {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    border-radius: var(--radius-md, 10px);
+    border: 2px solid transparent;
+    background: rgba(36, 52, 71, 0.5);
+    color: var(--obs-comet);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.prf-avatar-btn:hover {
+    background: rgba(36, 52, 71, 0.9);
+}
+
+.prf-avatar-btn.selected {
+    border-color: var(--obs-star);
+    background: rgba(244, 196, 48, 0.1);
+    color: var(--obs-moon);
+}
+
+.prf-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.prf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    background: rgba(36, 52, 71, 0.8);
+    color: var(--obs-moon);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.prf-btn:hover:not(:disabled) {
+    border-color: var(--obs-star);
+}
+
+.prf-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.prf-btn--accent {
+    background: var(--obs-star);
+    border-color: var(--obs-star);
+    color: #1a1300;
+    font-weight: 600;
+}
+
+.prf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.prf-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md, 10px);
+    background: rgba(36, 52, 71, 0.55);
+    border: 1px solid rgba(46, 64, 87, 0.7);
+}
+
+.prf-item-info {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.prf-item-name {
+    color: var(--obs-moon);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.prf-item-specs {
+    color: var(--obs-comet);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.prf-item-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.prf-icon-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm, 8px);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--obs-moon);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.prf-icon-btn:hover {
+    border-color: rgba(46, 64, 87, 0.9);
+    background: rgba(13, 27, 42, 0.8);
+}
+
+.prf-icon-btn--danger.confirm {
+    border-color: var(--obs-mars);
+    color: var(--obs-mars);
+    font-size: 0.75rem;
+}
+
+.prf-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(123, 94, 167, 0.25);
+    color: var(--obs-moon);
+    font-size: 0.65rem;
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+.prf-badge--star {
+    background: rgba(244, 196, 48, 0.18);
+    color: var(--obs-star);
+}
+
+.prf-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.prf-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    color: var(--obs-comet);
+    font-size: 0.68rem;
+}
+
+.prf-tag--muted {
+    opacity: 0.7;
+    font-style: italic;
+}
+
+.prf-search {
+    display: grid;
+    gap: 8px;
+}
+
+.prf-results {
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    background: rgba(13, 27, 42, 0.95);
+}
+
+.prf-result {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    background: transparent;
+    color: var(--obs-moon);
+    font-size: 0.84rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.prf-result:hover {
+    background: rgba(244, 196, 48, 0.1);
+}
+
+.prf-result small {
+    color: var(--obs-comet);
+    white-space: nowrap;
+}
+
+.prf-form {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px dashed rgba(244, 196, 48, 0.4);
+    background: rgba(13, 27, 42, 0.6);
+}
+
+.prf-usedwith {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(46, 64, 87, 0.7);
+    border-radius: var(--radius-md, 10px);
+}
+
+.prf-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--obs-moon);
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+.prf-check small {
+    margin-left: auto;
+    color: var(--obs-star);
+    font-variant-numeric: tabular-nums;
+}
+
+.prf-check--inline {
+    align-self: end;
+    padding-bottom: 10px;
+}
+
+.prf-error {
+    padding: 8px 12px;
+    border-radius: var(--radius-md, 10px);
+    background: rgba(193, 68, 14, 0.15);
+    border: 1px solid rgba(193, 68, 14, 0.5);
+    color: #ffb59a;
+    font-size: 0.82rem;
+}
+
+.prf-success {
+    padding: 8px 12px;
+    border-radius: var(--radius-md, 10px);
+    background: rgba(46, 196, 182, 0.12);
+    border: 1px solid rgba(46, 196, 182, 0.45);
+    color: var(--obs-aurora);
+    font-size: 0.82rem;
+}
+
+.prf-empty {
+    margin: 0;
+    color: var(--obs-comet);
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.prf-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: prf-spin 0.8s linear infinite;
+}
+
+@keyframes prf-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 560px) {
+    .prf-page {
+        padding: 10px;
+    }
+
+    .prf-item {
+        align-items: flex-start;
+    }
+
+    .prf-result {
+        flex-direction: column;
+        gap: 2px;
+    }
+}

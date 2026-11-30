@@ -1,0 +1,283 @@
+@using System.Globalization
+@using ObservApp.Shared.Models
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IEquipmentService EquipmentService
+@inject IEquipmentCatalogProvider Catalog
+
+<section class="prf-card">
+    <div class="prf-card-head">
+        <h2 class="prf-card-title">👁️ @L["Profile_Eyepieces"]</h2>
+        @if (_form is null)
+        {
+            <button class="prf-btn" @onclick="StartManual">➕ @L["Equipment_AddManual"]</button>
+        }
+    </div>
+
+    @if (Equipment.Eyepieces.Count == 0 && _form is null)
+    {
+        <p class="prf-empty">@L["Equipment_Empty_Eyepieces"]</p>
+    }
+
+    <ul class="prf-list">
+        @foreach (var e in Equipment.Eyepieces)
+        {
+            var linked = Equipment.TelescopeIdsFor(e.Id);
+            <li class="prf-item">
+                <div class="prf-item-info">
+                    <span class="prf-item-name">
+                        @e.GetDisplayName()
+                        @if (e.IsManual)
+                        {
+                            <span class="prf-badge">@L["Equipment_Manual_Badge"]</span>
+                        }
+                    </span>
+                    <span class="prf-item-specs">
+                        @F1(e.FocalMm) mm · @F0(e.AfovDeg)°
+                        @if (e.BarrelIn is { } barrel)
+                        {
+                            <text> · @FormatBarrel(barrel)</text>
+                        }
+                        @if (e.FieldStopMm is { } fieldStop)
+                        {
+                            <text> · FS @F1(fieldStop) mm</text>
+                        }
+                    </span>
+                    @if (Equipment.Telescopes.Count > 0)
+                    {
+                        <span class="prf-tags">
+                            @if (linked.Count == 0)
+                            {
+                                <span class="prf-tag prf-tag--muted">@L["Equipment_UsedWith_None"]</span>
+                            }
+                            @foreach (var t in Equipment.Telescopes.Where(t => linked.Contains(t.Id)))
+                            {
+                                <span class="prf-tag">🔭 @t.GetDisplayName() · @F0(EquipmentOptics.Combine(t, e).Magnification)×</span>
+                            }
+                        </span>
+                    }
+                </div>
+                <div class="prf-item-actions">
+                    <button class="prf-icon-btn" title="@L["Action_Edit"]" @onclick="() => Edit(e)">✏️</button>
+                    <button class="prf-icon-btn prf-icon-btn--danger @(_confirmDeleteId == e.Id ? "confirm" : null)"
+                            title="@L["Action_Delete"]" @onclick="() => DeleteAsync(e.Id)">
+                        @(_confirmDeleteId == e.Id ? L["Equipment_ConfirmDelete"].Value : "🗑️")
+                    </button>
+                </div>
+            </li>
+        }
+    </ul>
+
+    @if (_error != null)
+    {
+        <div class="prf-error">⚠️ @_error</div>
+    }
+
+    @if (_form is null)
+    {
+        <div class="prf-search">
+            <input class="prf-input" type="search" placeholder="@L["Equipment_SearchCatalog"]"
+                   @bind="_query" @bind:event="oninput" />
+            @if (!string.IsNullOrWhiteSpace(_query))
+            {
+                var results = Catalog.SearchEyepieces(_query, 12);
+                @if (results.Count == 0)
+                {
+                    <p class="prf-hint">@L["Equipment_NoResults"]</p>
+                }
+                else
+                {
+                    <ul class="prf-results">
+                        @foreach (var r in results)
+                        {
+                            <li>
+                                <button type="button" class="prf-result" @onclick="() => StartFromCatalog(r)">
+                                    <span>@r.Brand @r.Name</span>
+                                    <small>@F1(r.FocalMm) mm · @F0(r.AfovDeg)°@(r.BarrelIn is { } b ? " · " + FormatBarrel(b) : "")</small>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <div class="prf-form">
+            <div class="prf-form-grid">
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Brand"]</span>
+                    <input class="prf-input" type="text" maxlength="60" @bind="_form.Brand" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Model"]</span>
+                    <input class="prf-input" type="text" maxlength="80" @bind="_form.Name" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_FocalLength"] (mm)</span>
+                    <input class="prf-input" type="number" min="1" max="100" step="0.1" @bind="_form.FocalMm" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Afov"] (°)</span>
+                    <input class="prf-input" type="number" min="20" max="120" step="1" @bind="_form.AfovDeg" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_FieldStop"] (mm)</span>
+                    <input class="prf-input" type="number" min="1" max="80" step="0.1" @bind="_form.FieldStopMm" />
+                </label>
+                <label class="prf-field">
+                    <span class="prf-label">@L["Equipment_Barrel"]</span>
+                    <select class="prf-input" value="@BarrelValue" @onchange="OnBarrelChanged">
+                        <option value="">@L["Equipment_Barrel_Unknown"]</option>
+                        <option value="1.25">1,25"</option>
+                        <option value="2">2"</option>
+                    </select>
+                </label>
+            </div>
+
+            @if (Equipment.Telescopes.Count > 0)
+            {
+                <fieldset class="prf-usedwith">
+                    <legend class="prf-label">@L["Equipment_UsedWith"]</legend>
+                    <p class="prf-hint">@L["Equipment_UsedWith_Hint"]</p>
+                    @foreach (var t in Equipment.Telescopes)
+                    {
+                        <label class="prf-check">
+                            <input type="checkbox" checked="@_selectedTelescopes.Contains(t.Id)"
+                                   @onchange="args => ToggleTelescope(t.Id, args)" />
+                            <span>@t.GetDisplayName()</span>
+                            @if (_form.FocalMm > 0)
+                            {
+                                <small>@F0(EquipmentOptics.Combine(t, _form).Magnification)×</small>
+                            }
+                        </label>
+                    }
+                </fieldset>
+            }
+
+            <div class="prf-actions">
+                <button class="prf-btn" @onclick="Cancel">@L["Action_Cancel"]</button>
+                <button class="prf-btn prf-btn--accent" @onclick="SaveAsync" disabled="@_saving">💾 @L["Action_Save"]</button>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public UserEquipmentSet Equipment { get; set; } = UserEquipmentSet.Empty;
+
+    private UserEyepiece? _form;
+    private readonly HashSet<Guid> _selectedTelescopes = new();
+    private string _query = string.Empty;
+    private string? _error;
+    private bool _saving;
+    private Guid? _confirmDeleteId;
+
+    private string BarrelValue => _form?.BarrelIn?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+
+    private void StartManual() => StartForm(new UserEyepiece { IsManual = true }, isNew: true);
+
+    private void StartFromCatalog(EyepieceCatalogEntry entry)
+    {
+        _query = string.Empty;
+        StartForm(EquipmentFactory.FromCatalog(entry), isNew: true);
+    }
+
+    private void Edit(UserEyepiece eyepiece) => StartForm(eyepiece.Clone(), isNew: false);
+
+    private void StartForm(UserEyepiece eyepiece, bool isNew)
+    {
+        _form = eyepiece;
+        _error = null;
+        _selectedTelescopes.Clear();
+
+        // Ocular nuevo: marcado en todos los telescopios (lo habitual); el usuario desmarca los que no.
+        var preselected = isNew
+            ? Equipment.Telescopes.Select(t => t.Id)
+            : Equipment.TelescopeIdsFor(eyepiece.Id);
+        _selectedTelescopes.UnionWith(preselected);
+    }
+
+    private void ToggleTelescope(Guid telescopeId, Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (args.Value is true)
+        {
+            _selectedTelescopes.Add(telescopeId);
+        }
+        else
+        {
+            _selectedTelescopes.Remove(telescopeId);
+        }
+    }
+
+    private void OnBarrelChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        _form.BarrelIn = double.TryParse(args.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : null;
+    }
+
+    private void Cancel()
+    {
+        _form = null;
+        _error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            if (_form.FieldStopMm is <= 0)
+            {
+                _form.FieldStopMm = null;
+            }
+
+            EquipmentFactory.UpdateManualFlag(_form, Catalog);
+            if (await EquipmentService.SaveEyepieceAsync(_form, _selectedTelescopes.ToList()))
+            {
+                _form = null;
+                _error = null;
+            }
+            else
+            {
+                _error = EquipmentService.LastError;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(Guid id)
+    {
+        if (_confirmDeleteId != id)
+        {
+            _confirmDeleteId = id;
+            return;
+        }
+
+        _confirmDeleteId = null;
+        if (!await EquipmentService.DeleteEyepieceAsync(id))
+        {
+            _error = EquipmentService.LastError;
+        }
+    }
+
+    private static string FormatBarrel(double inches) =>
+        inches.ToString("0.##", CultureInfo.CurrentCulture) + "\"";
+
+    private static string F0(double v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    private static string F1(double v) => v.ToString("0.#", CultureInfo.CurrentCulture);
+}

@@ -36,6 +36,9 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddScoped<ILocationDbFileCodec, SqlJsLocationDbFileCodec>();
     builder.Services.AddScoped<IFileSaveService, SsrFileSaveService>();
     builder.Services.AddScoped<IDsoCatalogProvider, DsoCatalogProvider>();
+    builder.Services.AddSingleton<IEquipmentCatalogProvider, EquipmentCatalogProvider>();
+    builder.Services.AddScoped<IProfileService, SsrProfileService>();
+    builder.Services.AddScoped<IEquipmentService, SsrEquipmentService>();
     builder.Services.AddSingleton<IFilterSvgIconProvider, FilterSvgIconProvider>();
     builder.Services.AddScoped<ILocationStateService, LocationStateService>();
     builder.Services.AddScoped<IExternalLinkService, SsrExternalLinkService>();

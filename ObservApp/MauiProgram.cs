@@ -111,6 +111,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<IFileSaver>(FileSaver.Default);
         builder.Services.AddSingleton<IFileSaveService, MauiFileSaveService>();
         builder.Services.AddSingleton<IDsoCatalogProvider, DsoCatalogProvider>();
+
+        // ── Perfil y equipo del usuario ───────────────────────────────────────
+        builder.Services.AddSingleton<IEquipmentCatalogProvider, EquipmentCatalogProvider>();
+        builder.Services.AddSingleton<IProfileService, SupabaseProfileService>();
+        builder.Services.AddSingleton<IEquipmentService, SupabaseEquipmentService>();
         builder.Services.AddSingleton<IFilterSvgIconProvider, FilterSvgIconProvider>();
 
         // ── Estado compartido de ubicación ────────────────────────────────────

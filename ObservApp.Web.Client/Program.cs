@@ -102,6 +102,9 @@ builder.Services.AddSingleton<ILocationEntriesService, SupabaseLocationEntriesSe
 builder.Services.AddScoped<ILocationDbFileCodec, SqlJsLocationDbFileCodec>();
 builder.Services.AddScoped<IFileSaveService, WebFileSaveService>();
 builder.Services.AddSingleton<IDsoCatalogProvider, DsoCatalogProvider>();
+builder.Services.AddSingleton<IEquipmentCatalogProvider, EquipmentCatalogProvider>();
+builder.Services.AddSingleton<IProfileService, SupabaseProfileService>();
+builder.Services.AddSingleton<IEquipmentService, SupabaseEquipmentService>();
 builder.Services.AddSingleton<IFilterSvgIconProvider, FilterSvgIconProvider>();
 builder.Services.AddSingleton<ILocationStateService, LocationStateService>();
 builder.Services.AddSingleton<IExternalLinkService, WebExternalLinkService>();

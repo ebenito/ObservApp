@@ -2281,4 +2281,250 @@
   <data name="Hist_ExportIcs" xml:space="preserve">
     <value>تصدير ICS</value>
   </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>ملفي الشخصي</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>ملفي الشخصي</value>
+  </data>
+  <data name="Profile_Subtitle" xml:space="preserve">
+    <value>خصّص تجربتك واحفظ معدات الرصد الخاصة بك</value>
+  </data>
+  <data name="Profile_Edit" xml:space="preserve">
+    <value>تعديل الملف</value>
+  </data>
+  <data name="Profile_Section_Identity" xml:space="preserve">
+    <value>الهوية</value>
+  </data>
+  <data name="Profile_Nick" xml:space="preserve">
+    <value>الاسم المستعار</value>
+  </data>
+  <data name="Profile_Nick_Hint" xml:space="preserve">
+    <value>من {0} إلى {1} حرفًا: أحرف أو أرقام أو نقطة أو شرطة أو شرطة سفلية.</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Profile_Avatar" xml:space="preserve">
+    <value>الصورة الرمزية</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>تم حفظ الملف</value>
+  </data>
+  <data name="Profile_Telescopes" xml:space="preserve">
+    <value>التلسكوبات</value>
+  </data>
+  <data name="Profile_Eyepieces" xml:space="preserve">
+    <value>العدسات العينية</value>
+  </data>
+  <data name="Profile_Cameras" xml:space="preserve">
+    <value>الكاميرات</value>
+  </data>
+  <data name="Profile_Home_CreateCta" xml:space="preserve">
+    <value>أنشئ ملفك: اختر اسمًا مستعارًا وصورة رمزية</value>
+  </data>
+  <data name="Profile_Home_AddEquipmentCta" xml:space="preserve">
+    <value>أضف التلسكوب والعدسات العينية الخاصة بك</value>
+  </data>
+  <data name="Profile_Home_MainTelescope" xml:space="preserve">
+    <value>التلسكوب الرئيسي</value>
+  </data>
+  <data name="Profile_Home_ExitPupil" xml:space="preserve">
+    <value>حدقة الخروج</value>
+  </data>
+  <data name="Profile_Error_Load" xml:space="preserve">
+    <value>تعذّر تحميل الملف الشخصي.</value>
+  </data>
+  <data name="Profile_Error_Save" xml:space="preserve">
+    <value>تعذّر حفظ الملف الشخصي.</value>
+  </data>
+  <data name="Profile_Error_NickTaken" xml:space="preserve">
+    <value>هذا الاسم المستعار مستخدم بالفعل. جرّب اسمًا آخر.</value>
+  </data>
+  <data name="Profile_Error_NickInvalid" xml:space="preserve">
+    <value>يمكن أن يحتوي الاسم المستعار على أحرف وأرقام ونقطة وشرطة وشرطة سفلية فقط.</value>
+  </data>
+  <data name="Profile_Error_NickLength" xml:space="preserve">
+    <value>يجب أن يتكون الاسم المستعار من {0} إلى {1} حرفًا.</value>
+  </data>
+  <data name="Equipment_Telescope" xml:space="preserve">
+    <value>التلسكوب</value>
+  </data>
+  <data name="Equipment_Eyepiece" xml:space="preserve">
+    <value>العدسة العينية</value>
+  </data>
+  <data name="Equipment_Camera" xml:space="preserve">
+    <value>الكاميرا</value>
+  </data>
+  <data name="Equipment_Picker_Title" xml:space="preserve">
+    <value>معداتي</value>
+  </data>
+  <data name="Equipment_Picker_Manual" xml:space="preserve">
+    <value>— إدخال يدوي —</value>
+  </data>
+  <data name="Equipment_Picker_ConfigureHint" xml:space="preserve">
+    <value>احفظ معداتك في ملفك الشخصي لتعبئة هذه القيم تلقائيًا</value>
+  </data>
+  <data name="Equipment_SearchCatalog" xml:space="preserve">
+    <value>ابحث في الكتالوج…</value>
+  </data>
+  <data name="Equipment_AddManual" xml:space="preserve">
+    <value>إدخال يدوي</value>
+  </data>
+  <data name="Equipment_NoResults" xml:space="preserve">
+    <value>غير موجود في الكتالوج. يمكنك إدخاله يدويًا.</value>
+  </data>
+  <data name="Equipment_Empty_Telescopes" xml:space="preserve">
+    <value>لم تُضف أي تلسكوب بعد.</value>
+  </data>
+  <data name="Equipment_Empty_Eyepieces" xml:space="preserve">
+    <value>لم تُضف أي عدسة عينية بعد.</value>
+  </data>
+  <data name="Equipment_Empty_Cameras" xml:space="preserve">
+    <value>لم تُضف أي كاميرا بعد.</value>
+  </data>
+  <data name="Equipment_Brand" xml:space="preserve">
+    <value>العلامة التجارية</value>
+  </data>
+  <data name="Equipment_Model" xml:space="preserve">
+    <value>الطراز</value>
+  </data>
+  <data name="Equipment_OpticalType" xml:space="preserve">
+    <value>النوع البصري</value>
+  </data>
+  <data name="Equipment_Aperture" xml:space="preserve">
+    <value>الفتحة</value>
+  </data>
+  <data name="Equipment_FocalLength" xml:space="preserve">
+    <value>البعد البؤري</value>
+  </data>
+  <data name="Equipment_Afov" xml:space="preserve">
+    <value>المجال الظاهري (AFOV)</value>
+  </data>
+  <data name="Equipment_FieldStop" xml:space="preserve">
+    <value>حاجز المجال (اختياري)</value>
+  </data>
+  <data name="Equipment_Barrel" xml:space="preserve">
+    <value>قطر الأسطوانة</value>
+  </data>
+  <data name="Equipment_Barrel_Unknown" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="Equipment_PixelSize" xml:space="preserve">
+    <value>حجم البكسل</value>
+  </data>
+  <data name="Equipment_WidthPx" xml:space="preserve">
+    <value>العرض (بكسل)</value>
+  </data>
+  <data name="Equipment_HeightPx" xml:space="preserve">
+    <value>الارتفاع (بكسل)</value>
+  </data>
+  <data name="Equipment_IsColor" xml:space="preserve">
+    <value>مستشعر ملوّن</value>
+  </data>
+  <data name="Equipment_Color" xml:space="preserve">
+    <value>ملوّنة</value>
+  </data>
+  <data name="Equipment_Mono" xml:space="preserve">
+    <value>أحادية اللون</value>
+  </data>
+  <data name="Equipment_UsedWith" xml:space="preserve">
+    <value>أستخدمها مع</value>
+  </data>
+  <data name="Equipment_UsedWith_Hint" xml:space="preserve">
+    <value>حدّد التلسكوبات التي تستخدم معها هذه العدسة، مباشرةً أو عبر محوّل.</value>
+  </data>
+  <data name="Equipment_UsedWith_None" xml:space="preserve">
+    <value>لا توجد تلسكوبات مرتبطة</value>
+  </data>
+  <data name="Equipment_Manual_Badge" xml:space="preserve">
+    <value>يدوي</value>
+  </data>
+  <data name="Equipment_Default_Badge" xml:space="preserve">
+    <value>رئيسي</value>
+  </data>
+  <data name="Equipment_SetDefault" xml:space="preserve">
+    <value>تعيين كرئيسي</value>
+  </data>
+  <data name="Equipment_ConfirmDelete" xml:space="preserve">
+    <value>حذف؟</value>
+  </data>
+  <data name="Equipment_Error_Load" xml:space="preserve">
+    <value>تعذّر تحميل معداتك.</value>
+  </data>
+  <data name="Equipment_Error_Save" xml:space="preserve">
+    <value>تعذّر حفظ المعدات.</value>
+  </data>
+  <data name="Equipment_Error_Delete" xml:space="preserve">
+    <value>تعذّر حذف المعدات.</value>
+  </data>
+  <data name="Equipment_Error_NameRequired" xml:space="preserve">
+    <value>أدخل الطراز.</value>
+  </data>
+  <data name="Equipment_Error_Positive" xml:space="preserve">
+    <value>يجب أن تكون القيم البصرية أرقامًا موجبة.</value>
+  </data>
+  <data name="Equipment_Type_newtonian" xml:space="preserve">
+    <value>نيوتوني</value>
+  </data>
+  <data name="Equipment_Type_dobsonian" xml:space="preserve">
+    <value>دوبسوني</value>
+  </data>
+  <data name="Equipment_Type_refractor_apo" xml:space="preserve">
+    <value>منكسر أبوكروماتي</value>
+  </data>
+  <data name="Equipment_Type_refractor_achromat" xml:space="preserve">
+    <value>منكسر أكروماتي</value>
+  </data>
+  <data name="Equipment_Type_sct" xml:space="preserve">
+    <value>شميدت-كاسيغرين</value>
+  </data>
+  <data name="Equipment_Type_maksutov" xml:space="preserve">
+    <value>ماكسوتوف</value>
+  </data>
+  <data name="Equipment_Type_rc" xml:space="preserve">
+    <value>ريتشي-كريتيان</value>
+  </data>
+  <data name="Equipment_Type_astrograph" xml:space="preserve">
+    <value>مصوّر فلكي</value>
+  </data>
+  <data name="Equipment_Type_smart" xml:space="preserve">
+    <value>تلسكوب ذكي</value>
+  </data>
+  <data name="Avatar_Saturn" xml:space="preserve">
+    <value>زحل</value>
+  </data>
+  <data name="Avatar_Moon" xml:space="preserve">
+    <value>القمر</value>
+  </data>
+  <data name="Avatar_Sun" xml:space="preserve">
+    <value>الشمس</value>
+  </data>
+  <data name="Avatar_Earth" xml:space="preserve">
+    <value>الأرض</value>
+  </data>
+  <data name="Avatar_Mars" xml:space="preserve">
+    <value>المريخ</value>
+  </data>
+  <data name="Avatar_Jupiter" xml:space="preserve">
+    <value>المشتري</value>
+  </data>
+  <data name="Avatar_Galaxy" xml:space="preserve">
+    <value>مجرة</value>
+  </data>
+  <data name="Avatar_Nebula" xml:space="preserve">
+    <value>سديم</value>
+  </data>
+  <data name="Avatar_Comet" xml:space="preserve">
+    <value>مذنب</value>
+  </data>
+  <data name="Avatar_Telescope" xml:space="preserve">
+    <value>تلسكوب</value>
+  </data>
+  <data name="Avatar_Constellation" xml:space="preserve">
+    <value>كوكبة</value>
+  </data>
+  <data name="Avatar_Eclipse" xml:space="preserve">
+    <value>كسوف</value>
+  </data>
 </root>

@@ -57,6 +57,19 @@ public sealed class LocalizationResourcesTests
 		}
 	}
 
+	[Fact]
+	public void AvatarAndOpticalTypeKeys_ExistInEveryLanguage()
+	{
+		var keys = ObservApp.Shared.Models.AvatarCatalog.All.Select(a => a.NameKey)
+			.Concat(ObservApp.Shared.Models.TelescopeOpticalTypes.All.Select(t => "Equipment_Type_" + t.Replace('-', '_')))
+			.ToList();
+
+		foreach (var lang in Languages)
+		{
+			Assert.All(keys, k => Assert.True(Resources.Value[lang].ContainsKey(k), $"Falta {k} en App.{lang}.resx"));
+		}
+	}
+
 	private static Dictionary<string, Dictionary<string, string>> LoadAll()
 	{
 		var folder = FindStringsFolder();

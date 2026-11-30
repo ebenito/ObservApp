@@ -7,6 +7,16 @@
 
 ## 📚 Changelog del Proyecto
 
+### 2026-11: Perfil de usuario y equipo
+**Archivo:** `2026_11_perfil_equipo.md`
+
+- Perfil en Supabase (nick + avatar predefinido)
+- Telescopios, oculares (n:m con telescopios) y cámaras del usuario
+- Catálogo local de equipo (JSON embebido) con marca `is_manual`
+- Tarjeta de perfil en la portada y selector "Mi equipo" en las calculadoras
+
+---
+
 ### 2026-11: Sprint de calidad y endurecimiento
 **Archivo:** `2026_11_sprint_calidad_endurecimiento.md`
 

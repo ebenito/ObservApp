@@ -2281,4 +2281,250 @@
   <data name="Hist_ExportIcs" xml:space="preserve">
     <value>Export ICS</value>
   </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>My profile</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>My profile</value>
+  </data>
+  <data name="Profile_Subtitle" xml:space="preserve">
+    <value>Personalise your experience and save your observing gear</value>
+  </data>
+  <data name="Profile_Edit" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="Profile_Section_Identity" xml:space="preserve">
+    <value>Identity</value>
+  </data>
+  <data name="Profile_Nick" xml:space="preserve">
+    <value>Nickname</value>
+  </data>
+  <data name="Profile_Nick_Hint" xml:space="preserve">
+    <value>{0} to {1} characters: letters, numbers, dot, hyphen or underscore.</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Profile_Avatar" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Profile saved</value>
+  </data>
+  <data name="Profile_Telescopes" xml:space="preserve">
+    <value>Telescopes</value>
+  </data>
+  <data name="Profile_Eyepieces" xml:space="preserve">
+    <value>Eyepieces</value>
+  </data>
+  <data name="Profile_Cameras" xml:space="preserve">
+    <value>Cameras</value>
+  </data>
+  <data name="Profile_Home_CreateCta" xml:space="preserve">
+    <value>Create your profile: choose a nickname and an avatar</value>
+  </data>
+  <data name="Profile_Home_AddEquipmentCta" xml:space="preserve">
+    <value>Add your telescope and eyepieces</value>
+  </data>
+  <data name="Profile_Home_MainTelescope" xml:space="preserve">
+    <value>Main telescope</value>
+  </data>
+  <data name="Profile_Home_ExitPupil" xml:space="preserve">
+    <value>Exit pupil</value>
+  </data>
+  <data name="Profile_Error_Load" xml:space="preserve">
+    <value>Could not load the profile.</value>
+  </data>
+  <data name="Profile_Error_Save" xml:space="preserve">
+    <value>Could not save the profile.</value>
+  </data>
+  <data name="Profile_Error_NickTaken" xml:space="preserve">
+    <value>That nickname is already taken. Try another one.</value>
+  </data>
+  <data name="Profile_Error_NickInvalid" xml:space="preserve">
+    <value>The nickname can only contain letters, numbers, dot, hyphen or underscore.</value>
+  </data>
+  <data name="Profile_Error_NickLength" xml:space="preserve">
+    <value>The nickname must be {0} to {1} characters long.</value>
+  </data>
+  <data name="Equipment_Telescope" xml:space="preserve">
+    <value>Telescope</value>
+  </data>
+  <data name="Equipment_Eyepiece" xml:space="preserve">
+    <value>Eyepiece</value>
+  </data>
+  <data name="Equipment_Camera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Equipment_Picker_Title" xml:space="preserve">
+    <value>My gear</value>
+  </data>
+  <data name="Equipment_Picker_Manual" xml:space="preserve">
+    <value>— Enter manually —</value>
+  </data>
+  <data name="Equipment_Picker_ConfigureHint" xml:space="preserve">
+    <value>Save your gear in your profile to fill in these values automatically</value>
+  </data>
+  <data name="Equipment_SearchCatalog" xml:space="preserve">
+    <value>Search the catalogue…</value>
+  </data>
+  <data name="Equipment_AddManual" xml:space="preserve">
+    <value>Enter manually</value>
+  </data>
+  <data name="Equipment_NoResults" xml:space="preserve">
+    <value>Not in the catalogue. You can enter it manually.</value>
+  </data>
+  <data name="Equipment_Empty_Telescopes" xml:space="preserve">
+    <value>You haven't added any telescopes yet.</value>
+  </data>
+  <data name="Equipment_Empty_Eyepieces" xml:space="preserve">
+    <value>You haven't added any eyepieces yet.</value>
+  </data>
+  <data name="Equipment_Empty_Cameras" xml:space="preserve">
+    <value>You haven't added any cameras yet.</value>
+  </data>
+  <data name="Equipment_Brand" xml:space="preserve">
+    <value>Brand</value>
+  </data>
+  <data name="Equipment_Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Equipment_OpticalType" xml:space="preserve">
+    <value>Optical type</value>
+  </data>
+  <data name="Equipment_Aperture" xml:space="preserve">
+    <value>Aperture</value>
+  </data>
+  <data name="Equipment_FocalLength" xml:space="preserve">
+    <value>Focal length</value>
+  </data>
+  <data name="Equipment_Afov" xml:space="preserve">
+    <value>Apparent field (AFOV)</value>
+  </data>
+  <data name="Equipment_FieldStop" xml:space="preserve">
+    <value>Field stop (optional)</value>
+  </data>
+  <data name="Equipment_Barrel" xml:space="preserve">
+    <value>Barrel</value>
+  </data>
+  <data name="Equipment_Barrel_Unknown" xml:space="preserve">
+    <value>Not specified</value>
+  </data>
+  <data name="Equipment_PixelSize" xml:space="preserve">
+    <value>Pixel size</value>
+  </data>
+  <data name="Equipment_WidthPx" xml:space="preserve">
+    <value>Width (px)</value>
+  </data>
+  <data name="Equipment_HeightPx" xml:space="preserve">
+    <value>Height (px)</value>
+  </data>
+  <data name="Equipment_IsColor" xml:space="preserve">
+    <value>Colour sensor</value>
+  </data>
+  <data name="Equipment_Color" xml:space="preserve">
+    <value>Colour</value>
+  </data>
+  <data name="Equipment_Mono" xml:space="preserve">
+    <value>Mono</value>
+  </data>
+  <data name="Equipment_UsedWith" xml:space="preserve">
+    <value>I use it with</value>
+  </data>
+  <data name="Equipment_UsedWith_Hint" xml:space="preserve">
+    <value>Tick the telescopes you use this eyepiece with, directly or with an adapter.</value>
+  </data>
+  <data name="Equipment_UsedWith_None" xml:space="preserve">
+    <value>No telescopes assigned</value>
+  </data>
+  <data name="Equipment_Manual_Badge" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Equipment_Default_Badge" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="Equipment_SetDefault" xml:space="preserve">
+    <value>Set as main</value>
+  </data>
+  <data name="Equipment_ConfirmDelete" xml:space="preserve">
+    <value>Delete?</value>
+  </data>
+  <data name="Equipment_Error_Load" xml:space="preserve">
+    <value>Could not load your gear.</value>
+  </data>
+  <data name="Equipment_Error_Save" xml:space="preserve">
+    <value>Could not save the gear.</value>
+  </data>
+  <data name="Equipment_Error_Delete" xml:space="preserve">
+    <value>Could not delete the gear.</value>
+  </data>
+  <data name="Equipment_Error_NameRequired" xml:space="preserve">
+    <value>Enter the model.</value>
+  </data>
+  <data name="Equipment_Error_Positive" xml:space="preserve">
+    <value>Optical values must be positive numbers.</value>
+  </data>
+  <data name="Equipment_Type_newtonian" xml:space="preserve">
+    <value>Newtonian</value>
+  </data>
+  <data name="Equipment_Type_dobsonian" xml:space="preserve">
+    <value>Dobsonian</value>
+  </data>
+  <data name="Equipment_Type_refractor_apo" xml:space="preserve">
+    <value>Apochromatic refractor</value>
+  </data>
+  <data name="Equipment_Type_refractor_achromat" xml:space="preserve">
+    <value>Achromatic refractor</value>
+  </data>
+  <data name="Equipment_Type_sct" xml:space="preserve">
+    <value>Schmidt-Cassegrain</value>
+  </data>
+  <data name="Equipment_Type_maksutov" xml:space="preserve">
+    <value>Maksutov</value>
+  </data>
+  <data name="Equipment_Type_rc" xml:space="preserve">
+    <value>Ritchey-Chrétien</value>
+  </data>
+  <data name="Equipment_Type_astrograph" xml:space="preserve">
+    <value>Astrograph</value>
+  </data>
+  <data name="Equipment_Type_smart" xml:space="preserve">
+    <value>Smart telescope</value>
+  </data>
+  <data name="Avatar_Saturn" xml:space="preserve">
+    <value>Saturn</value>
+  </data>
+  <data name="Avatar_Moon" xml:space="preserve">
+    <value>Moon</value>
+  </data>
+  <data name="Avatar_Sun" xml:space="preserve">
+    <value>Sun</value>
+  </data>
+  <data name="Avatar_Earth" xml:space="preserve">
+    <value>Earth</value>
+  </data>
+  <data name="Avatar_Mars" xml:space="preserve">
+    <value>Mars</value>
+  </data>
+  <data name="Avatar_Jupiter" xml:space="preserve">
+    <value>Jupiter</value>
+  </data>
+  <data name="Avatar_Galaxy" xml:space="preserve">
+    <value>Galaxy</value>
+  </data>
+  <data name="Avatar_Nebula" xml:space="preserve">
+    <value>Nebula</value>
+  </data>
+  <data name="Avatar_Comet" xml:space="preserve">
+    <value>Comet</value>
+  </data>
+  <data name="Avatar_Telescope" xml:space="preserve">
+    <value>Telescope</value>
+  </data>
+  <data name="Avatar_Constellation" xml:space="preserve">
+    <value>Constellation</value>
+  </data>
+  <data name="Avatar_Eclipse" xml:space="preserve">
+    <value>Eclipse</value>
+  </data>
 </root>

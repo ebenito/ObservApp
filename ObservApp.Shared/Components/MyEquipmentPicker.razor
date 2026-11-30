@@ -1,0 +1,183 @@
+@using System.Globalization
+@using ObservApp.Shared.Models
+@implements IDisposable
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IEquipmentService EquipmentService
+@inject AppState AppState
+
+@*
+    Selector "Mi equipo" de las calculadoras: rellena los campos con el equipo guardado en el
+    perfil. Los campos siguen siendo editables; elegir "Introducir a mano" no borra nada.
+    Al cargar aplica el telescopio principal y la primera cámara.
+*@
+@if (AppState.IsAuthenticated && _loaded)
+{
+    @if (!HasAnythingToShow)
+    {
+        <a class="mep-hint" href="/perfil">🔭 @L["Equipment_Picker_ConfigureHint"]</a>
+    }
+    else
+    {
+        <div class="mep">
+            <span class="mep-title">🎒 @L["Equipment_Picker_Title"]</span>
+
+            @if (Telescopes && _equipment.Telescopes.Count > 0)
+            {
+                <label class="mep-field">
+                    <span>🔭 @L["Equipment_Telescope"]</span>
+                    <select class="mep-select" value="@_telescopeId" @onchange="OnTelescopeChangedAsync">
+                        <option value="">@L["Equipment_Picker_Manual"]</option>
+                        @foreach (var t in _equipment.Telescopes)
+                        {
+                            <option value="@t.Id">@t.GetDisplayName() (@F0(t.ApertureMm)/@F0(t.FocalMm))</option>
+                        }
+                    </select>
+                </label>
+            }
+
+            @if (Eyepieces && _equipment.Eyepieces.Count > 0)
+            {
+                <label class="mep-field">
+                    <span>👁️ @L["Equipment_Eyepiece"]</span>
+                    <select class="mep-select" value="@_eyepieceId" @onchange="OnEyepieceChangedAsync">
+                        <option value="">@L["Equipment_Picker_Manual"]</option>
+                        @foreach (var e in AvailableEyepieces)
+                        {
+                            <option value="@e.Id">@e.GetDisplayName() (@F1(e.FocalMm) mm · @F0(e.AfovDeg)°)</option>
+                        }
+                    </select>
+                </label>
+            }
+
+            @if (Cameras && _equipment.Cameras.Count > 0)
+            {
+                <label class="mep-field">
+                    <span>📷 @L["Equipment_Camera"]</span>
+                    <select class="mep-select" value="@_cameraId" @onchange="OnCameraChangedAsync">
+                        <option value="">@L["Equipment_Picker_Manual"]</option>
+                        @foreach (var c in _equipment.Cameras)
+                        {
+                            <option value="@c.Id">@c.GetDisplayName()</option>
+                        }
+                    </select>
+                </label>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public bool Telescopes { get; set; }
+    [Parameter] public bool Eyepieces { get; set; }
+    [Parameter] public bool Cameras { get; set; }
+
+    [Parameter] public EventCallback<UserTelescope> OnTelescopeSelected { get; set; }
+    [Parameter] public EventCallback<UserEyepiece> OnEyepieceSelected { get; set; }
+    [Parameter] public EventCallback<UserCamera> OnCameraSelected { get; set; }
+
+    private bool _loaded;
+    private bool _defaultsApplied;
+    private UserEquipmentSet _equipment = UserEquipmentSet.Empty;
+    private string _telescopeId = string.Empty;
+    private string _eyepieceId = string.Empty;
+    private string _cameraId = string.Empty;
+
+    private bool HasAnythingToShow =>
+        (Telescopes && _equipment.Telescopes.Count > 0) ||
+        (Eyepieces && _equipment.Eyepieces.Count > 0) ||
+        (Cameras && _equipment.Cameras.Count > 0);
+
+    private Guid? SelectedTelescopeId => Guid.TryParse(_telescopeId, out var id) ? id : null;
+
+    private IReadOnlyList<UserEyepiece> AvailableEyepieces => _equipment.EyepiecesFor(SelectedTelescopeId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        AppState.OnAuthChanged += OnAuthChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (!AppState.IsAuthenticated)
+        {
+            _equipment = UserEquipmentSet.Empty;
+            _loaded = true;
+            return;
+        }
+
+        _equipment = await EquipmentService.GetMyEquipmentAsync();
+        _loaded = true;
+
+        // Solo una vez: si la sesión se restaura después de abrir la página, se aplican entonces.
+        if (_defaultsApplied || _equipment.IsEmpty)
+        {
+            return;
+        }
+
+        _defaultsApplied = true;
+
+        if (Telescopes && _equipment.DefaultTelescope is { } telescope)
+        {
+            _telescopeId = telescope.Id.ToString();
+            await OnTelescopeSelected.InvokeAsync(telescope);
+        }
+
+        if (Cameras && _equipment.Cameras.FirstOrDefault() is { } camera)
+        {
+            _cameraId = camera.Id.ToString();
+            await OnCameraSelected.InvokeAsync(camera);
+        }
+    }
+
+    private async Task OnTelescopeChangedAsync(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        _telescopeId = e.Value?.ToString() ?? string.Empty;
+
+        // Si el ocular elegido no se usa con el nuevo telescopio, se deselecciona.
+        if (Guid.TryParse(_eyepieceId, out var eyepieceId) && AvailableEyepieces.All(x => x.Id != eyepieceId))
+        {
+            _eyepieceId = string.Empty;
+        }
+
+        if (_equipment.Telescopes.FirstOrDefault(t => t.Id.ToString() == _telescopeId) is { } telescope)
+        {
+            await OnTelescopeSelected.InvokeAsync(telescope);
+        }
+    }
+
+    private async Task OnEyepieceChangedAsync(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        _eyepieceId = e.Value?.ToString() ?? string.Empty;
+        if (_equipment.Eyepieces.FirstOrDefault(x => x.Id.ToString() == _eyepieceId) is { } eyepiece)
+        {
+            await OnEyepieceSelected.InvokeAsync(eyepiece);
+        }
+    }
+
+    private async Task OnCameraChangedAsync(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        _cameraId = e.Value?.ToString() ?? string.Empty;
+        if (_equipment.Cameras.FirstOrDefault(c => c.Id.ToString() == _cameraId) is { } camera)
+        {
+            await OnCameraSelected.InvokeAsync(camera);
+        }
+    }
+
+    private void OnAuthChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    private static string F0(double v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    private static string F1(double v) => v.ToString("0.#", CultureInfo.CurrentCulture);
+
+    public void Dispose()
+    {
+        AppState.OnAuthChanged -= OnAuthChanged;
+    }
+}

@@ -22,6 +22,10 @@
         <section class="mag-card">
             <h2 class="mag-card-title">@L["MagCalc_InputSection"]</h2>
 
+            <MyEquipmentPicker Telescopes="true" Eyepieces="true"
+                               OnTelescopeSelected="ApplyTelescope"
+                               OnEyepieceSelected="ApplyEyepiece" />
+
             <div class="mag-field-grid">
                 <div class="mag-field">
                     <label for="mag-aperture">@L["MagCalc_Aperture"]</label>
@@ -285,6 +289,23 @@
         _fieldStopInput = args.Value?.ToString() ?? string.Empty;
         Recalculate();
     }
+
+    private void ApplyTelescope(ObservApp.Shared.Models.UserTelescope telescope)
+    {
+        _apertureInput = FormatInput(telescope.ApertureMm);
+        _telescopeFocalInput = FormatInput(telescope.FocalMm);
+        Recalculate();
+    }
+
+    private void ApplyEyepiece(ObservApp.Shared.Models.UserEyepiece eyepiece)
+    {
+        _eyepieceFocalInput = FormatInput(eyepiece.FocalMm);
+        _afovInput = FormatInput(eyepiece.AfovDeg);
+        _fieldStopInput = eyepiece.FieldStopMm is { } fieldStop ? FormatInput(fieldStop) : string.Empty;
+        Recalculate();
+    }
+
+    private static string FormatInput(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
     private void Recalculate()
     {
