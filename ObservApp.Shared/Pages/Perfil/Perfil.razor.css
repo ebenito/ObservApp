@@ -92,6 +92,9 @@
 
 .prf-input {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 9px 11px;
     border-radius: var(--radius-md, 10px);
     border: 1px solid rgba(46, 64, 87, 0.9);

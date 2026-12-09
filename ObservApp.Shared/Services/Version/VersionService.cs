@@ -14,7 +14,7 @@ public interface IVersionService
 	string GetFullVersion();
 
 	/// <summary>
-	/// Obtiene la versión formateada para UI (ej: "v1.3 · .NET 10")
+	/// Obtiene la versión formateada para UI (ej: "v1.6.2 · .NET 10")
 	/// </summary>
 	string GetFormattedVersion();
 
@@ -35,7 +35,7 @@ public interface IVersionService
 public class VersionService : IVersionService
 {
 	private readonly Version? _assemblyVersion;
-	private const string DefaultVersion = "1.0.0";
+	private const string DefaultVersion = "1.6.2";
 	private const string DefaultFramework = ".NET 10";
 
 	public VersionService()
@@ -70,7 +70,7 @@ public class VersionService : IVersionService
 	/// </summary>
 	public string GetFormattedVersion()
 	{
-		var version = GetMajorMinorVersion();
+		var version = GetFullVersion();
 		var framework = GetTargetFramework();
 		return $"v{version} · {framework}";
 	}
@@ -85,7 +85,7 @@ public class VersionService : IVersionService
 			return $"{_assemblyVersion.Major}.{_assemblyVersion.Minor}";
 		}
 
-		return "1.0";
+		return "1.6";
 	}
 
 	/// <summary>

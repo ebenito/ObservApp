@@ -14,6 +14,7 @@
 @inject AppState AppState
 @inject HomeViewModel HomeVM
 @inject NavigationManager NavManager
+@inject IVersionService VersionService
 @inject ILogger<Home> Logger
 
 <PageTitle>@L["AppName"] · @L["Home_Title"]</PageTitle>
@@ -89,12 +90,29 @@
                 <div class="home-error-note">⚠️ @_gpsError</div>
             }
 
-            @if (AppState.IsAuthenticated)
-            {
-                <div class="home-profile-slot">
+            <div class="home-profile-slot">
+                @if (AppState.IsAuthenticated)
+                {
                     <HomeProfileCard SessionCount="_sessionCount" />
-                </div>
-            }
+                }
+                else
+                {
+                    <div class="home-profile-guest">
+                        <div class="home-profile-guest-head">
+                            <span class="home-profile-guest-icon">🪪</span>
+                            <div>
+                                <strong>@L["Profile_Title"]</strong>
+                                <p>@L["Profile_Subtitle"]</p>
+                            </div>
+                        </div>
+                        <a class="home-profile-guest-cta" href="/login">
+                            <span>🔑</span>
+                            <span>@L["Nav_SignIn"]</span>
+                            <span class="home-profile-guest-arrow">→</span>
+                        </a>
+                    </div>
+                }
+            </div>
         </div>
 
         <aside class="home-pro-actions">
@@ -332,7 +350,7 @@
 
     <footer class="home-footer">
         <span class="home-footer-star">★</span>
-        <span>@L["AppName"] @L["AppVersion"]</span>
+        <span>@L["AppName"] @VersionService.GetFormattedVersion()</span>
     </footer>
 
 </div>

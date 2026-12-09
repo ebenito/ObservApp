@@ -554,6 +554,56 @@
     padding-top: 16px;
 }
 
+.home-profile-guest {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(46, 64, 87, 0.78);
+    background: rgba(36, 52, 71, 0.5);
+}
+
+.home-profile-guest-head {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.home-profile-guest-icon {
+    font-size: 1.15rem;
+}
+
+.home-profile-guest-head strong {
+    display: block;
+    color: var(--obs-moon);
+    font-size: 0.9rem;
+}
+
+.home-profile-guest-head p {
+    margin: 4px 0 0;
+    color: var(--obs-comet);
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+
+.home-profile-guest-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--obs-aurora);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid rgba(46, 196, 182, 0.3);
+    background: rgba(46, 196, 182, 0.09);
+    border-radius: var(--radius-md);
+    padding: 7px 10px;
+}
+
+.home-profile-guest-arrow {
+    margin-left: auto;
+}
+
 .home-pro-actions {
     padding: 16px;
 }
