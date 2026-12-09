@@ -58,7 +58,7 @@ Solo interfaces: `ISettingsService`, `ILocalizationService`, `IGeolocationServic
 ## 6. Convenciones de cálculo astronómico
 
 - Biblioteca: `CosineKitty.AstronomyEngine` (offline, sin API).
-- `Observer(lat, lon, altKm)` — altitud siempre en **kilómetros**.
+- `Observer(lat, lon, altura)` — altitud siempre en **metros** (`Observer.height` de AstronomyEngine va en metros; no dividir ni multiplicar entre 1000).
 - Cálculos en `EfemeridesAstronomyService` y `HomeAstronomyService`, nunca en componentes Razor.
 - Formateo para UI: `EfemeridesUiFormatter` y `HomeUiFormatter`.
 
