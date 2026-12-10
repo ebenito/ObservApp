@@ -53,14 +53,15 @@
                     @foreach (var loc in PagedLocations)
                     {
                         <div class="fav-item">
-                            <div class="fav-item-info" @onclick="() => LoadToForm(loc)">
+                            <ClickableDiv CssClass="fav-item-info" OnClick="() => LoadToForm(loc)"
+                                          AriaLabel="@loc.Name">
                                 <span class="fav-item-name">@loc.Name</span>
                                 <span class="fav-item-coords">
                                     📍 @loc.Latitude.ToString("F4", CultureInfo.InvariantCulture)°,
                                     @loc.Longitude.ToString("F4", CultureInfo.InvariantCulture)°
                                     (@loc.AltitudeMeters.ToString("F0", CultureInfo.InvariantCulture)m)
                                 </span>
-                            </div>
+                            </ClickableDiv>
                             <div class="fav-item-actions">
                                 <button class="fav-action-btn fav-action-btn--delete"
                                         @onclick="() => DeleteLocation(loc.Id)"
@@ -128,14 +129,15 @@
             <!-- Resultados de búsqueda -->
             @if (_searchResults != null && _searchResults.Count > 0)
             {
-                <ul class="fav-search-results">
+                <div class="fav-search-results">
                     @foreach (var res in _searchResults)
                     {
-                        <li class="fav-search-item" @onclick="() => SelectSearchResult(res)">
+                        <ClickableDiv CssClass="fav-search-item" OnClick="() => SelectSearchResult(res)"
+                                      AriaLabel="@res.DisplayName">
                             🏠 @res.DisplayName
-                        </li>
+                        </ClickableDiv>
                     }
-                </ul>
+                </div>
             }
             else if (_hasSearched && (_searchResults == null || _searchResults.Count == 0))
             {

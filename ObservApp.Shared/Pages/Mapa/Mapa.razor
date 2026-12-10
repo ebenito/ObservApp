@@ -210,11 +210,12 @@
                     <li class="map-item @(item.HasCoordinates ? "" : "map-item--nocoords")" @key="item.Id">
                         <span class="map-dot @KindDotClass(item.Kind)"
                               title="@kindLabel" aria-label="@kindLabel"></span>
-                        <div class="map-item-info" @onclick="() => FocusAsync(item)">
+                        <ClickableDiv CssClass="map-item-info" OnClick="() => FocusAsync(item)"
+                                      AriaLabel="@ItemName(item)" @key="item.Id">
                             <span class="map-item-name">@ItemName(item)</span>
                             <span class="map-item-meta">@FormatDate(item.Date)</span>
                             <span class="map-item-meta">@(item.HasCoordinates ? item.CoordinatesText : L["MapLoc_NoCoords"])</span>
-                        </div>
+                        </ClickableDiv>
                         <div class="map-item-actions">
                             @if (pendingDelete)
                             {

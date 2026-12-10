@@ -22,7 +22,10 @@
                              alt="@EfemeridesUiFormatter.DsoThumbnailAltText(item.Dso)"
                              loading="lazy"
                              referrerpolicy="no-referrer"
+                             role="button"
+                             tabindex="0"
                              @onclick="() => OpenLightbox(item)"
+                             @onkeydown="e => OnThumbKey(e, item)"
                              @onerror="() => OnImageError.InvokeAsync(item)" />
                     }
                   }
@@ -168,6 +171,12 @@
         var url = EfemeridesUiFormatter.BuildDsoLargeImageUrl(item.Dso);
         var alt = EfemeridesUiFormatter.DsoThumbnailAltText(item.Dso);
         _ = JS.InvokeVoidAsync("showDsoLightbox", url, alt);
+    }
+
+    private void OnThumbKey(KeyboardEventArgs e, DsoVisibility item)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+            OpenLightbox(item);
     }
 
     private void CloseLightbox()

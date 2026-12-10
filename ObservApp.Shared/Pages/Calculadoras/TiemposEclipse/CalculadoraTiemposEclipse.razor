@@ -151,7 +151,7 @@
                     <div class="eclt-metric-item">
                         <span class="eclt-metric-label">
                             @L["EclipseTimer_Magnitude"]
-                            <span class="info-icon" @onclick='() => TogglePopover("mag")'>ℹ️</span>
+                            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("mag")' @onkeydown='e => OnInfoIconKey(e, "mag")'>ℹ️</span>
                         </span>
                         @if (activePopover == "mag")
                         {
@@ -164,7 +164,7 @@
                     <div class="eclt-metric-item">
                         <span class="eclt-metric-label">
                             @L["EclipseTimer_Gamma"]
-                            <span class="info-icon" @onclick='() => TogglePopover("gamma")'>ℹ️</span>
+                            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("gamma")' @onkeydown='e => OnInfoIconKey(e, "gamma")'>ℹ️</span>
                         </span>
                         @if (activePopover == "gamma")
                         {
@@ -177,7 +177,7 @@
                     <div class="eclt-metric-item">
                         <span class="eclt-metric-label">
                             @L["EclipseTimer_DeltaT"]
-                            <span class="info-icon" @onclick='() => TogglePopover("delta")'>ℹ️</span>
+                            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("delta")' @onkeydown='e => OnInfoIconKey(e, "delta")'>ℹ️</span>
                         </span>
                         @if (activePopover == "delta")
                         {
@@ -201,7 +201,7 @@
                     <div class="eclt-metric-item eclt-metric-item--wide">
                         <span class="eclt-metric-label">
                             @L["EclipseTimer_Saros"]
-                            <span class="info-icon" @onclick='() => TogglePopover("saros")'>ℹ️</span>
+                            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("saros")' @onkeydown='e => OnInfoIconKey(e, "saros")'>ℹ️</span>
                         </span>
                         @if (activePopover == "saros")
                         {
@@ -1059,6 +1059,12 @@
         // Si el que clicamos es el que ya está abierto, lo cerramos.
         // Si no, abrimos el nuevo.
         activePopover = (activePopover == id) ? null : id;
+    }
+
+    private void OnInfoIconKey(KeyboardEventArgs e, string id)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+            TogglePopover(id);
     }
 
     // ── Dispose ───────────────────────────────────────────────────────────────

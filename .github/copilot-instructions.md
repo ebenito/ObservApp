@@ -24,6 +24,7 @@ Solo interfaces: `ISettingsService`, `ILocalizationService`, `IGeolocationServic
 - Inyectar **solo interfaces**, nunca implementaciones concretas.
 - Textos visibles: siempre `@L["Clave"]` con `IStringLocalizer<App>` (`@inject IStringLocalizer<App> L`).
 - **Nunca usar `<form>`**. Usar divs con manejadores `@onclick`.
+- **Elementos interactivos accesibles por teclado**: todo lo que responde a clic debe ser activable con Enter/Espacio. Usa el componente `<ClickableDiv>` (role="button" + tabindex + teclado) o añade a mano `role="button"`, `tabindex="0"` y `@onkeydown` con Enter/Espacio. No vale un `<div @onclick>` a secas.
 - No mezclar `@bind` con `@oninput` en el mismo input; usar uno u otro.
 - Usar `Microsoft.AspNetCore.Components.ChangeEventArgs` completo (no `ChangeEventArgs` a secas).
 - Páginas privadas: envolver contenido con `<AuthGuard>`.
@@ -69,6 +70,7 @@ Solo interfaces: `ISettingsService`, `ILocalizationService`, `IGeolocationServic
 - ❌ Hardcodear texto visible en español en `.razor`
 - ❌ Usar `Preferences`, `SecureStorage`, `Geolocation` (MAUI) directamente en Shared
 - ❌ Instanciar `HttpClient` directamente; usar `IHttpClientFactory` o el factory del proyecto
+- ❌ Olvidar el acceso por teclado en elementos interactivos (los tests de arquitectura de `ObservApp.Shared.Tests/Architecture/` fallan si Shared referencia MAUI o aparece `new HttpClient(`)
 - ❌ Añadir entradas al menú lateral para activar calculadoras; cambiar solo la tarjeta en `Calculadoras.razor`
 - ❌ Deducir colisiones por nombre de dominio de URL; distinguir dominio URL de identificador lógico
 - ❌ `AutoConnectRealtime = true` en Supabase

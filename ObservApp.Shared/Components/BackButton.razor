@@ -5,7 +5,7 @@
 @inject IStringLocalizer<ObservApp.Resources.Strings.App> L
 
 @* Botón de volver que navega a la página anterior en el historial *@
-<a class="back-button-default @CssClass" @onclick="GoBack" role="button" tabindex="0" aria-label="@L[@Text]">← @L[@Text]</a>
+<a class="back-button-default @CssClass" @onclick="GoBack" @onkeydown="OnKeyDown" role="button" tabindex="0" aria-label="@L[@Text]">← @L[@Text]</a>
 
 @code {
     [Parameter]
@@ -21,6 +21,12 @@
     {
         var previousUrl = HistoryService.PopUrl(DefaultUrl);
         NavManager.NavigateTo(previousUrl);
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+            GoBack();
     }
 }
 

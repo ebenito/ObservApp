@@ -41,7 +41,7 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 | `ObservApp.Web/` | Host SSR para desarrollo local. Stubs `Ssr*.cs`. APIs proxy en `Program.cs`. |
 | `ObservApp.Web.Client/` | Cliente WASM. Servicios `Web*.cs`. Deploy en Azure Static Web Apps. |
 | `api/` | Azure Functions (Node.js 22) de la web publicada: `/api/rss-proxy` y `/api/wp-proxy`, equivalentes a los de `ObservApp.Web/Program.cs`. Mantener ambos sincronizados. Tests: `npm test` en `api/`. |
-| `ObservApp.Shared.Tests/` | Tests unitarios xUnit v3 (Microsoft Testing Platform, activado en `global.json`). |
+| `ObservApp.Shared.Tests/` | Tests unitarios xUnit v3 (Microsoft Testing Platform, activado en `global.json`). `Architecture/` = tests de arquitectura (NetArchTest + Mono.Cecil): fallan si Shared referencia MAUI o aparece `new HttpClient(` |
 
 ---
 
@@ -51,7 +51,7 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 |---|---|
 | Texto en componentes | `@L["Clave"]` con `@inject IStringLocalizer<App> L`; clave nueva siempre en los 8 `.resx` a la vez |
 | Mensajes de error en servicios | Inyectar `IStringLocalizer<App>` y usar claves `Auth_Error_*`, `Gps_Error_*`, `Articles_Error_*`, `Rss_Error_*`, `Obs_Error_*`; con parámetros `_l["Clave", arg]`. Nunca texto literal en `LastError` |
-| Formularios | `<div>` + `@onclick`, **nunca** `<form>` |
+| Formularios | `<div>` + `@onclick`, **nunca** `<form>`. Elemento interactivo = accesible por teclado: usar `<ClickableDiv>` (o `role="button"` + `tabindex="0"` + Enter/Espacio a mano) |
 | Nuevo servicio multiplataforma | Interfaz en `Shared/Services/`, implementaciones `Maui*`, `Web*`, `Ssr*` |
 | Cálculo astronómico | En servicios (`Services/Astronomia/`, `Services/Calculadoras/<Nombre>/`) con tests; `Observer` con altitud en **metros** |
 | Variables efemerides | Prefijo `Eph_` |
@@ -89,8 +89,9 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 
 ```
 ❌ Hardcodear texto en español en .razor
-❌ Usar Preferences / SecureStorage / Geolocation directamente en Shared
-❌ new HttpClient() — usar IHttpClientFactory
+❌ Usar Preferences / SecureStorage / Geolocation directamente en Shared (lo enforcean los tests de arquitectura)
+❌ new HttpClient() — usar IHttpClientFactory (lo enforcean los tests de arquitectura)
+❌ Elementos interactivos sin acceso por teclado — usar <ClickableDiv> o role/tabindex/Enter-Espacio
 ❌ AutoConnectRealtime = true
 ❌ Lógica astronómica en ViewModels o componentes Razor
 ❌ Añadir calculadoras al menú lateral

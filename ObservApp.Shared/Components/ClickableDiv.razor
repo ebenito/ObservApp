@@ -1,0 +1,50 @@
+@* Div clicable accesible por teclado. Sustituye al patrón `<div class="..." @onclick="...">`
+   para que la convención "nunca <form>, usar <div> + @onclick" no deje controles inaccesibles.
+   Renderiza un <div> con role="button", tabindex="0" y activación con Enter/Espacio.
+   Nota: no usamos @onkeydown:preventDefault porque bloquearía Tab; al pulsar Espacio
+   la página puede hacer scroll además de activar el elemento (cosmético). *@
+<div @attributes="AdditionalAttributes"
+     class="@CssClass"
+     role="button"
+     tabindex="@(Disabled ? -1 : 0)"
+     aria-disabled="@Disabled"
+     aria-label="@(AriaLabel ?? Title ?? Label)"
+     title="@Title"
+     @onclick="HandleClick"
+     @onkeydown="HandleKeyDown">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>Contenido del elemento.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Acción al hacer clic, pulsar Enter o Espacio.</summary>
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    /// <summary>Clases CSS del div (atributo class).</summary>
+    [Parameter] public string? CssClass { get; set; }
+
+    /// <summary>Texto para aria-label. Si falta, usa Label o Title.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>Texto visible dentro del elemento (también usado como aria-label).</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>Tooltip nativo (atributo title).</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Si es true, no recibe foco ni activa el clic (aria-disabled).</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Atributos adicionales (style, @key, data-*, …).</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task HandleClick() => Disabled ? Task.CompletedTask : OnClick.InvokeAsync();
+
+    private Task HandleKeyDown(KeyboardEventArgs e) =>
+        !Disabled && (e.Key == "Enter" || e.Key == " ")
+            ? OnClick.InvokeAsync()
+            : Task.CompletedTask;
+}

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -272,6 +272,9 @@
   </data>
   <data name="Action_Back" xml:space="preserve">
     <value>رجوع</value>
+  </data>
+  <data name="Action_MoreInfo" xml:space="preserve">
+    <value>المزيد من المعلومات</value>
   </data>
   <data name="Action_Add" xml:space="preserve">
     <value>إضافة</value>
