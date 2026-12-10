@@ -6,7 +6,7 @@
 
 ## 📚 Documentación Principal
 
-### [DocumentacionTecnica.md](DocumentacionTecnica.md)
+### [Arquitectura/DocumentacionTecnica.md](Arquitectura/DocumentacionTecnica.md)
 Documentación técnica completa del proyecto:
 - Estructura de la solución
 - Arquitectura general
@@ -30,62 +30,39 @@ rama `GPhoto2`, óptica del equipo, plan por fases, checklist del día y prompts
 
 Historial cronológico de cambios y nuevas funcionalidades:
 
-- **[2026_04-arquitectura-base.md](changelog/2026_04-arquitectura-base.md)**  
-  Creación de la arquitectura base del proyecto compartido
+- **[2026_12_calidad_accesibilidad_refactoring.md](changelog/2026_12_calidad_accesibilidad_refactoring.md)**  
+  Calidad, accesibilidad por teclado y refactoring de componentes.
 
-- **[2026_05-fix-cambio-idioma-sidebar.md](changelog/2026_05-fix-cambio-idioma-sidebar.md)**  
-  Corrección del cambio de idioma en el sidebar
+- **[2026_11_perfil_equipo.md](changelog/2026_11_perfil_equipo.md)**  
+  Perfil de usuario, avatar y gestión de equipo astronómico.
 
-- **[2026_05-mejoras-pantalla-inicio-nav-correcciones.md](changelog/2026_05-mejoras-pantalla-inicio-nav-correcciones.md)**  
-  Mejoras en la pantalla de inicio y navegación
+- **[2026_10-release-1.4.0.md](changelog/2026_10-release-1.4.0.md)**  
+  Release 1.4.0 y mejoras de entrega.
 
-- **[2026_05-calculadora-sol-luna.md](changelog/2026_05-calculadora-sol-luna.md)**  
-  Calculadora Sol y Luna + Gestión de Ubicaciones Favoritas  
-  - Nueva calculadora astronómica completa
-  - Sistema de ubicaciones favoritas con mapa Leaflet
-  - Servicio de geolocalización multiplataforma
-  - Búsqueda de lugares (Nominatim)
-  - Consulta automática de altitud (Open-Meteo)
+- **[Índice completo de changelog](changelog/INDEX.md)**
 
 ---
 
-## 🛠️ Guías de Solución de Problemas
+## 🛠️ Guías y Arquitectura
 
-### [guia-solucion-web-no-abre.md](guia-solucion-web-no-abre.md)
-Soluciones paso a paso para cuando la versión web no abre el navegador desde Visual Studio:
-- Configurar proyecto de inicio
-- Proyectos de inicio múltiples
-- Verificar launchSettings.json
-- Limpiar y reconstruir
-- Verificar puertos ocupados
-- Reinstalar certificado HTTPS
+### [Guias/guia-solucion-web-no-abre.md](Guias/guia-solucion-web-no-abre.md)
+Soluciones paso a paso para cuando la versión web no abre el navegador desde Visual Studio.
 
-### [solucion-problemas-ubicaciones.md](solucion-problemas-ubicaciones.md)
-Soluciones para problemas con la pantalla de gestión de ubicaciones:
-- Mapa no se muestra tras búsqueda (✅ resuelto)
-- Leaflet no disponible en MAUI (✅ resuelto)
-- Pruebas de verificación
+### [Guias/solucion-problemas-ubicaciones.md](Guias/solucion-problemas-ubicaciones.md)
+Guía de incidencias y verificación para gestión de ubicaciones.
 
-### [arquitectura-web-depuracion.md](arquitectura-web-depuracion.md)
-Guía completa sobre la arquitectura web de ObservApp y cómo depurar correctamente:
-- Diferencia entre ObservApp.Web y ObservApp.Web.Client
-- Arquitectura Blazor WebAssembly con renderizado interactivo
-- Cómo depurar servidor vs cliente
-- Depuración de componentes Razor
-- Flujo de trabajo recomendado
-- Problemas comunes y soluciones
+### [Arquitectura/arquitectura-web-depuracion.md](Arquitectura/arquitectura-web-depuracion.md)
+Guía completa sobre arquitectura web de ObservApp y depuración.
+
+### [Arquitectura/NAVEGACION_DINAMICA.md](Arquitectura/NAVEGACION_DINAMICA.md)
+Implementación de navegación contextual y botón de volver dinámico.
 
 ---
 
 ## 📋 Planes de Implementación
 
-### [implementation_plan.md](implementation_plan.md)
-Plan detallado de la implementación del sistema de gestión de ubicaciones favoritas:
-- Decisiones de arquitectura (Leaflet vs Syncfusion)
-- Consulta automática de altitud (Open-Meteo)
-- Abstracción multiplataforma
-- Cambios propuestos
-- Plan de verificación
+### [Planes/implementation_plan.md](Planes/implementation_plan.md)
+Plan detallado de la implementación del sistema de gestión de ubicaciones favoritas.
 
 ---
 
@@ -111,17 +88,15 @@ start-web.bat
 
 ```
 Documentacion/
-├── README.md (este archivo)
-├── DocumentacionTecnica.md
-├── implementation_plan.md
-├── arquitectura-web-depuracion.md
-├── guia-solucion-web-no-abre.md
-├── solucion-problemas-ubicaciones.md
-└── changelog/
-	├── 2026_04-arquitectura-base.md
-	├── 2026_05-fix-cambio-idioma-sidebar.md
-	├── 2026_05-mejoras-pantalla-inicio-nav-correcciones.md
-	└── 2026_05-calculadora-sol-luna.md
+├── README.md
+├── Arquitectura/
+├── Catalogos/
+├── Guias/
+├── Planes/
+├── Claude/
+├── changelog/
+├── Eclipse/
+└── Supabase/
 ```
 
 ---
@@ -142,8 +117,8 @@ Documentacion/
 
 1. **Empieza leyendo:**
    - `README.md` del proyecto raíz (visión general)
-   - `DocumentacionTecnica.md` (arquitectura detallada)
-   - `arquitectura-web-depuracion.md` (cómo depurar correctamente)
+   - `Arquitectura/DocumentacionTecnica.md` (arquitectura detallada)
+   - `Arquitectura/arquitectura-web-depuracion.md` (cómo depurar correctamente)
 
 2. **Para ejecutar el proyecto:**
    - Versión web: `.\start-web.bat` o establecer `ObservApp.Web` como inicio en VS
@@ -168,4 +143,4 @@ Documentacion/
 
 ---
 
-**Última actualización:** Mayo 2026
+**Última actualización:** Diciembre 2026

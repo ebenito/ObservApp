@@ -1,11 +1,22 @@
 # Índice de Cambios - Octubre 2024 a Enero 2025
 
 ## Última Actualización
-**2026-11-30** - Sprint de calidad y endurecimiento (autenticación, CI, tests y observabilidad)
+**2026-12-10** - Calidad: enforcement de reglas, accesibilidad y refactoring de componentes
 
 ---
 
 ## 📚 Changelog del Proyecto
+
+### 2026-12: Calidad, accesibilidad y refactoring
+**Archivo:** `2026_12_calidad_accesibilidad_refactoring.md`
+
+- Tests de arquitectura con NetArchTest + Mono.Cecil (reglas MAUI/HttpClient enforceadas)
+- Accesibilidad por teclado (ClickableDiv) y clave localizada en 8 idiomas
+- Skip explícito del test de integración Supabase en CI
+- Efemerides.razor 1171→419 líneas; CalculadoraTiemposEclipse 1081→500 líneas
+- Limpieza de código muerto (DsoList, .Backup.tmp)
+
+---
 
 ### 2026-11: Perfil de usuario y equipo
 **Archivo:** `2026_11_perfil_equipo.md`
@@ -82,8 +93,8 @@ Estructura inicial:
 
 #### Autenticación y Bases de Datos
 - Ver: `2025_01-autenticacion-supabase.md`
-- Archivo técnico: `Documentacion/Supabase_SQL_Schema.sql`
-- Localización: `Documentacion/Localization_Summary.md`
+- Archivo técnico: `Documentacion/Supabase/Supabase_SQL_Schema.sql`
+- Localización: `Documentacion/Supabase/Localization_Summary.md`
 
 #### Arquitectura General
 - Ver: `2026_06-refactoring-arquitectura-completa.md`

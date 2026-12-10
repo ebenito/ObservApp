@@ -1,24 +1,66 @@
-<Solution>
+﻿<Solution>
   <Folder Name="/Elementos de la solución/">
     <File Path=".gitignore" />
-    <File Path="Documentacion/DSO-Catalog.md" />
-    <File Path="Documentacion/implementation_plan.md" />
     <File Path="netlify.toml" />
     <File Path="README.md" />
   </Folder>
-  <Folder Name="/Elementos de la solución/changelog/">
-    <File Path="Documentacion/changelog/2026_08-Efemerides.md" />
-    <File Path="Documentacion/changelog/2026_09_25_MejorasCopilot.md" />
+  <Folder Name="/Elementos de la solución/Documentacion/">
+    <File Path="Documentacion/README.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Arquitectura/">
+    <File Path="Documentacion/Arquitectura/DocumentacionTecnica.md" />
+    <File Path="Documentacion/Arquitectura/NAVEGACION_DINAMICA.md" />
+    <File Path="Documentacion/Arquitectura/arquitectura-web-depuracion.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Catalogos/">
+    <File Path="Documentacion/Catalogos/DSO-Catalog.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Guias/">
+    <File Path="Documentacion/Guias/guia-solucion-web-no-abre.md" />
+    <File Path="Documentacion/Guias/solucion-problemas-ubicaciones.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Planes/">
+    <File Path="Documentacion/Planes/implementation_plan.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Claude/">
+    <File Path="Documentacion/Claude/CLAUDE_CONTEXT.md" />
+    <File Path="Documentacion/Claude/VIBE_CODING.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/changelog/">
+    <File Path="Documentacion/changelog/INDEX.md" />
+    <File Path="Documentacion/changelog/2025_01-autenticacion-supabase.md" />
     <File Path="Documentacion/changelog/2026_04-arquitectura-base.md" />
     <File Path="Documentacion/changelog/2026_05-calculadora-sol-luna.md" />
     <File Path="Documentacion/changelog/2026_05-fix-cambio-idioma-sidebar.md" />
     <File Path="Documentacion/changelog/2026_05-mejoras-pantalla-inicio-nav-correcciones.md" />
     <File Path="Documentacion/changelog/2026_06-refactoring-arquitectura-completa.md" />
     <File Path="Documentacion/changelog/2026_07-calculadora-tiempos-eclipse.md" />
-    <File Path="Documentacion/DocumentacionTecnica.md" />
+    <File Path="Documentacion/changelog/2026_08-Efemerides.md" />
+    <File Path="Documentacion/changelog/2026_09_25_MejorasCopilot.md" />
+    <File Path="Documentacion/changelog/2026_10-release-1.4.0.md" />
+    <File Path="Documentacion/changelog/2026_11_perfil_equipo.md" />
+    <File Path="Documentacion/changelog/2026_11_sprint_calidad_endurecimiento.md" />
+    <File Path="Documentacion/changelog/2026_12_calidad_accesibilidad_refactoring.md" />
   </Folder>
-  <Folder Name="/Elementos de la solución/Claude/">
-    <File Path="Documentacion/Claude/CLAUDE_CONTEXT.md" />
+  <Folder Name="/Elementos de la solución/Documentacion/Eclipse/">
+    <File Path="Documentacion/Eclipse/README.md" />
+    <File Path="Documentacion/Eclipse/01_DECISIONES_Y_CONTEXTO.md" />
+    <File Path="Documentacion/Eclipse/02_REVISION_RAMA_GPHOTO2.md" />
+    <File Path="Documentacion/Eclipse/03_EQUIPO_Y_OPTICA.md" />
+    <File Path="Documentacion/Eclipse/04_PLAN_IMPLEMENTACION.md" />
+    <File Path="Documentacion/Eclipse/05_DIA_DEL_ECLIPSE.md" />
+    <File Path="Documentacion/Eclipse/06_PROMPTS.md" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Supabase/">
+    <File Path="Documentacion/Supabase/BOOTSTRAP_MIGRATIONS.md" />
+    <File Path="Documentacion/Supabase/DOCUMENTACION_COMPLETADA.md" />
+    <File Path="Documentacion/Supabase/Localization_Summary.md" />
+    <File Path="Documentacion/Supabase/QUICK_START.md" />
+    <File Path="Documentacion/Supabase/Supabase_SQL_Schema.sql" />
+  </Folder>
+  <Folder Name="/Elementos de la solución/Documentacion/Antigravity/">
+    <File Path="Documentacion/Antigravity/scratchpad_5p7idl5t.md" />
+    <File Path="Documentacion/Antigravity/walkthrough.md" />
   </Folder>
   <Folder Name="/Elementos de la solución/GitHub/">
     <File Path=".github/workflows/azure-static-web-apps-delightful-wave-0727d6003.yml" />
@@ -29,12 +71,6 @@
   </Folder>
   <Folder Name="/Elementos de la solución/scripts/">
     <File Path="netlify-fetch-web-artifact.sh" />
-  </Folder>
-  <Folder Name="/Elementos de la solución/Supabase/">
-    <File Path="Documentacion/Supabase/DOCUMENTACION_COMPLETADA.md" />
-    <File Path="Documentacion/Supabase/Localization_Summary.md" />
-    <File Path="Documentacion/Supabase/QUICK_START.md" />
-    <File Path="Documentacion/Supabase/Supabase_SQL_Schema.sql" />
   </Folder>
   <Project Path="ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj" />
   <Project Path="ObservApp.Shared/ObservApp.Shared.csproj" />
