@@ -90,6 +90,8 @@ StyleCopReport.xml
 *.tmp
 *.tmp_proj
 *_wpftmp.csproj
+# Residuo de Visual Studio al reescribir un .csproj
+*.Backup.tmp
 *.log
 *.vspscc
 *.vssscc

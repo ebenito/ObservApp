@@ -23,7 +23,9 @@ public sealed class SupabaseServiceAuthenticatedIntegrationTests
 			string.IsNullOrWhiteSpace(email) ||
 			string.IsNullOrWhiteSpace(password))
 		{
-			return;
+			// Sin credenciales explícitas el test se marca como omitido (no "passed"
+			// en silencio), así que en CI se ve claramente que no se ha ejecutado.
+			Assert.Skip("Requiere SUPABASE_URL, SUPABASE_ANON_KEY, OBSAPP_TEST_EMAIL y OBSAPP_TEST_PASSWORD");
 		}
 
 		var client = new Supabase.Client(url, anonKey, new SupabaseOptions
