@@ -1,0 +1,94 @@
+@using System.Globalization
+@using ObservApp.Shared.Formatters
+@using ObservApp.Shared.Services
+
+@* Grid de métricas del eclipse (magnitud, gamma, ΔT, totalidad, Saros) con
+   sus popovers de información. El estado del popover es local al panel. *@
+@if (activePopover != null)
+{
+    <div class="popover-overlay" @onclick="() => activePopover = null"></div>
+}
+
+<div class="eclt-metrics-grid">
+    <div class="eclt-metric-item">
+        <span class="eclt-metric-label">
+            @L["EclipseTimer_Magnitude"]
+            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("mag")' @onkeydown='e => OnInfoIconKey(e, "mag")'>ℹ️</span>
+        </span>
+        @if (activePopover == "mag")
+        {
+            <div class="popover-box">@L["Tooltip_Magnitude"]</div>
+        }
+        <span class="eclt-metric-value">@Metrics.Magnitude.ToString("F4", CultureInfo.InvariantCulture)</span>
+    </div>
+
+    <div class="eclt-metric-item">
+        <span class="eclt-metric-label">
+            @L["EclipseTimer_Gamma"]
+            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("gamma")' @onkeydown='e => OnInfoIconKey(e, "gamma")'>ℹ️</span>
+        </span>
+        @if (activePopover == "gamma")
+        {
+            <div class="popover-box">@L["Tooltip_Gamma"]</div>
+        }
+        <span class="eclt-metric-value">@Metrics.Gamma.ToString("F4", CultureInfo.InvariantCulture)</span>
+    </div>
+
+    <div class="eclt-metric-item">
+        <span class="eclt-metric-label">
+            @L["EclipseTimer_DeltaT"]
+            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("delta")' @onkeydown='e => OnInfoIconKey(e, "delta")'>ℹ️</span>
+        </span>
+        @if (activePopover == "delta")
+        {
+            <div class="popover-box">@L["Tooltip_DeltaT"]</div>
+        }
+        <span class="eclt-metric-value">@Metrics.DeltaTSeconds.ToString("F1", CultureInfo.InvariantCulture) s</span>
+    </div>
+
+    @if (Metrics.TotalityDuration.HasValue)
+    {
+        <div class="eclt-metric-item">
+            <span class="eclt-metric-label">@L["EclipseTimer_TotalityDuration"]</span>
+            <span class="eclt-metric-value eclt-metric-value--highlight">
+                @EclipseTimerUiFormatter.FormatTotalityDuration(Metrics.TotalityDuration.Value)
+            </span>
+        </div>
+    }
+
+    <div class="eclt-metric-item eclt-metric-item--wide">
+        <span class="eclt-metric-label">
+            @L["EclipseTimer_Saros"]
+            <span class="info-icon" role="button" tabindex="0" aria-label="@L["Action_MoreInfo"]" @onclick='() => TogglePopover("saros")' @onkeydown='e => OnInfoIconKey(e, "saros")'>ℹ️</span>
+        </span>
+        @if (activePopover == "saros")
+        {
+            <div class="popover-box">@L["Tooltip_Saros"]</div>
+        }
+        <span class="eclt-metric-value">
+            @Metrics.SarosNumber
+            <span class="eclt-metric-sub">(@Metrics.SarosMember / @Metrics.SarosTotal)</span>
+        </span>
+    </div>
+</div>
+
+@code {
+    private string? activePopover;
+
+    [Parameter, EditorRequired] public EclipseMetrics Metrics { get; set; } = default!;
+
+    [Inject] public IStringLocalizer<ObservApp.Resources.Strings.App> L { get; set; } = default!;
+
+    private void TogglePopover(string id)
+    {
+        // Si el que clicamos es el que ya está abierto, lo cerramos.
+        // Si no, abrimos el nuevo.
+        activePopover = (activePopover == id) ? null : id;
+    }
+
+    private void OnInfoIconKey(KeyboardEventArgs e, string id)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+            TogglePopover(id);
+    }
+}

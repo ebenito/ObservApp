@@ -1,0 +1,184 @@
+/* Estilos del panel de contactos, movidos desde CalculadoraTiemposEclipse.razor.css
+   (el CSS aislado del padre no alcanza al markup de los componentes hijos).
+   .eclt-card y .eclt-card-header se duplican porque también los usa la página. */
+
+.eclt-card {
+    background: var(--obs-navy);
+    border: 1px solid var(--obs-border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.eclt-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    background: rgba(255,255,255,.04);
+    border-bottom: 1px solid var(--obs-border);
+    color: var(--obs-comet);
+    /* Cabecera tarjeta con acciones */
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.eclt-card-body {
+    padding: 14px;
+}
+
+.eclt-header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+
+/* ── Timeline de eventos ── */
+.eclt-timeline-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.eclt-event-row {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: background var(--transition);
+}
+
+    .eclt-event-row.key {
+        background: rgba(255,255,255,.03);
+        border-color: rgba(255,255,255,.06);
+    }
+
+    .eclt-event-row.next {
+        background: rgba(244,196,48,.08);
+        border-color: rgba(244,196,48,.3);
+    }
+
+    .eclt-event-row.past {
+        opacity: .45;
+    }
+
+.eclt-event-svg {
+    flex-shrink: 0;
+}
+
+.eclt-event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.eclt-event-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--obs-moon);
+}
+
+.eclt-event-time {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--obs-star);
+}
+
+.eclt-event-alt {
+    font-size: 0.72rem;
+    color: var(--obs-comet);
+}
+
+.eclt-event-countdown {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--obs-aurora);
+    text-align: right;
+    white-space: nowrap;
+}
+
+    .eclt-event-countdown.done {
+        color: var(--obs-comet);
+    }
+
+.eclt-event-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+/* ── Botón simulación ── */
+.eclt-sim-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--obs-nebula);
+    background: rgba(123,94,167,.15);
+    color: var(--obs-nebula);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+    .eclt-sim-btn:hover:not(:disabled) {
+        background: rgba(123,94,167,.28);
+    }
+
+    .eclt-sim-btn:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+    }
+
+.eclt-sim-btn--stop {
+    border-color: var(--obs-mars);
+    background: rgba(231,111,81,.15);
+    color: var(--obs-mars);
+}
+
+    .eclt-sim-btn--stop:hover {
+        background: rgba(231,111,81,.28);
+    }
+
+/* ── Banner simulación activa ── */
+.eclt-sim-banner {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--obs-nebula);
+    background: rgba(123,94,167,.1);
+    border-bottom: 1px solid rgba(123,94,167,.2);
+    text-align: center;
+    letter-spacing: .03em;
+}
+
+/* ── Botón test individual ── */
+.eclt-test-btn {
+    background: transparent;
+    border: 1px solid var(--obs-border);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    color: var(--obs-comet);
+    transition: all var(--transition);
+    line-height: 1.4;
+}
+
+    .eclt-test-btn:hover {
+        border-color: var(--obs-aurora);
+        color: var(--obs-aurora);
+        background: rgba(46,196,182,.08);
+    }
