@@ -68,6 +68,26 @@ window.observApp.multiMap = (function () {
         });
     }
 
+    // Las capas de Google son teselas públicas no documentadas: si Google las retira o
+    // bloquea el acceso, el mapa se queda gris sin explicación. Con suficientes errores
+    // de tesela de una capa Google, se muestra un aviso (una sola vez) para cambiar de capa.
+    function installGoogleWatchdog(map, unavailableMessage) {
+        if (!unavailableMessage) return;
+        var warned = false;
+        map.on('tileerror', function (e) {
+            if (warned) return;
+            var layer = e && e.layer;
+            var url = layer && layer._url;
+            if (typeof url !== 'string' || url.indexOf('mt{s}.google.com') === -1) return;
+            layer._obsTileErrors = (layer._obsTileErrors || 0) + 1;
+            if (layer._obsTileErrors < 8) return;
+            warned = true;
+            var notice = L.DomUtil.create('div', 'obs-map-google-notice');
+            notice.textContent = unavailableMessage;
+            map.getContainer().appendChild(notice);
+        });
+    }
+
     function buildBaseLayers(lang) {
         return {
             osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -131,6 +151,7 @@ window.observApp.multiMap = (function () {
         try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { }
         var current = bases[saved] ? saved : 'osm';
         bases[current].addTo(map);
+        installGoogleWatchdog(map, (options.texts || {}).googleTilesUnavailable);
 
         var groups = {
             favorite: L.featureGroup().addTo(map),

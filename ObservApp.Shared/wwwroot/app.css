@@ -235,6 +235,24 @@ html, body {
     color: var(--obs-comet) !important;
 }
 
+/* Aviso cuando las teselas de una capa Google fallan (leaflet-map.js). */
+.obs-map .obs-map-google-notice {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 800; /* por encima de las teselas, bajo los controles */
+    max-width: 90%;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(13, 27, 42, 0.95);
+    color: var(--obs-moon);
+    border: 1px solid var(--obs-border);
+    font-size: 0.8rem;
+    text-align: center;
+    pointer-events: none;
+}
+
 .obs-map-popup {
     font-size: 0.85rem;
     line-height: 1.4;

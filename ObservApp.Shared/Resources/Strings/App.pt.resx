@@ -2527,4 +2527,7 @@
   <data name="Avatar_Eclipse" xml:space="preserve">
     <value>Eclipse</value>
   </data>
+  <data name="Map_GoogleTilesUnavailable" xml:space="preserve">
+    <value>As tiles da Google não estão a carregar; experimente outra camada.</value>
+  </data>
 </root>

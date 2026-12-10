@@ -2527,4 +2527,7 @@
   <data name="Avatar_Eclipse" xml:space="preserve">
     <value>Eclipse</value>
   </data>
+  <data name="Map_GoogleTilesUnavailable" xml:space="preserve">
+    <value>Las teselas de Google no se están cargando; prueba otra capa.</value>
+  </data>
 </root>
