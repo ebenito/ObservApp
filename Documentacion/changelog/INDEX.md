@@ -1,11 +1,23 @@
 # Índice de Cambios - Octubre 2024 a Enero 2025
 
 ## Última Actualización
-**2026-12-10** - Calidad: enforcement de reglas, accesibilidad y refactoring de componentes
+**2026-12-23** - Planificación + previsión astronómica (fases 0–5, fixes de navegación y pendiente de parpadeo)
 
 ---
 
 ## 📚 Changelog del Proyecto
+
+### 2026-12: Planificación + previsión astronómica (sesión)
+**Archivo:** `2026_12_planificacion_prevision_astronomica.md`
+
+- Implementación por fases 0–5 del plan de Planificación + Previsión
+- Servicio meteo astronómico (Open-Meteo + 7Timer) con fallback y caché
+- Búsqueda de ubicación por nombre, mapa y altitud automática
+- Sugerencias de objetos visibles con checks y semántica observados/planificados
+- Fixes de Home/Historial hacia edición directa de planificación
+- Incidencia abierta documentada: parpadeo al cargar planificación existente
+
+---
 
 ### 2026-12: Calidad, accesibilidad y refactoring
 **Archivo:** `2026_12_calidad_accesibilidad_refactoring.md`

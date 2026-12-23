@@ -121,112 +121,12 @@
         }
     </div>
 
-    @if (_showDetail && _selectedSession is not null)
-    {
-        var detailSession = _selectedSession;
-        <div class="hist-detail-backdrop" @onclick="CloseDetails"></div>
-        <aside class="hist-detail-panel" aria-label="@L["Hist_ViewDetails"]">
-            <div class="hist-detail-header">
-                <div>
-                    <h2 class="hist-detail-title">@GetSessionTitle(detailSession)</h2>
-                    <p class="hist-detail-subtitle">@detailSession.Date.ToString("dd MMM yyyy", CultureInfo.CurrentCulture)</p>
-                </div>
-                <button class="hist-detail-close-icon" @onclick="CloseDetails" aria-label="@L["Hist_Close"]">✕</button>
-            </div>
-
-            <div class="hist-detail-body">
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Hist_Date"]</span>
-                    <span class="hist-detail-value">@detailSession.Date.ToString("f", CultureInfo.CurrentCulture)</span>
-                </div>
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Obs_Title"]</span>
-                    <span class="hist-detail-value">@GetSessionTitle(detailSession)</span>
-                </div>
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Hist_Location"]</span>
-                    <span class="hist-detail-value">@GetLocationText(detailSession)</span>
-                </div>
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Hist_Latitude"]</span>
-                    <span class="hist-detail-value">@FormatCoordinate(detailSession.Latitude)</span>
-                </div>
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Hist_Longitude"]</span>
-                    <span class="hist-detail-value">@FormatCoordinate(detailSession.Longitude)</span>
-                </div>
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Hist_Seeing"]</span>
-                    <span class="hist-detail-value">@NormalizeConditionValue(detailSession.Seeing) · @((MarkupString)RenderStars(NormalizeConditionValue(detailSession.Seeing)))</span>
-                </div>
-                <div class="hist-detail-field">
-                    <span class="hist-detail-label">@L["Hist_Transparency"]</span>
-                    <span class="hist-detail-value">@NormalizeConditionValue(detailSession.Transparency) · @((MarkupString)RenderStars(NormalizeConditionValue(detailSession.Transparency)))</span>
-                </div>
-                <div class="hist-detail-field hist-detail-field--notes">
-                    <span class="hist-detail-label">@L["Hist_Notes"]</span>
-                    <span class="hist-detail-value">@GetNotesText(detailSession)</span>
-                </div>
-
-                <section class="hist-targets">
-                    <h3 class="hist-targets-title">@L["Hist_Targets_Title"]</h3>
-
-                    @if (detailSession.Targets.Count == 0)
-                    {
-                        <p class="hist-targets-empty">@L["Status_NoData"]</p>
-                    }
-                    else
-                    {
-                        @foreach (var target in detailSession.Targets)
-                        {
-                            <article class="hist-target-card">
-                                <div class="hist-target-header">
-                                    <div>
-                                        <h4 class="hist-target-name">@target.Name</h4>
-                                        <p class="hist-target-meta">@target.Type · @target.Constellation</p>
-                                    </div>
-                                    <span class="hist-target-rating">@((MarkupString)RenderStars(target.Rating))</span>
-                                </div>
-
-                                <div class="hist-target-grid">
-                                    <div class="hist-detail-field">
-                                        <span class="hist-detail-label">@L["Hist_Target_Eyepiece"]</span>
-                                        <span class="hist-detail-value">@GetTextOrDash(target.Eyepiece)</span>
-                                    </div>
-                                    <div class="hist-detail-field">
-                                        <span class="hist-detail-label">@L["Hist_Target_Magnification"]</span>
-                                        <span class="hist-detail-value">@(target.Magnification?.ToString(CultureInfo.CurrentCulture) ?? "—")</span>
-                                    </div>
-                                    <div class="hist-detail-field">
-                                        <span class="hist-detail-label">@L["Hist_Target_Rating"]</span>
-                                        <span class="hist-detail-value">@target.Rating</span>
-                                    </div>
-                                    <div class="hist-detail-field">
-                                        <span class="hist-detail-label">@L["Hist_Notes"]</span>
-                                        <span class="hist-detail-value">@GetTextOrDash(target.Notes)</span>
-                                    </div>
-                                </div>
-                            </article>
-                        }
-                    }
-                </section>
-            </div>
-
-            <div class="hist-detail-actions">
-                <button class="hist-secondary-btn" @onclick="ExportSelectedAsIcsAsync">📅 @L["Hist_ExportIcs"]</button>
-                <button class="hist-primary-btn" @onclick="EditSelectedSession">@L["Hist_Edit"]</button>
-                <button class="hist-secondary-btn" @onclick="CloseDetails">@L["Hist_Close"]</button>
-            </div>
-        </aside>
-    }
-</AuthGuard>
+    </AuthGuard>
 
 @code {
     private readonly string _emptyStateSvg = BuildEmptyStateSvg();
     private const int PageSize = 10;
     private Guid? _pendingDeleteId;
-    private bool _showDetail;
-    private ObservationSession? _selectedSession;
     private int _currentPage = 1;
     private string? _exportMessage;
 
@@ -240,27 +140,9 @@
 
     private void OpenDetails(ObservationSession session)
     {
-        _selectedSession = session;
-        _showDetail = true;
-        VM.SelectSessionCommand.Execute(session);
+        NavManager.NavigateTo($"/planificacion?id={session.Id}");
     }
 
-    private void CloseDetails()
-    {
-        _showDetail = false;
-        _selectedSession = null;
-        VM.ClearSelectionCommand.Execute(null);
-    }
-
-    private void EditSelectedSession()
-    {
-        if (_selectedSession is not { } selectedSession)
-        {
-            return;
-        }
-
-        NavManager.NavigateTo($"/planificacion?id={selectedSession.Id}");
-    }
 
     private void ToggleDeleteConfirmation(Guid id)
     {
@@ -276,11 +158,6 @@
     {
         await VM.DeleteSessionCommand.ExecuteAsync(session);
         _pendingDeleteId = null;
-
-        if (_selectedSession?.Id == session.Id)
-        {
-            CloseDetails();
-        }
 
         if (_currentPage > TotalPages)
         {
@@ -314,16 +191,6 @@
         await ExportSessionsAsIcsAsync(VM.Sessions);
     }
 
-    private async Task ExportSelectedAsIcsAsync()
-    {
-        if (_selectedSession is null)
-        {
-            return;
-        }
-
-        await ExportSessionsAsIcsAsync([_selectedSession]);
-    }
-
     private async Task ExportSessionsAsIcsAsync(IEnumerable<ObservationSession> sessions)
     {
         _exportMessage = null;
@@ -355,15 +222,6 @@
     private static string GetSessionTitle(ObservationSession session)
         => string.IsNullOrWhiteSpace(session.Title) ? "—" : session.Title;
 
-    private static string GetNotesText(ObservationSession session)
-        => string.IsNullOrWhiteSpace(session.Notes) ? "—" : session.Notes;
-
-    private static string GetTextOrDash(string? text)
-        => string.IsNullOrWhiteSpace(text) ? "—" : text;
-
-    private static string FormatCoordinate(double? value)
-        => value.HasValue ? value.Value.ToString("F4", CultureInfo.CurrentCulture) : "—";
-
     private static string GetLocationText(ObservationSession session)
     {
         if (!string.IsNullOrWhiteSpace(session.LocationName))
@@ -388,8 +246,10 @@
         var builder = new StringBuilder();
         for (var i = 1; i <= 5; i++)
         {
-            var css = i <= normalized ? "hist-star hist-star--active" : "hist-star";
-            builder.Append($"<span class=\"{css}\">★</span>");
+            var isActive = i <= normalized;
+            var css = isActive ? "hist-star hist-star--active" : "hist-star";
+            var symbol = isActive ? "★" : "☆";
+            builder.Append($"<span class=\"{css}\">{symbol}</span>");
         }
 
         return builder.ToString();

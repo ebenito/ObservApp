@@ -671,3 +671,23 @@ Validación final:
 3. Verificar desde el navegador publicado el proxy de 7Timer y el fallback si el proveedor directo falla.
 4. Validar manualmente en MAUI y web: búsqueda de ubicación, elevación, mapa, fecha/hora, sugerencias, checks observados/planificados, seeing/transparencia y guardado/edición.
 5. Publicar MAUI, WASM/SSR y Azure Functions después de completar las comprobaciones anteriores.
+
+## 14) Incidencia abierta — parpadeo al cargar planificación existente
+
+Síntoma observado en runtime:
+- Al abrir una planificación guardada, la pantalla muestra datos, luego se limpia y vuelve a cargar (parpadeo perceptible).
+
+Análisis realizado:
+- El flujo actual de `Planificacion.razor` mezcla lógica de carga, navegación por parámetros, mapa y refrescos asíncronos en el code-behind del componente.
+- En determinados ciclos de navegación/parámetros, se producen transiciones de estado que siguen provocando un repintado visual no deseado.
+
+Cambios aplicados para mitigarlo (parcial):
+1. Resolución robusta del `id` de sesión (ruta/query + fallback de query real de URL).
+2. Guardas para evitar `ResetAsNewSession()` en estados transitorios.
+3. Carga no destructiva: mantener el formulario visible en recargas, mostrando indicador ligero en vez de vaciar toda la vista.
+
+Estado actual:
+- Mejora parcial, pero la incidencia no está completamente resuelta.
+
+Pendiente técnico:
+- Refactorizar `Planificacion` a patrón MVVM completo (`PlanificacionViewModel`) para centralizar estado y comandos asíncronos, evitando que la vista gestione lógica de carga compleja y reduciendo repintados no controlados.

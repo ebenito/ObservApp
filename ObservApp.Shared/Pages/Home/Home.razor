@@ -164,7 +164,7 @@
                 <div class="home-recent-list">
                     @foreach (var session in _recentSessions)
                     {
-                        <a class="home-recent-item" href="/historial">
+                        <a class="home-recent-item" href="@($"/planificacion?id={session.Id}")">
                             <span class="home-recent-date">@session.Date.ToLocalTime().ToString("d")</span>
                             <span class="home-recent-title">@session.Title</span>
                         </a>

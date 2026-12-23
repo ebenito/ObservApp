@@ -38,12 +38,17 @@
             <div class="plan-error-banner">⚠️ @_saveError</div>
         }
 
-        @if (_loading)
+        @if (_loading && !_initialLoadResolved)
         {
             <div class="plan-loading">@L["Status_Loading"]</div>
         }
         else
         {
+            @if (_loading)
+            {
+                <div class="plan-map-hint"><span class="plan-inline-spinner"></span> @L["Status_Loading"]</div>
+            }
+
             <section class="plan-card">
                 <h2 class="plan-section-title">@L["Plan_Section_Session"]</h2>
 
@@ -400,6 +405,7 @@
     private readonly ObservationSession _session = new();
     private List<SavedLocationOption> _locationOptions = new();
     private bool _loading;
+    private bool _initialLoadResolved;
     private bool _saving;
     private bool _gpsLoading;
     private bool _searchLoading;
@@ -480,25 +486,123 @@
     {
         _loadError = null;
 
-        var incomingSessionId = string.IsNullOrWhiteSpace(SessionId) ? SessionIdQuery : SessionId;
-        if (string.IsNullOrWhiteSpace(incomingSessionId))
-        {
-            ResetAsNewSession();
-            return;
-        }
-
-        if (!Guid.TryParse(incomingSessionId, out var parsedSessionId))
+        var (requestedSessionId, hasIdHint, invalidId) = ResolveRequestedSessionId();
+        if (invalidId)
         {
             _loadError = L["Plan_LoadError"];
             return;
         }
 
-        if (_editingId == parsedSessionId)
+        if (!requestedSessionId.HasValue)
         {
+            if (hasIdHint && _editingId.HasValue)
+            {
+                return;
+            }
+
+            var uri = NavManager.ToAbsoluteUri(NavManager.Uri);
+            var isExplicitNewNavigation =
+                string.IsNullOrWhiteSpace(SessionId) &&
+                string.IsNullOrWhiteSpace(SessionIdQuery) &&
+                string.IsNullOrWhiteSpace(uri.Query) &&
+                string.Equals(uri.AbsolutePath.TrimEnd('/'), "/planificacion", StringComparison.OrdinalIgnoreCase);
+
+            if (isExplicitNewNavigation || !_initialLoadResolved)
+            {
+                ResetAsNewSession();
+            }
+
             return;
         }
 
-        await LoadSessionAsync(parsedSessionId);
+        if (_editingId == requestedSessionId.Value)
+        {
+            _initialLoadResolved = true;
+            return;
+        }
+
+        await LoadSessionAsync(requestedSessionId.Value);
+    }
+
+    private (Guid? SessionId, bool HasIdHint, bool InvalidId) ResolveRequestedSessionId()
+    {
+        var incomingSessionId = string.IsNullOrWhiteSpace(SessionId) ? SessionIdQuery : SessionId;
+        if (Guid.TryParse(incomingSessionId, out var parsedSessionId))
+        {
+            return (parsedSessionId, true, false);
+        }
+
+        if (!string.IsNullOrWhiteSpace(incomingSessionId))
+        {
+            return (null, true, true);
+        }
+
+        var uri = NavManager.ToAbsoluteUri(NavManager.Uri);
+        var queryId = GetQueryParameter(uri.Query, "id");
+        if (queryId is null)
+        {
+            return (null, false, false);
+        }
+
+        if (Guid.TryParse(queryId, out parsedSessionId))
+        {
+            return (parsedSessionId, true, false);
+        }
+
+        return (null, true, !string.IsNullOrWhiteSpace(queryId));
+    }
+
+    private static string? GetQueryParameter(string query, string parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return null;
+        }
+
+        var querySpan = query.AsSpan();
+        if (querySpan.Length > 0 && querySpan[0] == '?')
+        {
+            querySpan = querySpan[1..];
+        }
+
+        while (!querySpan.IsEmpty)
+        {
+            var separatorIndex = querySpan.IndexOf('&');
+            ReadOnlySpan<char> segment;
+            if (separatorIndex >= 0)
+            {
+                segment = querySpan[..separatorIndex];
+                querySpan = querySpan[(separatorIndex + 1)..];
+            }
+            else
+            {
+                segment = querySpan;
+                querySpan = ReadOnlySpan<char>.Empty;
+            }
+
+            if (segment.IsEmpty)
+            {
+                continue;
+            }
+
+            var equalIndex = segment.IndexOf('=');
+            if (equalIndex < 0)
+            {
+                continue;
+            }
+
+            var key = segment[..equalIndex];
+            if (!key.Equals(parameterName.AsSpan(), StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var value = segment[(equalIndex + 1)..];
+            var decoded = Uri.UnescapeDataString(value.ToString().Replace('+', ' '));
+            return decoded;
+        }
+
+        return null;
     }
 
     private async Task LoadSessionAsync(Guid sessionId)
@@ -514,6 +618,7 @@
                 ? L["Plan_LoadError"]
                 : ObservationService.LastError;
             _loading = false;
+            _initialLoadResolved = true;
             return;
         }
 
@@ -554,6 +659,7 @@
         _altitude = loadedSession.AltitudeM;
 
         _loading = false;
+        _initialLoadResolved = true;
         await SynchronizeMapPositionAsync();
         await RefreshSuggestionsAsync();
     }
@@ -593,6 +699,7 @@
         _saveError = null;
         _showValidation = false;
         _errors.Clear();
+        _initialLoadResolved = true;
 
         if (_mapInitialized)
         {
