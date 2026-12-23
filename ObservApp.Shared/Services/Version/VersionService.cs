@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace ObservApp.Shared.Services;
 
@@ -14,7 +15,7 @@ public interface IVersionService
 	string GetFullVersion();
 
 	/// <summary>
-	/// Obtiene la versión formateada para UI (ej: "v1.3 · .NET 10")
+	/// Obtiene la versión formateada para UI (ej: "v1.7.0 · .NET 10")
 	/// </summary>
 	string GetFormattedVersion();
 
@@ -35,20 +36,32 @@ public interface IVersionService
 public class VersionService : IVersionService
 {
 	private readonly Version? _assemblyVersion;
-	private const string DefaultVersion = "1.0.0";
+	private readonly string? _informationalVersion;
+	private const string DefaultVersion = "1.7.0";
 	private const string DefaultFramework = ".NET 10";
 
 	public VersionService()
 	{
-		// Intenta obtener la versión del assembly
 		try
 		{
-			var assembly = Assembly.GetExecutingAssembly();
+			var assembly = Assembly.GetEntryAssembly()
+				?? Assembly.GetExecutingAssembly();
 			_assemblyVersion = assembly.GetName().Version;
+
+			var informationalVersion = assembly
+				.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+				.InformationalVersion;
+
+			if (!string.IsNullOrWhiteSpace(informationalVersion))
+			{
+				var match = Regex.Match(informationalVersion, @"(?<!\d)(\d+\.\d+\.\d+)(?!\d)");
+				_informationalVersion = match.Success ? match.Groups[1].Value : null;
+			}
 		}
 		catch
 		{
 			_assemblyVersion = null;
+			_informationalVersion = null;
 		}
 	}
 
@@ -57,6 +70,11 @@ public class VersionService : IVersionService
 	/// </summary>
 	public string GetFullVersion()
 	{
+		if (!string.IsNullOrWhiteSpace(_informationalVersion))
+		{
+			return _informationalVersion;
+		}
+
 		if (_assemblyVersion != null)
 		{
 			return _assemblyVersion.ToString(3); // major.minor.patch
@@ -70,7 +88,7 @@ public class VersionService : IVersionService
 	/// </summary>
 	public string GetFormattedVersion()
 	{
-		var version = GetMajorMinorVersion();
+		var version = GetFullVersion();
 		var framework = GetTargetFramework();
 		return $"v{version} · {framework}";
 	}
@@ -80,12 +98,9 @@ public class VersionService : IVersionService
 	/// </summary>
 	public string GetMajorMinorVersion()
 	{
-		if (_assemblyVersion != null)
-		{
-			return $"{_assemblyVersion.Major}.{_assemblyVersion.Minor}";
-		}
-
-		return "1.0";
+		var fullVersion = GetFullVersion();
+		var parts = fullVersion.Split('.', 3);
+		return parts.Length >= 2 ? $"{parts[0]}.{parts[1]}" : fullVersion;
 	}
 
 	/// <summary>

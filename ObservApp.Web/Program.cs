@@ -7,6 +7,7 @@ using ObservApp.Web.Services;
 using Syncfusion.Blazor;
 
 var builder = WebApplication.CreateBuilder(args);
+RegisterGlobalExceptionHooks();
 ConfigureBuilder(builder);
 
 var app = builder.Build();
@@ -31,7 +32,13 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddScoped<IAppLifecycleService, WebAppLifecycleService>();
     builder.Services.AddScoped<IGeolocationService, SsrGeolocationService>();
     builder.Services.AddScoped<IFavoriteLocationsService, SsrFavoriteLocationsService>();
+    builder.Services.AddScoped<ILocationEntriesService, SsrLocationEntriesService>();
+    builder.Services.AddScoped<ILocationDbFileCodec, SqlJsLocationDbFileCodec>();
+    builder.Services.AddScoped<IFileSaveService, SsrFileSaveService>();
     builder.Services.AddScoped<IDsoCatalogProvider, DsoCatalogProvider>();
+    builder.Services.AddSingleton<IEquipmentCatalogProvider, EquipmentCatalogProvider>();
+    builder.Services.AddScoped<IProfileService, SsrProfileService>();
+    builder.Services.AddScoped<IEquipmentService, SsrEquipmentService>();
     builder.Services.AddSingleton<IFilterSvgIconProvider, FilterSvgIconProvider>();
     builder.Services.AddScoped<ILocationStateService, LocationStateService>();
     builder.Services.AddScoped<IExternalLinkService, SsrExternalLinkService>();
@@ -39,11 +46,18 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddScoped<IEclipseCalculatorService, EclipseCalculatorService>();
     builder.Services.AddScoped<IAumentosCalculatorService, AumentosCalculatorService>();
     builder.Services.AddScoped<IFovCalculatorService, FovCalculatorService>();
+    builder.Services.AddScoped<IResolutionCalculatorService, ResolutionCalculatorService>();
+    builder.Services.AddScoped<IPlateScaleCalculatorService, PlateScaleCalculatorService>();
+    builder.Services.AddScoped<IObservationCalendarExportService, ObservationCalendarExportService>();
     builder.Services.AddScoped<IEclipseExposureCalculatorService, EclipseExposureCalculatorService>();
     builder.Services.AddScoped<ISolLunaCalculatorService, SolLunaCalculatorService>();
     builder.Services.AddScoped<IHomeAstronomyService, HomeAstronomyService>();
     builder.Services.AddScoped<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
+    builder.Services.AddScoped<IObservationSuggestionsService, ObservationSuggestionsService>();
+    builder.Services.AddScoped<IPlaceSearchService, PlaceSearchService>();
+    builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
     builder.Services.AddScoped<IEclipseAudioService, SsrEclipseAudioService>();
+    builder.Services.AddScoped<IEclipseNotificationService, SsrEclipseNotificationService>();
     builder.Services.AddScoped<IRssFeedService, RssFeedService>();
     builder.Services.AddScoped<IAuthService, SsrAuthService>();
     builder.Services.AddScoped<IObservationService, SsrObservationService>();
@@ -51,6 +65,7 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddTransient<HistorialViewModel>();
     builder.Services.AddTransient<HomeViewModel>();
     builder.Services.AddTransient<EfemeridesViewModel>();
+    builder.Services.AddTransient<PrevisionViewModel>();
     builder.Services.AddSingleton<AppState>();
 
     builder.Services.AddScoped<IArticleService>(sp =>
@@ -71,6 +86,8 @@ static void RegisterSyncfusionLicense(IConfiguration configuration)
 
     if (!string.IsNullOrEmpty(syncfusionKey))
         Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
+    else
+        Console.WriteLine("[Startup][WARN] SyncfusionLicenseKey vacío; la UI de Syncfusion puede fallar en ejecución.");
 }
 
 static void AddCorsPolicy(WebApplicationBuilder builder)
@@ -100,6 +117,7 @@ static void ConfigureApplication(WebApplication app)
     MapClientConfigEndpoint(app);
     MapRssProxyEndpoint(app);
     MapWpProxyEndpoint(app);
+    MapSevenTimerProxyEndpoint(app);
 
     if (app.Environment.IsDevelopment())
         app.UseWebAssemblyDebugging();
@@ -208,6 +226,44 @@ static void MapWpProxyEndpoint(WebApplication app)
     });
 }
 
+static void MapSevenTimerProxyEndpoint(WebApplication app)
+{
+    app.MapGet("/api/astro-7timer-proxy", async (double lat, double lon, HttpClient http, CancellationToken cancellationToken) =>
+    {
+        if (lat is < -90 or > 90 || lon is < -180 or > 180)
+        {
+            return Results.BadRequest("Coordenadas fuera de rango");
+        }
+
+        var url = $"https://www.7timer.info/bin/astro.php?lon={lon.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lat={lat.ToString(System.Globalization.CultureInfo.InvariantCulture)}&product=astro&output=json";
+
+        try
+        {
+            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "ObservApp/1.0 Astronomy Forecast");
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(8));
+
+            using var response = await http.GetAsync(url, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                return Results.Problem($"7Timer respondió {(int)response.StatusCode}");
+            }
+
+            var json = await response.Content.ReadAsStringAsync(timeout.Token);
+            return Results.Content(json, "application/json; charset=utf-8");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Results.Problem("7Timer timeout");
+        }
+        catch (Exception ex)
+        {
+            return Results.Problem(ex.Message);
+        }
+    });
+}
+
 static bool TryGetAllowedWpUrl(string url, out Uri? uri)
 {
     if (!Uri.TryCreate(url, UriKind.Absolute, out var parsed) ||
@@ -251,4 +307,18 @@ static string BuildWpProxyPayload(HttpResponseMessage response, string json)
         ? tc.FirstOrDefault() ?? "0" : "0";
 
     return $"{{\"total\":{totalCount},\"totalPages\":{totalPages},\"posts\":{json}}}";
+}
+
+static void RegisterGlobalExceptionHooks()
+{
+    AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnhandledException] {args.ExceptionObject}"); } catch { }
+    };
+
+    TaskScheduler.UnobservedTaskException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnobservedTaskException] {args.Exception}"); } catch { }
+        args.SetObserved();
+    };
 }

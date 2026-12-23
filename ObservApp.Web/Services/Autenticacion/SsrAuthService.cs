@@ -26,7 +26,7 @@ public class SsrAuthService : IAuthService
 
 	public Task<bool> SignUpAsync(string email, string password) => Unavailable();
 
-	public Task<bool> LoginAsync(string email, string password, bool rememberCredentials = false) => Unavailable();
+	public Task<bool> LoginAsync(string email, string password) => Unavailable();
 
 	public Task<bool> VerifyOtpAsync(string email, string code) => Unavailable();
 

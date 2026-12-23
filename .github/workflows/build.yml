@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "master", "develop" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "master", "develop" ]
   workflow_dispatch:
     inputs:
       build_android:
@@ -25,9 +25,58 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  GITVERSION_TOOL_VERSION: '6.3.0'
 
 jobs:
+  test-shared:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
+
+      - name: Restore Shared tests (net10.0)
+        run: dotnet restore ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0
+
+      - name: Run Shared tests
+        run: dotnet test --project ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj --configuration Release --framework net10.0 -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 --no-restore
+
+      - name: Restore Shared quality gate (net10.0)
+        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0
+
+      - name: API and nullable quality gate (net10.0)
+        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release --no-restore -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 -warnaserror:CS0618,CS8602
+
+  test-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Run API tests
+        working-directory: api
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
   build-android:
+    needs: [test-shared, test-api]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_android }}
     runs-on: windows-latest
     env:
@@ -44,6 +93,11 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v5
@@ -79,7 +133,7 @@ jobs:
       - name: Install GitVersion
         shell: pwsh
         run: |
-          dotnet tool install --global GitVersion.Tool --version 6.3.0
+          dotnet tool install --global GitVersion.Tool --version $env:GITVERSION_TOOL_VERSION
           $env:Path += ";$env:USERPROFILE\.dotnet\tools"
 
       - name: Calculate version with GitVersion
@@ -125,6 +179,7 @@ jobs:
           if-no-files-found: warn
 
   build-windows:
+    needs: [test-shared, test-api]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_windows }}
     runs-on: windows-latest
 
@@ -138,12 +193,17 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Install MAUI workload
         run: dotnet workload install maui
 
       - name: Install GitVersion
-        run: dotnet tool install --global GitVersion.Tool --version 6.3.0
+        run: dotnet tool install --global GitVersion.Tool --version ${{ env.GITVERSION_TOOL_VERSION }}
 
       - name: Calculate version with GitVersion
         id: gitversion
@@ -219,7 +279,8 @@ jobs:
           if-no-files-found: error
 
   build-web:
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_web) || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')) }}
+    needs: [test-shared, test-api]
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_web) || github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -232,11 +293,16 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Directory.Build.props
+            global.json
 
       - name: Install GitVersion and jq
         shell: bash
         run: |
-          dotnet tool install --global GitVersion.Tool --version 6.3.0
+          dotnet tool install --global GitVersion.Tool --version "$GITVERSION_TOOL_VERSION"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install -y jq
@@ -259,6 +325,7 @@ jobs:
             echo "GITVERSION_INFORMATIONALVERSION=$INFORMATIONAL_VERSION"
             echo "GITVERSION_MAJOR=$(jq -r '.Major' gitversion.json)"
             echo "GITVERSION_MINOR=$(jq -r '.Minor' gitversion.json)"
+            echo "GITVERSION_MAJORMINORPATCH=$(jq -r '.MajorMinorPatch' gitversion.json)"
           } >> "$GITHUB_ENV"
 
           echo "Version: $FULL_VERSION"

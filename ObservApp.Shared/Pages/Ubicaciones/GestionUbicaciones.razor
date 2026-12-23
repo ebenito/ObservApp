@@ -1,10 +1,11 @@
 ﻿@page "/configuracion/ubicaciones"
-@page "/mapa"
 @using System.Text.Json.Serialization
 @using System.Globalization
 @using ObservApp.Shared.Models
 @using ObservApp.Shared.Services
 @inject IFavoriteLocationsService FavLocationsService
+@inject ILocationEntriesService EntriesService
+@inject AppState AppState
 @inject IGeolocationService GeoService
 @inject ILocationStateService LocationState
 @inject IJSRuntime JS
@@ -49,17 +50,18 @@
                 }
                 else
                 {
-                    @foreach (var loc in _locations)
+                    @foreach (var loc in PagedLocations)
                     {
                         <div class="fav-item">
-                            <div class="fav-item-info" @onclick="() => LoadToForm(loc)">
+                            <ClickableDiv CssClass="fav-item-info" OnClick="() => LoadToForm(loc)"
+                                          AriaLabel="@loc.Name">
                                 <span class="fav-item-name">@loc.Name</span>
                                 <span class="fav-item-coords">
                                     📍 @loc.Latitude.ToString("F4", CultureInfo.InvariantCulture)°,
                                     @loc.Longitude.ToString("F4", CultureInfo.InvariantCulture)°
                                     (@loc.AltitudeMeters.ToString("F0", CultureInfo.InvariantCulture)m)
                                 </span>
-                            </div>
+                            </ClickableDiv>
                             <div class="fav-item-actions">
                                 <button class="fav-action-btn fav-action-btn--delete"
                                         @onclick="() => DeleteLocation(loc.Id)"
@@ -67,6 +69,15 @@
                                     🗑️
                                 </button>
                             </div>
+                        </div>
+                    }
+
+                    @if (TotalPages > 1)
+                    {
+                        <div class="fav-pagination">
+                            <button class="fav-btn" @onclick="PreviousPage" disabled="@(_currentPage == 1)">@L["Signals_PrevPage"]</button>
+                            <span>@L["Signals_Page"] @_currentPage / @TotalPages</span>
+                            <button class="fav-btn" @onclick="NextPage" disabled="@(_currentPage >= TotalPages)">@L["Signals_NextPage"]</button>
                         </div>
                     }
                 }
@@ -118,14 +129,15 @@
             <!-- Resultados de búsqueda -->
             @if (_searchResults != null && _searchResults.Count > 0)
             {
-                <ul class="fav-search-results">
+                <div class="fav-search-results">
                     @foreach (var res in _searchResults)
                     {
-                        <li class="fav-search-item" @onclick="() => SelectSearchResult(res)">
+                        <ClickableDiv CssClass="fav-search-item" OnClick="() => SelectSearchResult(res)"
+                                      AriaLabel="@res.DisplayName">
                             🏠 @res.DisplayName
-                        </li>
+                        </ClickableDiv>
                     }
-                </ul>
+                </div>
             }
             else if (_hasSearched && (_searchResults == null || _searchResults.Count == 0))
             {
@@ -140,6 +152,10 @@
             @if (_gpsError != null)
             {
                 <div class="fav-error">⚠️ @_gpsError</div>
+            }
+            @if (_syncError != null)
+            {
+                <div class="fav-error">⚠️ @_syncError</div>
             }
             @if (_toastMessage != null)
             {
@@ -188,6 +204,8 @@
 </div>
 
 @code {
+    private const int PageSize = 10;
+    private int _currentPage = 1;
     private List<FavoriteLocation>? _locations;
     private DotNetObjectReference<GestionUbicaciones>? _dotNetRef;
     // Campos formulario
@@ -208,6 +226,7 @@
     private string? _gpsError;
     private bool _altitudeLoading = false;
     private string? _toastMessage;
+    private string? _syncError;
     protected override async Task OnInitializedAsync()
     {
         _dotNetRef = DotNetObjectReference.Create(this);
@@ -225,6 +244,11 @@
     private async Task CargarListaAsync()
     {
         _locations = await FavLocationsService.GetFavoriteLocationsAsync();
+        if (_currentPage > TotalPages)
+        {
+            _currentPage = Math.Max(1, TotalPages);
+        }
+
         StateHasChanged();
     }
     private async Task InicializarMapaAsync()
@@ -426,6 +450,14 @@
         // Actualizar el servicio centralizado con la nueva ubicación favorita
         LocationState.SetFavoriteLocation(loc);
 
+        // También en location_entries (marcada como favorita). Sin sesión se queda en local y
+        // la página de mapa la sube al iniciar sesión.
+        _syncError = null;
+        if (await EntriesService.SyncFavoritesAsync(new[] { loc }) is null && AppState.IsAuthenticated)
+        {
+            _syncError = EntriesService.LastError;
+        }
+
         _toastMessage = L["Status_Success"];
 
         ResetForm();
@@ -441,6 +473,12 @@
     {
         await FavLocationsService.DeleteFavoriteLocationAsync(id);
 
+        _syncError = null;
+        if (!await EntriesService.RemoveFavoriteAsync(id) && AppState.IsAuthenticated)
+        {
+            _syncError = EntriesService.LastError;
+        }
+
         if (_isEditing && _formId == id)
         {
             ResetForm();
@@ -455,6 +493,27 @@
         _isEditing = false;
         _showValidationError = false;
     }
+    private IEnumerable<FavoriteLocation> PagedLocations =>
+        (_locations ?? []).Skip((_currentPage - 1) * PageSize).Take(PageSize);
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling((_locations?.Count ?? 0) / (double)PageSize));
+
+    private void NextPage()
+    {
+        if (_currentPage < TotalPages)
+        {
+            _currentPage++;
+        }
+    }
+
+    private void PreviousPage()
+    {
+        if (_currentPage > 1)
+        {
+            _currentPage--;
+        }
+    }
+
     public void Dispose()
     {
         _dotNetRef?.Dispose();

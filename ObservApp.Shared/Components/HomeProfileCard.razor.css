@@ -1,0 +1,179 @@
+.hpc {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    background: rgba(36, 52, 71, 0.55);
+    border: 1px solid rgba(46, 64, 87, 0.75);
+    border-radius: var(--radius-lg, 14px);
+}
+
+.hpc-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hpc-identity-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.hpc-nick {
+    color: var(--obs-moon);
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hpc-sessions {
+    color: var(--obs-comet);
+    font-size: 0.75rem;
+}
+
+.hpc-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    color: var(--obs-moon);
+    font-size: 0.75rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.hpc-edit:hover {
+    border-color: var(--obs-star);
+    color: var(--obs-star);
+}
+
+.hpc-cta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px dashed rgba(244, 196, 48, 0.5);
+    color: var(--obs-moon);
+    font-size: 0.82rem;
+    text-decoration: none;
+}
+
+.hpc-cta:hover {
+    background: rgba(244, 196, 48, 0.08);
+}
+
+.hpc-cta-arrow {
+    margin-left: auto;
+    color: var(--obs-star);
+}
+
+.hpc-scope {
+    display: grid;
+    gap: 8px;
+}
+
+.hpc-scope-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hpc-scope-icon {
+    font-size: 1.4rem;
+}
+
+.hpc-scope-label {
+    display: block;
+    color: var(--obs-comet);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.hpc-scope-name {
+    color: var(--obs-moon);
+    font-size: 0.88rem;
+}
+
+.hpc-badge {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(90, 176, 255, 0.15);
+    color: var(--obs-aurora);
+    font-size: 0.72rem;
+}
+
+.hpc-scope-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hpc-scope-specs span {
+    padding: 3px 9px;
+    border-radius: var(--radius-sm, 8px);
+    background: rgba(13, 27, 42, 0.8);
+    color: var(--obs-star);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hpc-eyepieces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hpc-chip {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    color: var(--obs-comet);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hpc-chip b {
+    color: var(--obs-moon);
+    font-weight: 600;
+}
+
+.hpc-cameras {
+    color: var(--obs-comet);
+    font-size: 0.75rem;
+}
+
+.hpc-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--obs-comet);
+    font-size: 0.8rem;
+}
+
+.hpc-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-top-color: var(--obs-star);
+    border-radius: 50%;
+    animation: hpc-spin 0.8s linear infinite;
+}
+
+@keyframes hpc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 480px) {
+    .hpc-edit span {
+        display: none;
+    }
+}

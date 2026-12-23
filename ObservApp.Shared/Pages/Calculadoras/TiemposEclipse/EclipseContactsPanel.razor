@@ -1,0 +1,101 @@
+@using ObservApp.Shared.Formatters
+@using ObservApp.Shared.Services
+
+@* Tarjeta de contactos (C1..C4, máxima, etc.) con botones de simulación.
+   La simulación en sí (timers, audio) la gestiona la página padre; este
+   panel solo muestra el estado que recibe y emite las acciones. *@
+<div class="eclt-card">
+    <div class="eclt-card-header">
+        <span>⏱️</span> @L["EclipseTimer_Contacts"]
+
+        <!-- Botón simulación completa -->
+        <div class="eclt-header-actions">
+            @if (SimMode)
+            {
+                <button class="eclt-sim-btn eclt-sim-btn--stop"
+                        @onclick="OnStopSimulation">
+                    ⏹ @L["EclipseTimer_SimStop"]
+                </button>
+            }
+            else
+            {
+                <button class="eclt-sim-btn"
+                        @onclick="OnStartSimulation">
+                    ▶ @L["EclipseTimer_SimStart"]
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (SimMode)
+    {
+        <div class="eclt-sim-banner">
+            🎬 @L["EclipseTimer_SimActive"] — ×30
+        </div>
+    }
+
+    <div class="eclt-card-body eclt-timeline-body">
+        @{
+            // En modo simulación el "ahora" es el tiempo simulado
+            var now = SimMode ? SimNow : DateTime.UtcNow;
+        }
+        @foreach (var contact in Result.Contacts)
+        {
+            bool isPast = now > contact.UtcTime;
+            bool isNext = NextEvent?.Kind == contact.Kind;
+            bool isKey = contact.Kind is EclipseEventKind.C1
+                                       or EclipseEventKind.C2
+                                       or EclipseEventKind.Maximum
+                                       or EclipseEventKind.C3
+                                       or EclipseEventKind.C4;
+
+            <div class="eclt-event-row @(isPast ? "past" : "") @(isNext ? "next" : "") @(isKey ? "key" : "")">
+
+                <!-- SVG miniatura con tipo correcto -->
+                <div class="eclt-event-svg">
+                    @((MarkupString)EclipseTimerUiFormatter.BuildPhaseSvg(
+                        contact.Kind,
+                        contact.CoverageFraction,
+                        52,
+                        Result.Type))
+                </div>
+
+                <!-- Info -->
+                <div class="eclt-event-info">
+                    <span class="eclt-event-name">@EclipseTimerUiFormatter.GetEventLabel(L, contact.Kind)</span>
+                    <span class="eclt-event-time">
+                        @contact.UtcTime.ToLocalTime().ToString("HH:mm:ss")
+                    </span>
+                    <span class="eclt-event-alt">
+                        @L["EclipseTimer_Altitude"]: @contact.SunAltitudeDeg.ToString("F1")°
+                    </span>
+                </div>
+
+                <!-- Cuenta atrás + botón test -->
+                <div class="eclt-event-right">
+                    <div class="eclt-event-countdown @(isPast ? "done" : "")">
+                        @EclipseTimerUiFormatter.FormatCountdown(L, contact.UtcTime, now)
+                    </div>
+                    <button class="eclt-test-btn"
+                            title="@L["EclipseTimer_TestAlert"]"
+                            @onclick="() => OnTestAlert.InvokeAsync(contact)">
+                        🔔
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public LocalEclipseResult Result { get; set; } = default!;
+    [Parameter] public bool SimMode { get; set; }
+    [Parameter] public DateTime SimNow { get; set; }
+    [Parameter] public EclipseContact? NextEvent { get; set; }
+
+    [Parameter] public EventCallback OnStartSimulation { get; set; }
+    [Parameter] public EventCallback OnStopSimulation { get; set; }
+    [Parameter, EditorRequired] public EventCallback<EclipseContact> OnTestAlert { get; set; }
+
+    [Inject] public IStringLocalizer<ObservApp.Resources.Strings.App> L { get; set; } = default!;
+}

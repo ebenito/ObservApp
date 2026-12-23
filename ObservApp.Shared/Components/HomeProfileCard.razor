@@ -1,0 +1,129 @@
+@using System.Globalization
+@using ObservApp.Shared.Models
+@implements IDisposable
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IProfileService ProfileService
+@inject IEquipmentService EquipmentService
+@inject AppState AppState
+
+@* Tarjeta de perfil y equipo de la portada (solo con sesión iniciada). *@
+<div class="hpc">
+    <div class="hpc-identity">
+        <UserAvatar AvatarId="@_profile?.AvatarId" Size="56" />
+        <div class="hpc-identity-text">
+            <strong class="hpc-nick">@L["Home_Welcome_User", DisplayNick]</strong>
+            <span class="hpc-sessions">@L["Home_Sessions_Count", SessionCount]</span>
+        </div>
+        <a class="hpc-edit" href="/perfil" title="@L["Profile_Edit"]">✏️ <span>@L["Profile_Edit"]</span></a>
+    </div>
+
+    @if (_loading)
+    {
+        <div class="hpc-empty"><span class="hpc-spinner"></span> @L["Status_Loading"]</div>
+    }
+    else if (_profile is null)
+    {
+        <a class="hpc-cta" href="/perfil">
+            <span>🪐</span>
+            <span>@L["Profile_Home_CreateCta"]</span>
+            <span class="hpc-cta-arrow">→</span>
+        </a>
+    }
+    else if (_telescope is null)
+    {
+        <a class="hpc-cta" href="/perfil">
+            <span>🔭</span>
+            <span>@L["Profile_Home_AddEquipmentCta"]</span>
+            <span class="hpc-cta-arrow">→</span>
+        </a>
+    }
+    else
+    {
+        <div class="hpc-scope">
+            <div class="hpc-scope-head">
+                <span class="hpc-scope-icon">🔭</span>
+                <div>
+                    <span class="hpc-scope-label">@L["Profile_Home_MainTelescope"]</span>
+                    <strong class="hpc-scope-name">@_telescope.GetDisplayName()</strong>
+                </div>
+                @if (_equipment.Telescopes.Count > 1)
+                {
+                    <span class="hpc-badge" title="@L["Profile_Telescopes"]">+@(_equipment.Telescopes.Count - 1)</span>
+                }
+            </div>
+            <div class="hpc-scope-specs">
+                <span>Ø @F0(_telescope.ApertureMm) mm</span>
+                <span>F @F0(_telescope.FocalMm) mm</span>
+                <span>f/@F1(_telescope.GetFocalRatio())</span>
+            </div>
+        </div>
+
+        @if (_combinations.Count > 0)
+        {
+            <div class="hpc-eyepieces" aria-label="@L["Profile_Eyepieces"]">
+                @foreach (var combo in _combinations)
+                {
+                    <span class="hpc-chip" title="@combo.Eyepiece.GetDisplayName() · @L["Profile_Home_ExitPupil"] @F1(combo.ExitPupilMm) mm · @F2(combo.TrueFieldDeg)°">
+                        <b>@F1(combo.Eyepiece.FocalMm)</b>mm → <b>@F0(combo.Magnification)×</b>
+                    </span>
+                }
+            </div>
+        }
+
+        @if (_equipment.Cameras.Count > 0)
+        {
+            <div class="hpc-cameras">
+                📷 @string.Join(" · ", _equipment.Cameras.Select(c => c.GetDisplayName()))
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int SessionCount { get; set; }
+
+    private bool _loading = true;
+    private UserProfile? _profile;
+    private UserEquipmentSet _equipment = UserEquipmentSet.Empty;
+    private UserTelescope? _telescope;
+    private IReadOnlyList<EyepieceCombination> _combinations = [];
+
+    private string DisplayNick => _profile?.Nick ?? AppState.UserDisplayName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ProfileService.ProfileChanged += OnDataChanged;
+        EquipmentService.EquipmentChanged += OnDataChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _profile = await ProfileService.GetMyProfileAsync();
+        _equipment = await EquipmentService.GetMyEquipmentAsync();
+        _telescope = _equipment.DefaultTelescope;
+        _combinations = _telescope is null
+            ? []
+            : EquipmentOptics.CombineAll(_telescope, _equipment.EyepiecesFor(_telescope.Id));
+        _loading = false;
+    }
+
+    private void OnDataChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    private static string F0(double v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    private static string F1(double v) => v.ToString("0.#", CultureInfo.CurrentCulture);
+    private static string F2(double v) => v.ToString("N2", CultureInfo.CurrentCulture);
+
+    public void Dispose()
+    {
+        ProfileService.ProfileChanged -= OnDataChanged;
+        EquipmentService.EquipmentChanged -= OnDataChanged;
+    }
+}

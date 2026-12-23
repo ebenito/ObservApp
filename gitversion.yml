@@ -17,7 +17,7 @@ branches:
   develop:
     regex: ^develop$
     mode: ContinuousDeployment
-    increment: Minor
+    increment: None
     label: alpha
     is-main-branch: false
     source-branches: [ main ]

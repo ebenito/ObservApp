@@ -2,6 +2,7 @@ namespace ObservApp.Shared.ViewModels;
 
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
 using ObservApp.Shared.Models;
 using ObservApp.Shared.Services;
 using ObservApp.Shared.State;
@@ -12,6 +13,7 @@ public partial class HomeViewModel : ObservableObject, IDisposable
 	private readonly IFavoriteLocationsService _favoriteLocationsService;
 	private readonly IObservationService _observationService;
 	private readonly AppState _appState;
+	private readonly ILogger<HomeViewModel> _logger;
 
 	[ObservableProperty]
 	private double latitude;
@@ -49,12 +51,14 @@ public partial class HomeViewModel : ObservableObject, IDisposable
 		ILocationStateService locationState,
 		IFavoriteLocationsService favoriteLocationsService,
 		IObservationService observationService,
-		AppState appState)
+		AppState appState,
+		ILogger<HomeViewModel> logger)
 	{
 		_locationState = locationState;
 		_favoriteLocationsService = favoriteLocationsService;
 		_observationService = observationService;
 		_appState = appState;
+		_logger = logger;
 	}
 
 	public async Task InitializeAsync()
@@ -119,8 +123,9 @@ public partial class HomeViewModel : ObservableObject, IDisposable
 				sessions.OrderByDescending(s => s.Date).Take(3));
 			ShowRecentSessions = true;
 		}
-		catch
+		catch (Exception ex)
 		{
+			_logger.LogWarning(ex, "No se pudieron cargar sesiones recientes en Home.");
 			ShowRecentSessions = false;
 		}
 		finally

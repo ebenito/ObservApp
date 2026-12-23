@@ -273,6 +273,9 @@
   <data name="Action_Back" xml:space="preserve">
     <value>Retour</value>
   </data>
+  <data name="Action_MoreInfo" xml:space="preserve">
+    <value>Plus d'informations</value>
+  </data>
   <data name="Action_Add" xml:space="preserve">
     <value>Ajouter</value>
   </data>
@@ -1630,6 +1633,12 @@
   <data name="Plan_Section_Targets" xml:space="preserve">
     <value>Objets observés</value>
   </data>
+  <data name="Plan_Section_Targets_Observed" xml:space="preserve">
+    <value>Objets observés</value>
+  </data>
+  <data name="Plan_Section_Targets_Planned" xml:space="preserve">
+    <value>Objets planifiés</value>
+  </data>
   <data name="Plan_SessionTitle" xml:space="preserve">
     <value>Titre de la session</value>
   </data>
@@ -1645,6 +1654,27 @@
   <data name="Plan_Location" xml:space="preserve">
     <value>Lieu</value>
   </data>
+  <data name="Plan_LocationSearch_Label" xml:space="preserve">
+    <value>Rechercher un lieu sur la carte</value>
+  </data>
+  <data name="Plan_LocationSearch_Placeholder" xml:space="preserve">
+    <value>Saisissez une ville, un village ou un lieu...</value>
+  </data>
+  <data name="Plan_LocationSearch_Button" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="Plan_LocationSearch_NoResults" xml:space="preserve">
+    <value>Aucun lieu trouvé.</value>
+  </data>
+  <data name="Plan_LocationSearch_MapHint" xml:space="preserve">
+    <value>Vous pouvez déplacer le marqueur pour ajuster la position exacte.</value>
+  </data>
+  <data name="Plan_LocationSearch_AltitudeLoading" xml:space="preserve">
+    <value>Calcul de l'altitude...</value>
+  </data>
+  <data name="Plan_LocationSearch_Error" xml:space="preserve">
+    <value>Impossible de rechercher le lieu. Réessayez.</value>
+  </data>
   <data name="Plan_LocationName" xml:space="preserve">
     <value>Nom du lieu</value>
   </data>
@@ -1656,6 +1686,33 @@
   </data>
   <data name="Plan_Notes" xml:space="preserve">
     <value>Notes</value>
+  </data>
+  <data name="Plan_Suggestions_Title" xml:space="preserve">
+    <value>Principaux objets suggérés pour cette plage horaire</value>
+  </data>
+  <data name="Plan_Suggestions_Empty" xml:space="preserve">
+    <value>Aucune suggestion visible pour la date, l'heure et le lieu choisis.</value>
+  </data>
+  <data name="Plan_Suggestions_Error" xml:space="preserve">
+    <value>Impossible de calculer des suggestions d'objets.</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Observed" xml:space="preserve">
+    <value>observé</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Planned" xml:space="preserve">
+    <value>planifié</value>
+  </data>
+  <data name="Plan_Forecast_AutofillLoading" xml:space="preserve">
+    <value>Application du seeing et de la transparence depuis la prévision...</value>
+  </data>
+  <data name="Plan_Forecast_AutofillApplied" xml:space="preserve">
+    <value>Seeing et transparence remplis automatiquement avec la prévision de {0}.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillUnavailable" xml:space="preserve">
+    <value>Aucune prévision horaire disponible pour remplir seeing/transparence.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillError" xml:space="preserve">
+    <value>Impossible de récupérer la prévision pour remplir seeing/transparence.</value>
   </data>
   <data name="Plan_AddTarget" xml:space="preserve">
     <value>+ Ajouter un objet</value>
@@ -1960,6 +2017,12 @@
   <data name="Obs_Error_NotAuthenticated" xml:space="preserve">
     <value>Utilisateur non connecté.</value>
   </data>
+  <data name="Obs_Error_Generic" xml:space="preserve">
+    <value>Impossible de terminer l'opération d'observation. Veuillez réessayer.</value>
+  </data>
+  <data name="Obs_Error_DatabaseSetup" xml:space="preserve">
+    <value>Le schéma de la base de données n'est pas à jour. La migration des sessions d'observation doit être appliquée avant l'enregistrement.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>Autorisation de localisation refusée.</value>
   </data>
@@ -2055,5 +2118,551 @@
   </data>
   <data name="Error_SsrUnavailable" xml:space="preserve">
     <value>Fonction non disponible sur le serveur de développement (SSR).</value>
+  </data>
+  <data name="Map_Subtitle" xml:space="preserve">
+    <value>{0} favoris · {1} relevés</value>
+  </data>
+  <data name="Map_FitAll" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="Map_LayersHint" xml:space="preserve">
+    <value>Changez le type de carte (OpenStreetMap, Google…) avec le bouton des calques.</value>
+  </data>
+  <data name="Map_Layer_Osm" xml:space="preserve">
+    <value>OpenStreetMap</value>
+  </data>
+  <data name="Map_Layer_GoogleRoad" xml:space="preserve">
+    <value>Google Maps</value>
+  </data>
+  <data name="Map_Layer_GoogleSatellite" xml:space="preserve">
+    <value>Google Satellite</value>
+  </data>
+  <data name="Map_Layer_GoogleHybrid" xml:space="preserve">
+    <value>Google Hybride</value>
+  </data>
+  <data name="Map_Layer_GoogleTerrain" xml:space="preserve">
+    <value>Google Relief</value>
+  </data>
+  <data name="Map_Layer_Topo" xml:space="preserve">
+    <value>OpenTopoMap (topographique)</value>
+  </data>
+  <data name="Map_Overlay_Favorites" xml:space="preserve">
+    <value>Favoris</value>
+  </data>
+  <data name="Map_Overlay_Entries" xml:space="preserve">
+    <value>Relevés</value>
+  </data>
+  <data name="Map_OpenGoogle" xml:space="preserve">
+    <value>Ouvrir dans Google Maps</value>
+  </data>
+  <data name="Map_OpenOsm" xml:space="preserve">
+    <value>Ouvrir dans OpenStreetMap</value>
+  </data>
+  <data name="Map_Favorites_Manage" xml:space="preserve">
+    <value>Gérer les favoris</value>
+  </data>
+  <data name="Map_Altitude" xml:space="preserve">
+    <value>Altitude : {0} m</value>
+  </data>
+  <data name="MapLoc_Desc" xml:space="preserve">
+    <value>Importez ou exportez la base de données Ubicaciones.db de TiempoUbicacionApp. Les relevés sont enregistrés dans votre compte.</value>
+  </data>
+  <data name="MapLoc_LoginRequired" xml:space="preserve">
+    <value>Connectez-vous pour enregistrer, importer et exporter des relevés de position.</value>
+  </data>
+  <data name="MapLoc_Import" xml:space="preserve">
+    <value>Importer .db</value>
+  </data>
+  <data name="MapLoc_Export" xml:space="preserve">
+    <value>Exporter .db</value>
+  </data>
+  <data name="MapLoc_NoCoords" xml:space="preserve">
+    <value>Coordonnées non valides</value>
+  </data>
+  <data name="MapLoc_Unnamed" xml:space="preserve">
+    <value>Sans nom</value>
+  </data>
+  <data name="MapLoc_Utc" xml:space="preserve">
+    <value>UTC {0} ({1})</value>
+  </data>
+  <data name="MapLoc_Import_Result" xml:space="preserve">
+    <value>{0} nouveaux relevés importés ; {1} existaient déjà.</value>
+  </data>
+  <data name="MapLoc_Import_NoCoords" xml:space="preserve">
+    <value>{0} n'ont pas de coordonnées valides et n'apparaissent pas sur la carte.</value>
+  </data>
+  <data name="MapLoc_Import_Empty" xml:space="preserve">
+    <value>Le fichier ne contient aucun relevé.</value>
+  </data>
+  <data name="MapLoc_Export_Done" xml:space="preserve">
+    <value>{0} relevés exportés.</value>
+  </data>
+  <data name="MapLoc_Error_NotSqlite" xml:space="preserve">
+    <value>Le fichier n'est pas une base de données SQLite valide.</value>
+  </data>
+  <data name="MapLoc_Error_MissingTable" xml:space="preserve">
+    <value>La base de données ne contient pas la table LocationEntry de TiempoUbicacionApp.</value>
+  </data>
+  <data name="MapLoc_Error_TooLarge" xml:space="preserve">
+    <value>Le fichier dépasse la taille maximale ({0} Mo).</value>
+  </data>
+  <data name="MapLoc_Error_Read" xml:space="preserve">
+    <value>Impossible de lire le fichier : {0}</value>
+  </data>
+  <data name="MapLoc_Error_Export" xml:space="preserve">
+    <value>Échec de l'export : {0}</value>
+  </data>
+  <data name="MapLoc_Error_Load" xml:space="preserve">
+    <value>Impossible de charger les relevés : {0}</value>
+  </data>
+  <data name="MapLoc_Error_Import" xml:space="preserve">
+    <value>Impossible d'importer les relevés : {0}</value>
+  </data>
+  <data name="MapLoc_Error_Delete" xml:space="preserve">
+    <value>Impossible de supprimer le relevé : {0}</value>
+  </data>
+  <data name="Files_Error_Save" xml:space="preserve">
+    <value>Impossible d'enregistrer le fichier : {0}</value>
+  </data>
+  <data name="Map_List_Title" xml:space="preserve">
+    <value>Lieux enregistrés</value>
+  </data>
+  <data name="Map_List_Empty" xml:space="preserve">
+    <value>Aucun lieu pour l'instant. Ajoutez des favoris ou importez le fichier Ubicaciones.db de TiempoUbicacionApp.</value>
+  </data>
+  <data name="Map_List_NoResults" xml:space="preserve">
+    <value>Aucun lieu ne correspond aux filtres.</value>
+  </data>
+  <data name="Map_List_Count" xml:space="preserve">
+    <value>{0} sur {1} affichés</value>
+  </data>
+  <data name="Map_Search_Placeholder" xml:space="preserve">
+    <value>Rechercher par nom…</value>
+  </data>
+  <data name="Map_Filter_All" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Map_Filter_Year" xml:space="preserve">
+    <value>Année</value>
+  </data>
+  <data name="Map_Filter_Month" xml:space="preserve">
+    <value>Mois</value>
+  </data>
+  <data name="Map_Filter_Day" xml:space="preserve">
+    <value>Jour</value>
+  </data>
+  <data name="Map_Filter_Any" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Map_Filter_Clear" xml:space="preserve">
+    <value>Effacer les filtres</value>
+  </data>
+  <data name="Map_Sort" xml:space="preserve">
+    <value>Trier</value>
+  </data>
+  <data name="Map_Sort_DateDesc" xml:space="preserve">
+    <value>Plus récents</value>
+  </data>
+  <data name="Map_Sort_DateAsc" xml:space="preserve">
+    <value>Plus anciens</value>
+  </data>
+  <data name="Map_Sort_NameAsc" xml:space="preserve">
+    <value>Nom (A-Z)</value>
+  </data>
+  <data name="Map_Sort_NameDesc" xml:space="preserve">
+    <value>Nom (Z-A)</value>
+  </data>
+  <data name="Map_Kind_Favorite" xml:space="preserve">
+    <value>Favori</value>
+  </data>
+  <data name="Map_Kind_Entry" xml:space="preserve">
+    <value>Relevé</value>
+  </data>
+  <data name="MapLoc_Export_Title" xml:space="preserve">
+    <value>Que voulez-vous exporter ?</value>
+  </data>
+  <data name="MapLoc_Export_All" xml:space="preserve">
+    <value>Toute la liste ({0})</value>
+  </data>
+  <data name="MapLoc_Export_Entries" xml:space="preserve">
+    <value>Relevés uniquement ({0})</value>
+  </data>
+  <data name="MapLoc_Export_Favorites" xml:space="preserve">
+    <value>Favoris uniquement ({0})</value>
+  </data>
+  <data name="MapLoc_Export_Hint" xml:space="preserve">
+    <value>Un fichier Ubicaciones.db compatible avec TiempoUbicacionApp est généré. Les favoris sont exportés avec leur date de création et sans altitude.</value>
+  </data>
+  <data name="Map_Overlay_Planner" xml:space="preserve">
+    <value>Planificateur</value>
+  </data>
+  <data name="Map_Kind_Planner" xml:space="preserve">
+    <value>Lieu du planificateur</value>
+  </data>
+  <data name="MapLoc_Export_Planner" xml:space="preserve">
+    <value>Planificateur uniquement ({0})</value>
+  </data>
+  <data name="Plan_Location_Group_Favorites" xml:space="preserve">
+    <value>Favoris</value>
+  </data>
+  <data name="Plan_Location_Group_Saved" xml:space="preserve">
+    <value>Lieux enregistrés</value>
+  </data>
+  <data name="MapLoc_Error_Sync" xml:space="preserve">
+    <value>Impossible de synchroniser les lieux : {0}</value>
+  </data>
+  <data name="Calc_Label_Wavelength" xml:space="preserve">
+    <value>Longueur d'onde</value>
+  </data>
+  <data name="Calc_Label_PixelSize" xml:space="preserve">
+    <value>Taille de pixel</value>
+  </data>
+  <data name="Calc_Label_SensorWidth" xml:space="preserve">
+    <value>Largeur du capteur</value>
+  </data>
+  <data name="Calc_Label_SensorHeight" xml:space="preserve">
+    <value>Hauteur du capteur</value>
+  </data>
+  <data name="Calc_Label_Scale" xml:space="preserve">
+    <value>Échelle</value>
+  </data>
+  <data name="Calc_Label_FovWidth" xml:space="preserve">
+    <value>Champ horizontal</value>
+  </data>
+  <data name="Calc_Label_FovHeight" xml:space="preserve">
+    <value>Champ vertical</value>
+  </data>
+  <data name="Calc_Label_Theta" xml:space="preserve">
+    <value>Résolution théorique</value>
+  </data>
+  <data name="Map_Layer_Night" xml:space="preserve">
+    <value>Nuit (lumières)</value>
+  </data>
+  <data name="Hist_ExportIcs" xml:space="preserve">
+    <value>Exporter ICS</value>
+  </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Mon profil</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Mon profil</value>
+  </data>
+  <data name="Profile_Subtitle" xml:space="preserve">
+    <value>Personnalisez votre expérience et enregistrez votre matériel d'observation</value>
+  </data>
+  <data name="Profile_Edit" xml:space="preserve">
+    <value>Modifier le profil</value>
+  </data>
+  <data name="Profile_Section_Identity" xml:space="preserve">
+    <value>Identité</value>
+  </data>
+  <data name="Profile_Nick" xml:space="preserve">
+    <value>Pseudo</value>
+  </data>
+  <data name="Profile_Nick_Hint" xml:space="preserve">
+    <value>Entre {0} et {1} caractères : lettres, chiffres, point, tiret ou tiret bas.</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>E-mail</value>
+  </data>
+  <data name="Profile_Avatar" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Profil enregistré</value>
+  </data>
+  <data name="Profile_Telescopes" xml:space="preserve">
+    <value>Télescopes</value>
+  </data>
+  <data name="Profile_Eyepieces" xml:space="preserve">
+    <value>Oculaires</value>
+  </data>
+  <data name="Profile_Cameras" xml:space="preserve">
+    <value>Caméras</value>
+  </data>
+  <data name="Profile_Home_CreateCta" xml:space="preserve">
+    <value>Créez votre profil : choisissez un pseudo et un avatar</value>
+  </data>
+  <data name="Profile_Home_AddEquipmentCta" xml:space="preserve">
+    <value>Ajoutez votre télescope et vos oculaires</value>
+  </data>
+  <data name="Profile_Home_MainTelescope" xml:space="preserve">
+    <value>Télescope principal</value>
+  </data>
+  <data name="Profile_Home_ExitPupil" xml:space="preserve">
+    <value>Pupille de sortie</value>
+  </data>
+  <data name="Profile_Error_Load" xml:space="preserve">
+    <value>Impossible de charger le profil.</value>
+  </data>
+  <data name="Profile_Error_Save" xml:space="preserve">
+    <value>Impossible d'enregistrer le profil.</value>
+  </data>
+  <data name="Profile_Error_NickTaken" xml:space="preserve">
+    <value>Ce pseudo est déjà utilisé. Essayez-en un autre.</value>
+  </data>
+  <data name="Profile_Error_NickInvalid" xml:space="preserve">
+    <value>Le pseudo ne peut contenir que des lettres, chiffres, point, tiret ou tiret bas.</value>
+  </data>
+  <data name="Profile_Error_NickLength" xml:space="preserve">
+    <value>Le pseudo doit comporter entre {0} et {1} caractères.</value>
+  </data>
+  <data name="Equipment_Telescope" xml:space="preserve">
+    <value>Télescope</value>
+  </data>
+  <data name="Equipment_Eyepiece" xml:space="preserve">
+    <value>Oculaire</value>
+  </data>
+  <data name="Equipment_Camera" xml:space="preserve">
+    <value>Caméra</value>
+  </data>
+  <data name="Equipment_Picker_Title" xml:space="preserve">
+    <value>Mon matériel</value>
+  </data>
+  <data name="Equipment_Picker_Manual" xml:space="preserve">
+    <value>— Saisie manuelle —</value>
+  </data>
+  <data name="Equipment_Picker_ConfigureHint" xml:space="preserve">
+    <value>Enregistrez votre matériel dans votre profil pour remplir ces valeurs automatiquement</value>
+  </data>
+  <data name="Equipment_SearchCatalog" xml:space="preserve">
+    <value>Rechercher dans le catalogue…</value>
+  </data>
+  <data name="Equipment_AddManual" xml:space="preserve">
+    <value>Saisie manuelle</value>
+  </data>
+  <data name="Equipment_NoResults" xml:space="preserve">
+    <value>Absent du catalogue. Vous pouvez le saisir manuellement.</value>
+  </data>
+  <data name="Equipment_Empty_Telescopes" xml:space="preserve">
+    <value>Vous n'avez encore ajouté aucun télescope.</value>
+  </data>
+  <data name="Equipment_Empty_Eyepieces" xml:space="preserve">
+    <value>Vous n'avez encore ajouté aucun oculaire.</value>
+  </data>
+  <data name="Equipment_Empty_Cameras" xml:space="preserve">
+    <value>Vous n'avez encore ajouté aucune caméra.</value>
+  </data>
+  <data name="Equipment_Brand" xml:space="preserve">
+    <value>Marque</value>
+  </data>
+  <data name="Equipment_Model" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="Equipment_OpticalType" xml:space="preserve">
+    <value>Type optique</value>
+  </data>
+  <data name="Equipment_Aperture" xml:space="preserve">
+    <value>Ouverture</value>
+  </data>
+  <data name="Equipment_FocalLength" xml:space="preserve">
+    <value>Focale</value>
+  </data>
+  <data name="Equipment_Afov" xml:space="preserve">
+    <value>Champ apparent (AFOV)</value>
+  </data>
+  <data name="Equipment_FieldStop" xml:space="preserve">
+    <value>Diaphragme de champ (facultatif)</value>
+  </data>
+  <data name="Equipment_Barrel" xml:space="preserve">
+    <value>Coulant</value>
+  </data>
+  <data name="Equipment_Barrel_Unknown" xml:space="preserve">
+    <value>Non précisé</value>
+  </data>
+  <data name="Equipment_PixelSize" xml:space="preserve">
+    <value>Taille de pixel</value>
+  </data>
+  <data name="Equipment_WidthPx" xml:space="preserve">
+    <value>Largeur (px)</value>
+  </data>
+  <data name="Equipment_HeightPx" xml:space="preserve">
+    <value>Hauteur (px)</value>
+  </data>
+  <data name="Equipment_IsColor" xml:space="preserve">
+    <value>Capteur couleur</value>
+  </data>
+  <data name="Equipment_Color" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="Equipment_Mono" xml:space="preserve">
+    <value>Monochrome</value>
+  </data>
+  <data name="Equipment_UsedWith" xml:space="preserve">
+    <value>Je l'utilise avec</value>
+  </data>
+  <data name="Equipment_UsedWith_Hint" xml:space="preserve">
+    <value>Cochez les télescopes avec lesquels vous utilisez cet oculaire, directement ou avec un adaptateur.</value>
+  </data>
+  <data name="Equipment_UsedWith_None" xml:space="preserve">
+    <value>Aucun télescope associé</value>
+  </data>
+  <data name="Equipment_Manual_Badge" xml:space="preserve">
+    <value>Manuel</value>
+  </data>
+  <data name="Equipment_Default_Badge" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="Equipment_SetDefault" xml:space="preserve">
+    <value>Définir comme principal</value>
+  </data>
+  <data name="Equipment_ConfirmDelete" xml:space="preserve">
+    <value>Supprimer ?</value>
+  </data>
+  <data name="Equipment_Error_Load" xml:space="preserve">
+    <value>Impossible de charger votre matériel.</value>
+  </data>
+  <data name="Equipment_Error_Save" xml:space="preserve">
+    <value>Impossible d'enregistrer le matériel.</value>
+  </data>
+  <data name="Equipment_Error_Delete" xml:space="preserve">
+    <value>Impossible de supprimer le matériel.</value>
+  </data>
+  <data name="Equipment_Error_NameRequired" xml:space="preserve">
+    <value>Indiquez le modèle.</value>
+  </data>
+  <data name="Equipment_Error_Positive" xml:space="preserve">
+    <value>Les valeurs optiques doivent être des nombres positifs.</value>
+  </data>
+  <data name="Equipment_Type_newtonian" xml:space="preserve">
+    <value>Newton</value>
+  </data>
+  <data name="Equipment_Type_dobsonian" xml:space="preserve">
+    <value>Dobson</value>
+  </data>
+  <data name="Equipment_Type_refractor_apo" xml:space="preserve">
+    <value>Lunette apochromatique</value>
+  </data>
+  <data name="Equipment_Type_refractor_achromat" xml:space="preserve">
+    <value>Lunette achromatique</value>
+  </data>
+  <data name="Equipment_Type_sct" xml:space="preserve">
+    <value>Schmidt-Cassegrain</value>
+  </data>
+  <data name="Equipment_Type_maksutov" xml:space="preserve">
+    <value>Maksutov</value>
+  </data>
+  <data name="Equipment_Type_rc" xml:space="preserve">
+    <value>Ritchey-Chrétien</value>
+  </data>
+  <data name="Equipment_Type_astrograph" xml:space="preserve">
+    <value>Astrographe</value>
+  </data>
+  <data name="Equipment_Type_smart" xml:space="preserve">
+    <value>Télescope intelligent</value>
+  </data>
+  <data name="Avatar_Saturn" xml:space="preserve">
+    <value>Saturne</value>
+  </data>
+  <data name="Avatar_Moon" xml:space="preserve">
+    <value>Lune</value>
+  </data>
+  <data name="Avatar_Sun" xml:space="preserve">
+    <value>Soleil</value>
+  </data>
+  <data name="Avatar_Earth" xml:space="preserve">
+    <value>Terre</value>
+  </data>
+  <data name="Avatar_Mars" xml:space="preserve">
+    <value>Mars</value>
+  </data>
+  <data name="Avatar_Jupiter" xml:space="preserve">
+    <value>Jupiter</value>
+  </data>
+  <data name="Avatar_Galaxy" xml:space="preserve">
+    <value>Galaxie</value>
+  </data>
+  <data name="Avatar_Nebula" xml:space="preserve">
+    <value>Nébuleuse</value>
+  </data>
+  <data name="Avatar_Comet" xml:space="preserve">
+    <value>Comète</value>
+  </data>
+  <data name="Avatar_Telescope" xml:space="preserve">
+    <value>Télescope</value>
+  </data>
+  <data name="Avatar_Constellation" xml:space="preserve">
+    <value>Constellation</value>
+  </data>
+  <data name="Avatar_Eclipse" xml:space="preserve">
+    <value>Éclipse</value>
+  </data>
+  <data name="Map_GoogleTilesUnavailable" xml:space="preserve">
+    <value>Les tuiles Google ne se chargent pas ; essayez une autre couche.</value>
+  </data>
+  <data name="Nav_Forecast" xml:space="preserve">
+    <value>Prévision</value>
+  </data>
+  <data name="Forecast_Title" xml:space="preserve">
+    <value>Prévision astronomique</value>
+  </data>
+  <data name="Forecast_Subtitle" xml:space="preserve">
+    <value>Conditions d'observation horaires pour votre position.</value>
+  </data>
+  <data name="Forecast_Location" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Forecast_Refresh" xml:space="preserve">
+    <value>Actualiser la prévision</value>
+  </data>
+  <data name="Forecast_Loading" xml:space="preserve">
+    <value>Chargement de la prévision...</value>
+  </data>
+  <data name="Forecast_NoData" xml:space="preserve">
+    <value>Aucune donnée de prévision disponible.</value>
+  </data>
+  <data name="Forecast_TimeUtc" xml:space="preserve">
+    <value>Heure (UTC)</value>
+  </data>
+  <data name="Forecast_CloudTotal" xml:space="preserve">
+    <value>Nuages totaux</value>
+  </data>
+  <data name="Forecast_CloudLow" xml:space="preserve">
+    <value>Nuages bas</value>
+  </data>
+  <data name="Forecast_CloudMid" xml:space="preserve">
+    <value>Nuages moyens</value>
+  </data>
+  <data name="Forecast_CloudHigh" xml:space="preserve">
+    <value>Nuages élevés</value>
+  </data>
+  <data name="Forecast_Precipitation" xml:space="preserve">
+    <value>Précipitations</value>
+  </data>
+  <data name="Forecast_Wind" xml:space="preserve">
+    <value>Vent</value>
+  </data>
+  <data name="Forecast_Gusts" xml:space="preserve">
+    <value>Rafales</value>
+  </data>
+  <data name="Forecast_JetStream" xml:space="preserve">
+    <value>Jet stream</value>
+  </data>
+  <data name="Forecast_Seeing" xml:space="preserve">
+    <value>Seeing</value>
+  </data>
+  <data name="Forecast_Transparency" xml:space="preserve">
+    <value>Transparence</value>
+  </data>
+  <data name="Forecast_DewRisk" xml:space="preserve">
+    <value>Risque de rosée</value>
+  </data>
+  <data name="Forecast_DewRisk_Yes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Forecast_DewRisk_No" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Forecast_Quality" xml:space="preserve">
+    <value>Qualité</value>
+  </data>
+  <data name="Forecast_Warning_SevenTimerUnavailable" xml:space="preserve">
+    <value>7Timer est indisponible pour le moment ; prévision estimée affichée.</value>
+  </data>
+  <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
+    <value>Impossible de charger Open-Meteo. Réessayez plus tard.</value>
+  </data>
+  <data name="Forecast_LocationManual" xml:space="preserve">
+    <value>Manuel · {0:F4}°, {1:F4}°</value>
   </data>
 </root>

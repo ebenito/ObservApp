@@ -1,0 +1,193 @@
+@page "/perfil"
+@using ObservApp.Shared.Models
+@implements IDisposable
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IProfileService ProfileService
+@inject IEquipmentService EquipmentService
+@inject AppState AppState
+
+<PageTitle>@L["Profile_Title"] — ObservApp</PageTitle>
+
+<AuthGuard>
+    <div class="prf-page">
+        <div class="prf-header-back">
+            <BackButton Text="Action_Back" CssClass="prf-back" DefaultUrl="/" />
+        </div>
+
+        <div class="prf-header">
+            <UserAvatar AvatarId="@_avatarId" Size="64" />
+            <div>
+                <h1 class="prf-title">@L["Profile_Title"]</h1>
+                <p class="prf-subtitle">@L["Profile_Subtitle"]</p>
+            </div>
+        </div>
+
+        @if (_loading)
+        {
+            <div class="prf-card prf-empty"><span class="prf-spinner"></span> @L["Status_Loading"]</div>
+        }
+        else
+        {
+            <!-- Identidad: nick + avatar -->
+            <section class="prf-card">
+                <h2 class="prf-card-title">🪪 @L["Profile_Section_Identity"]</h2>
+
+                <div class="prf-form-grid">
+                    <label class="prf-field">
+                        <span class="prf-label">@L["Profile_Nick"]</span>
+                        <input class="prf-input" type="text" maxlength="@EquipmentValidator.NickMaxLength"
+                               @bind="_nick" @bind:event="oninput" autocomplete="nickname" />
+                        <span class="prf-hint">@L["Profile_Nick_Hint", EquipmentValidator.NickMinLength, EquipmentValidator.NickMaxLength]</span>
+                    </label>
+                    <label class="prf-field">
+                        <span class="prf-label">@L["Profile_Email"]</span>
+                        <input class="prf-input" type="email" value="@_email" readonly disabled />
+                    </label>
+                </div>
+
+                <span class="prf-label">@L["Profile_Avatar"]</span>
+                <div class="prf-avatar-grid" role="radiogroup" aria-label="@L["Profile_Avatar"]">
+                    @foreach (var avatar in AvatarCatalog.All)
+                    {
+                        var selected = string.Equals(avatar.Id, _avatarId, StringComparison.OrdinalIgnoreCase);
+                        <button type="button"
+                                class="prf-avatar-btn @(selected ? "selected" : null)"
+                                role="radio" aria-checked="@(selected ? "true" : "false")"
+                                title="@L[avatar.NameKey]"
+                                @onclick="() => _avatarId = avatar.Id">
+                            <UserAvatar AvatarId="@avatar.Id" Size="52" />
+                            <span>@L[avatar.NameKey]</span>
+                        </button>
+                    }
+                </div>
+
+                @if (_profileError != null)
+                {
+                    <div class="prf-error">⚠️ @_profileError</div>
+                }
+                @if (_profileSaved)
+                {
+                    <div class="prf-success">✓ @L["Profile_Saved"]</div>
+                }
+
+                <div class="prf-actions">
+                    <button class="prf-btn prf-btn--accent" @onclick="SaveProfileAsync" disabled="@_savingProfile">
+                        @if (_savingProfile)
+                        {
+                            <span class="prf-spinner"></span>
+                        }
+                        💾 @L["Action_Save"]
+                    </button>
+                </div>
+            </section>
+
+            @if (_equipmentError != null)
+            {
+                <div class="prf-error">⚠️ @_equipmentError</div>
+            }
+
+            <PerfilTelescopios Equipment="_equipment" />
+            <PerfilOculares Equipment="_equipment" />
+            <PerfilCamaras Equipment="_equipment" />
+        }
+    </div>
+</AuthGuard>
+
+@code {
+    private bool _loading = true;
+    private string _nick = string.Empty;
+    private string _email = string.Empty;
+    private string _avatarId = AvatarCatalog.DefaultId;
+    private bool _savingProfile;
+    private bool _profileSaved;
+    private string? _profileError;
+    private string? _equipmentError;
+    private UserEquipmentSet _equipment = UserEquipmentSet.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        EquipmentService.EquipmentChanged += OnEquipmentChanged;
+        AppState.OnAuthChanged += OnAuthChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (!AppState.IsAuthenticated)
+        {
+            // AuthGuard se encarga de restaurar la sesión o redirigir; se recarga en OnAuthChanged.
+            return;
+        }
+
+        var profile = await ProfileService.GetMyProfileAsync(forceRefresh: true);
+        _profileError = ProfileService.LastError;
+
+        _email = AppState.CurrentUser?.Email ?? profile?.Email ?? string.Empty;
+        _nick = profile?.Nick ?? EquipmentValidator.SuggestNick(AppState.UserDisplayName, _email);
+        _avatarId = profile?.AvatarId ?? AvatarCatalog.DefaultId;
+
+        _equipment = await EquipmentService.GetMyEquipmentAsync(forceRefresh: true);
+        _equipmentError = EquipmentService.LastError;
+        _loading = false;
+    }
+
+    private async Task SaveProfileAsync()
+    {
+        _savingProfile = true;
+        _profileSaved = false;
+        _profileError = null;
+
+        try
+        {
+            if (EquipmentValidator.ValidateNick(_nick) is { } key)
+            {
+                _profileError = L[key, EquipmentValidator.NickMinLength, EquipmentValidator.NickMaxLength];
+                return;
+            }
+
+            if (await ProfileService.IsNickAvailableAsync(_nick) == false)
+            {
+                _profileError = L["Profile_Error_NickTaken"];
+                return;
+            }
+
+            var saved = await ProfileService.SaveMyProfileAsync(_nick, _avatarId);
+            if (saved is null)
+            {
+                _profileError = ProfileService.LastError;
+                return;
+            }
+
+            _nick = saved.Nick;
+            _profileSaved = true;
+        }
+        finally
+        {
+            _savingProfile = false;
+        }
+    }
+
+    private void OnEquipmentChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            _equipment = await EquipmentService.GetMyEquipmentAsync();
+            StateHasChanged();
+        });
+    }
+
+    private void OnAuthChanged()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        EquipmentService.EquipmentChanged -= OnEquipmentChanged;
+        AppState.OnAuthChanged -= OnAuthChanged;
+    }
+}

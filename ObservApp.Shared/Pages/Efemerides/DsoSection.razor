@@ -1,0 +1,632 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Web
+@using ObservApp.Shared.Formatters
+@using ObservApp.Shared.Models
+@using ObservApp.Shared.Models.PageModels
+@using ObservApp.Shared.Services
+@using Syncfusion.Blazor.DropDowns
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject IDsoCatalogProvider DsoCatalogProvider
+@inject IFilterSvgIconProvider SvgIcons
+@inject IJSRuntime JS
+
+@* Sección "Objetos de cielo profundo" de Efemerides: filtros, paginación,
+   listado de tarjetas y lightbox. Es propietaria del estado de filtros y
+   página; el padre solo le pasa los datos calculados. *@
+<div class="eph-card eph-card--full eph-section">
+    <div class="eph-card-header eph-dso-header">
+        <span class="eph-card-icon" aria-hidden="true">🌌</span>
+        <div class="eph-dso-header-text">
+            <span class="eph-card-title">@L["Eph_DSO_Title"]</span>
+            <span class="eph-dso-header-subtitle">@L["Eph_DSO_Subtitle"]</span>
+        </div>
+        @if (Items.Count > 0)
+        {
+            <span class="eph-dso-count">@FilteredCount @L["Eph_DSO_Filter_ResultCount"]</span>
+        }
+    </div>
+
+    <!-- Filtros DSO -->
+    <div class="eph-dso-filters">
+        <input class="eph-input eph-dso-filter-search"
+               type="search"
+               placeholder="@L["Eph_DSO_Filter_Search"]"
+               aria-label="@L["Eph_DSO_Filter_Search"]"
+               value="@_filterSearch"
+               @onchange="OnSearchChanged" />
+
+        <SfComboBox Id="eph-dso-catalog"
+                    CssClass="eph-dso-combo"
+                    TValue="string"
+                    TItem="DsoFilterOption"
+                    DataSource="@CatalogOptions"
+                    Placeholder="@L["Eph_DSO_Filter_Catalog"]"
+                    @bind-Value="FilterCatalog"
+                    AllowFiltering="true"
+                    AllowCustom="false"
+                    PopupHeight="280px">
+            <ComboBoxFieldSettings Text="Label" Value="Value" />
+            <ComboBoxTemplates TItem="DsoFilterOption">
+                <ItemTemplate Context="item">
+                    <DsoFilterItem AvatarClass="@item.AvatarClass" Label="@item.Label" Subtitle="@item.Subtitle" SvgContent="@SvgIcons.GetIcon(GetFilterSvgKey(item))" />
+                </ItemTemplate>
+            </ComboBoxTemplates>
+        </SfComboBox>
+
+        <SfComboBox Id="eph-dso-constellation"
+                    CssClass="eph-dso-combo"
+                    TValue="string"
+                    TItem="DsoFilterOption"
+                    DataSource="@ConstellationOptions"
+                    Placeholder="@L["Eph_DSO_Filter_Constellation"]"
+                    @bind-Value="FilterConstellation"
+                    AllowFiltering="true"
+                    AllowCustom="false"
+                    PopupHeight="280px">
+            <ComboBoxFieldSettings Text="Label" Value="Value" />
+            <ComboBoxTemplates TItem="DsoFilterOption">
+                <ItemTemplate Context="item">
+                    <DsoFilterItem AvatarClass="@item.AvatarClass" Label="@item.Label" Subtitle="@item.Subtitle" SvgContent="@SvgIcons.GetIcon(GetFilterSvgKey(item))" />
+                </ItemTemplate>
+            </ComboBoxTemplates>
+        </SfComboBox>
+
+        <SfComboBox Id="eph-dso-instrument"
+                    CssClass="eph-dso-combo"
+                    TValue="string"
+                    TItem="DsoFilterOption"
+                    DataSource="@InstrumentOptions"
+                    Placeholder="@L["Eph_DSO_Filter_Instrument"]"
+                    @bind-Value="FilterInstrument"
+                    AllowFiltering="true"
+                    AllowCustom="false"
+                    PopupHeight="280px">
+            <ComboBoxFieldSettings Text="Label" Value="Value" />
+            <ComboBoxTemplates TItem="DsoFilterOption">
+                <ItemTemplate Context="item">
+                    <DsoFilterItem AvatarClass="@item.AvatarClass" Label="@item.Label" Subtitle="@item.Subtitle" SvgContent="@SvgIcons.GetIcon(GetFilterSvgKey(item))" />
+                </ItemTemplate>
+            </ComboBoxTemplates>
+        </SfComboBox>
+
+        <SfComboBox Id="eph-dso-sky"
+                    CssClass="eph-dso-combo"
+                    TValue="string"
+                    TItem="DsoFilterOption"
+                    DataSource="@SkyOptions"
+                    Placeholder="@L["Eph_DSO_Filter_Sky"]"
+                    @bind-Value="FilterSky"
+                    AllowFiltering="true"
+                    AllowCustom="false"
+                    PopupHeight="280px">
+            <ComboBoxFieldSettings Text="Label" Value="Value" />
+            <ComboBoxTemplates TItem="DsoFilterOption">
+                <ItemTemplate Context="item">
+                    <DsoFilterItem AvatarClass="@item.AvatarClass" Label="@item.Label" Subtitle="@item.Subtitle" SvgContent="@SvgIcons.GetIcon(GetFilterSvgKey(item))" />
+                </ItemTemplate>
+            </ComboBoxTemplates>
+        </SfComboBox>
+    </div>
+
+    @if (Loading)
+    {
+        <div class="eph-card-body eph-dso-loading-wrap">
+            <SfSpinner CssClass="eph-dso-spinner" Label="@L["Eph_DSO_Loading"]" Visible="true" />
+            <div class="eph-dso-loading-text">@L["Eph_DSO_Loading"]</div>
+        </div>
+    }
+    else if (Items.Count == 0)
+    {
+        <div class="eph-empty">@L["Eph_DSO_Empty"]</div>
+    }
+    else if (FilteredCount == 0)
+    {
+        <div class="eph-empty">@L["Eph_DSO_Filter_NoResults"]</div>
+    }
+    else
+    {
+        <div class="eph-dso-pagination-bar">
+            <div class="eph-dso-page-size">
+                <label class="eph-label eph-dso-page-size-label" for="eph-dso-page-size">@L["Eph_DSO_Filter_ResultCount"] / @L["Signals_Page"]</label>
+                <select id="eph-dso-page-size"
+                        class="eph-input eph-dso-page-size-select"
+                        value="@_pageSize.ToString(CultureInfo.InvariantCulture)"
+                        @onchange="OnPageSizeChanged">
+                    @foreach (var pageSize in PageSizeOptions)
+                    {
+                        <option value="@pageSize.ToString(CultureInfo.InvariantCulture)">@pageSize.ToString(CultureInfo.InvariantCulture)</option>
+                    }
+                </select>
+            </div>
+            <div class="eph-dso-page-nav">
+                <button type="button"
+                        class="eph-dso-page-btn"
+                        @onclick="() => ChangePage(-1)"
+                        disabled="@(CurrentPage <= 1)">@L["Signals_PrevPage"]</button>
+                <span class="eph-dso-page-indicator">@L["Signals_Page"] @CurrentPage / @TotalPages</span>
+                <button type="button"
+                        class="eph-dso-page-btn"
+                        @onclick="() => ChangePage(1)"
+                        disabled="@(CurrentPage >= TotalPages)">@L["Signals_NextPage"]</button>
+            </div>
+        </div>
+
+        <div class="eph-dso-list">
+            @foreach (var item in PageItems)
+            {
+                <DsoVisibilityCard Item="item"
+                                   NightStartUtc="NightStartUtc"
+                                   NightEndUtc="NightEndUtc"
+                                   OnImageError="OnImageError" />
+            }
+        </div>
+
+        <div class="eph-dso-pagination-bar eph-dso-pagination-bar--bottom">
+            <div class="eph-dso-page-nav">
+                <button type="button"
+                        class="eph-dso-page-btn"
+                        @onclick="() => ChangePage(-1)"
+                        disabled="@(CurrentPage <= 1)">@L["Signals_PrevPage"]</button>
+                <span class="eph-dso-page-indicator">@L["Signals_Page"] @CurrentPage / @TotalPages</span>
+                <button type="button"
+                        class="eph-dso-page-btn"
+                        @onclick="() => ChangePage(1)"
+                        disabled="@(CurrentPage >= TotalPages)">@L["Signals_NextPage"]</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+
+    // ── Parámetros ────────────────────────────────────────────────────────────
+    [Parameter, EditorRequired] public IReadOnlyList<DsoVisibility> Items { get; set; } = [];
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public DateTime? NightStartUtc { get; set; }
+    [Parameter] public DateTime? NightEndUtc { get; set; }
+
+    // ── Filtros y paginación ─────────────────────────────────────────────────
+    private const int DefaultPageSize = 20;
+    private static readonly int[] PageSizeOptions = [10, 20, 30, 50];
+
+    private string _filterSearch = string.Empty;
+    private string _filterCatalog = string.Empty;
+    private string _filterConstellation = string.Empty;
+    private string _filterInstrument = string.Empty;
+    private string _filterSky = string.Empty;
+    private int _pageSize = DefaultPageSize;
+    private int _currentPage = 1;
+
+    // Instancia de Items ya paginada: al llegar resultados nuevos el padre
+    // crea una lista distinta y aquí se reinicia la página, como hacía antes
+    // la propia página de Efemerides.
+    private IReadOnlyList<DsoVisibility>? _lastItems;
+
+    private string FilterCatalog
+    {
+        get => _filterCatalog;
+        set => SetFilter(ref _filterCatalog, value);
+    }
+
+    private string FilterConstellation
+    {
+        get => _filterConstellation;
+        set => SetFilter(ref _filterConstellation, value);
+    }
+
+    private string FilterInstrument
+    {
+        get => _filterInstrument;
+        set => SetFilter(ref _filterInstrument, value);
+    }
+
+    private string FilterSky
+    {
+        get => _filterSky;
+        set => SetFilter(ref _filterSky, value);
+    }
+
+    private IEnumerable<DsoVisibility> Filtered =>
+        Items.Where(item =>
+            (string.IsNullOrEmpty(_filterSearch) || MatchesSearch(item.Dso, _filterSearch)) &&
+            (string.IsNullOrEmpty(_filterCatalog) || GetCatalogPrefix(item.Dso) == _filterCatalog) &&
+            (string.IsNullOrEmpty(_filterConstellation) || item.Dso.Constellation == _filterConstellation) &&
+            MatchesInstrumentFilter(item.Dso.RecommendedInstrument, _filterInstrument) &&
+            MatchesSkyFilter(item.Dso.SkyRequirement, _filterSky));
+
+    // El filtro se evalúa una única vez por render y se reutiliza para el
+    // contador, la paginación y la lista, en vez de recorrer Items varias
+    // veces con el mismo filtro.
+    private List<DsoVisibility> FilteredItems
+    {
+        get
+        {
+            if (_filteredDirty)
+            {
+                _filtered = Filtered.ToList();
+                _filteredDirty = false;
+            }
+            return _filtered;
+        }
+    }
+    private List<DsoVisibility> _filtered = [];
+    private bool _filteredDirty = true;
+
+    private int FilteredCount => FilteredItems.Count;
+    private int TotalPages => FilteredCount <= 0 ? 1 : (int)Math.Ceiling(FilteredCount / (double)_pageSize);
+    private int CurrentPage => Math.Clamp(_currentPage, 1, TotalPages);
+    private List<DsoVisibility> PageItems => FilteredItems
+        .Skip((CurrentPage - 1) * _pageSize)
+        .Take(_pageSize)
+        .ToList();
+
+    private IReadOnlyList<DsoEntry> DsoCatalog => DsoCatalogProvider.Catalog;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(Items, _lastItems))
+        {
+            _lastItems = Items;
+            _currentPage = 1;
+            _filteredDirty = true;
+        }
+        base.OnParametersSet();
+    }
+
+    // ── Opciones de los combos ────────────────────────────────────────────────
+
+    private IEnumerable<DsoFilterOption> CatalogOptions =>
+    [
+        new(string.Empty, $"{L["Eph_DSO_Filter_Catalog"]} — {L["Eph_DSO_Filter_All"]}", string.Empty, string.Empty, "eph-dso-cb-avatar--catalog"),
+        .. DsoCatalog
+            .SelectMany(d => d.Catalogs ?? [])
+            .Select(GetCatalogEntryPrefix)
+            .Where(p => !string.IsNullOrEmpty(p))
+            .Distinct()
+            .OrderBy(p => p)
+            .Select(prefix => new DsoFilterOption(
+                prefix,
+                CatalogLabel(prefix),
+                string.Empty,
+                string.Empty,        // L["Eph_DSO_Filter_Catalog"]
+                "eph-dso-cb-avatar--catalog",
+                CatalogLabel(prefix)[0].ToString()))
+    ];
+
+    private IEnumerable<DsoFilterOption> ConstellationOptions =>
+    [
+        new(string.Empty, $"{L["Eph_DSO_Filter_Constellation"]} — {L["Eph_DSO_Filter_All"]}", string.Empty, string.Empty, "eph-dso-cb-avatar--constellation"),
+        .. DsoCatalog
+            .Select(d => d.Constellation)
+            .Where(c => !string.IsNullOrEmpty(c))
+            .Distinct()
+            .OrderBy(c => c)
+            .Select(c => new DsoFilterOption(c, c, string.Empty, string.Empty, "eph-dso-cb-avatar--constellation"))
+    ];
+
+    private IEnumerable<DsoFilterOption> InstrumentOptions =>
+    [
+        new(string.Empty, $"{L["Eph_DSO_Filter_Instrument"]} — {L["Eph_DSO_Filter_All"]}", string.Empty, string.Empty, "eph-dso-cb-avatar--instrument"),
+        .. DsoCatalog
+            .Select(d => GetInstrumentCategory(d.RecommendedInstrument))
+            .Where(i => !string.IsNullOrEmpty(i))
+            .Distinct()
+            .OrderBy(i => GetInstrumentRankForSort(i))
+            .Select(i => new DsoFilterOption(i, InstrumentLabel(i), InstrumentIcon(i), string.Empty, "eph-dso-cb-avatar--instrument"))
+    ];
+
+    private IEnumerable<DsoFilterOption> SkyOptions =>
+    [
+        new(string.Empty, $"{L["Eph_DSO_Filter_Sky"]} — {L["Eph_DSO_Filter_All"]}", string.Empty, string.Empty, "eph-dso-cb-avatar--sky"),
+        .. DsoCatalog
+            .Select(d => NormalizeSkyCategory(d.SkyRequirement))
+            .Where(s => !string.IsNullOrEmpty(s))
+            .Distinct()
+            .OrderBy(s => GetSkyRankForSort(s))
+            .Select(s => new DsoFilterOption(s, SkyLabel(s), SkyIcon(s), string.Empty, "eph-dso-cb-avatar--sky"))
+    ];
+
+    // ── Mapas y helpers de filtrado ───────────────────────────────────────────
+
+    private static readonly Dictionary<string, string> CatalogPrefixMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "M",   "Messier"   },
+        { "C",   "Caldwell"  },
+        { "NGC", "NGC"       },
+        { "IC",  "IC"        },
+        { "Cr",  "Collinder" },
+        { "Mel", "Melotte"   },
+        { "B",   "Barnard"   },
+    };
+
+    private static readonly Dictionary<string, int> InstrumentRankMap = new(StringComparer.Ordinal)
+    {
+        { "NakedEye", 0 },
+        { "Binoculars", 1 },
+        { "SmallTelescope", 2 },
+        { "MediumTelescope", 3 },
+        { "LargeTelescope", 4 }
+    };
+
+    private static readonly Dictionary<string, int> SkyRankMap = new(StringComparer.Ordinal)
+    {
+        { "Urban", 0 },
+        { "Suburban", 1 },
+        { "Suburban/DarkSky", 2 },
+        { "DarkSky", 3 }
+    };
+
+    private static string GetCatalogEntryPrefix(string entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry)) return string.Empty;
+        var trimmed = entry.TrimStart();
+        foreach (var key in CatalogPrefixMap.Keys.OrderByDescending(k => k.Length))
+        {
+            if (trimmed.StartsWith(key, StringComparison.OrdinalIgnoreCase)
+                && (trimmed.Length == key.Length || !char.IsLetter(trimmed[key.Length])))
+                return key;
+        }
+        return string.Empty;
+    }
+
+    private static string GetCatalogPrefix(DsoEntry dso)
+    {
+        foreach (var cat in dso.Catalogs ?? [])
+        {
+            var prefix = GetCatalogEntryPrefix(cat);
+            if (!string.IsNullOrEmpty(prefix)) return prefix;
+        }
+        return string.Empty;
+    }
+
+    private static string GetInstrumentCategory(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        if (raw.Contains("Naked eye", StringComparison.OrdinalIgnoreCase)) return "NakedEye";
+        if (raw.StartsWith("Binoculars", StringComparison.OrdinalIgnoreCase)) return "Binoculars";
+        if (raw.StartsWith("Small", StringComparison.OrdinalIgnoreCase)) return "SmallTelescope";
+        if (raw.Contains("Medium to large", StringComparison.OrdinalIgnoreCase)) return "LargeTelescope";
+        if (raw.StartsWith("Medium", StringComparison.OrdinalIgnoreCase)) return "MediumTelescope";
+        if (raw.StartsWith("Large", StringComparison.OrdinalIgnoreCase)) return "LargeTelescope";
+        return string.Empty;
+    }
+
+    private static string NormalizeSkyCategory(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+
+        var value = raw.Trim();
+        if (value.Equals("Urban", StringComparison.OrdinalIgnoreCase)) return "Urban";
+        if (value.Equals("Suburban", StringComparison.OrdinalIgnoreCase)) return "Suburban";
+        if (value.Equals("DarkSky", StringComparison.OrdinalIgnoreCase)) return "DarkSky";
+
+        if (value.Equals("Suburban/DarkSky", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("Suburban / DarkSky", StringComparison.OrdinalIgnoreCase)
+            || value.Equals("Suburban / Dark Sky", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Suburban/DarkSky";
+        }
+
+        return string.Empty;
+    }
+
+    private static int GetInstrumentRankForSort(string category)
+        => InstrumentRankMap.TryGetValue(category, out var rank) ? rank : int.MaxValue;
+
+    private static int GetSkyRankForSort(string category)
+        => SkyRankMap.TryGetValue(category, out var rank) ? rank : int.MaxValue;
+
+    private static bool MatchesInstrumentFilter(string? rawInstrument, string selectedInstrument)
+    {
+        if (string.IsNullOrEmpty(selectedInstrument)) return true;
+
+        var itemCategory = GetInstrumentCategory(rawInstrument);
+        if (string.IsNullOrEmpty(itemCategory)) return false;
+
+        if (!InstrumentRankMap.TryGetValue(selectedInstrument, out var selectedRank)
+            || !InstrumentRankMap.TryGetValue(itemCategory, out var itemRank))
+        {
+            return false;
+        }
+
+        // El filtro representa el instrumento disponible: debe ser igual o superior al mínimo del objeto.
+        return selectedRank >= itemRank;
+    }
+
+    private static bool MatchesSkyFilter(string? rawSkyRequirement, string selectedSky)
+    {
+        if (string.IsNullOrEmpty(selectedSky)) return true;
+
+        var itemCategory = NormalizeSkyCategory(rawSkyRequirement);
+        if (string.IsNullOrEmpty(itemCategory)) return false;
+
+        if (!SkyRankMap.TryGetValue(selectedSky, out var selectedRank)
+            || !SkyRankMap.TryGetValue(itemCategory, out var itemRank))
+        {
+            return false;
+        }
+
+        // El filtro representa la calidad de cielo disponible: debe ser igual o mejor que la mínima del objeto.
+        return selectedRank >= itemRank;
+    }
+
+    private static bool MatchesSearch(DsoEntry dso, string search)
+    {
+        var s = search.Trim();
+        if (string.IsNullOrEmpty(s)) return true;
+        if (dso.Id.Contains(s, StringComparison.OrdinalIgnoreCase)) return true;
+        if (dso.Name.Contains(s, StringComparison.OrdinalIgnoreCase)) return true;
+        if (dso.AltNames is not null && dso.AltNames.Any(n => n.Contains(s, StringComparison.OrdinalIgnoreCase))) return true;
+        if (dso.Catalogs is not null && dso.Catalogs.Any(c => c.Contains(s, StringComparison.OrdinalIgnoreCase))) return true;
+        return false;
+    }
+
+    private string CatalogLabel(string prefix) => prefix switch
+    {
+        "M"   => L["Eph_DSO_Cat_Messier"],
+        "C"   => L["Eph_DSO_Cat_Caldwell"],
+        "NGC" => L["Eph_DSO_Cat_NGC"],
+        "IC"  => L["Eph_DSO_Cat_IC"],
+        "Cr"  => L["Eph_DSO_Cat_Collinder"],
+        "Mel" => L["Eph_DSO_Cat_Melotte"],
+        "B"   => L["Eph_DSO_Cat_Barnard"],
+        _     => prefix
+    };
+
+    private string InstrumentLabel(string key) => key switch
+    {
+        "NakedEye"        => L["Eph_DSO_Instr_NakedEye"],
+        "Binoculars"      => L["Eph_DSO_Instr_Binoculars"],
+        "SmallTelescope"  => L["Eph_DSO_Instr_SmallTelescope"],
+        "MediumTelescope" => L["Eph_DSO_Instr_MediumTelescope"],
+        "LargeTelescope"  => L["Eph_DSO_Instr_LargeTelescope"],
+        _                 => key
+    };
+
+    private string SkyLabel(string key) => key switch
+    {
+        "Urban"            => L["Eph_DSO_Sky_Urban"],
+        "Suburban"         => L["Eph_DSO_Sky_Suburban"],
+        "Suburban/DarkSky" => L["Eph_DSO_Sky_SuburbanDarkSky"],
+        "DarkSky"          => L["Eph_DSO_Sky_DarkSky"],
+        _                  => key
+    };
+
+    private static string InstrumentIcon(string key) => key switch
+    {
+        "NakedEye" => "👁️",
+        "Binoculars" => "🥽",
+        "SmallTelescope" => "🔭",
+        "MediumTelescope" => "🛰️",
+        "LargeTelescope" => "📡",
+        _ => "🎚️"
+    };
+
+    private static string SkyIcon(string key) => key switch
+    {
+        "Urban" => "🌆",
+        "Suburban" => "🏘️",
+        "Suburban/DarkSky" => "🌗",
+        "DarkSky" => "🌌",
+        _ => "🌘"
+    };
+
+    private static string GetFilterSvgKey(DsoFilterOption item)
+    {
+        if (item.AvatarClass.Contains("catalog"))
+        {
+            return string.IsNullOrEmpty(item.Value) ? "catalog-all" : $"catalog-{item.Value}";
+        }
+
+        if (item.AvatarClass.Contains("constellation"))
+        {
+            return string.IsNullOrEmpty(item.Value)
+                ? "constellation"   // item "Todos"
+                : $"constellation-{item.Value}";
+        }
+
+        if (item.AvatarClass.Contains("instrument"))
+        {
+            return item.Value switch
+            {
+                "NakedEye" => "instr-naked",
+                "Binoculars" => "instr-bino",
+                "SmallTelescope" => "instr-small",
+                "MediumTelescope" => "instr-medium",
+                "LargeTelescope" => "instr-large",
+                _ => "instr-small"
+            };
+        }
+
+        if (item.AvatarClass.Contains("sky"))
+        {
+            return item.Value switch
+            {
+                "Urban" => "sky-urban",
+                "Suburban" => "sky-suburban",
+                "Suburban/DarkSky" => "sky-suburbandark",
+                "DarkSky" => "sky-dark",
+                _ => "sky-dark"
+            };
+        }
+        return "catalog-all";
+    }
+
+    // ── Handlers ──────────────────────────────────────────────────────────────
+
+    private void OnSearchChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        _filterSearch = e.Value?.ToString() ?? string.Empty;
+        _currentPage = 1;
+        _filteredDirty = true;
+    }
+
+    private void OnPageSizeChanged(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var pageSize))
+        {
+            return;
+        }
+
+        if (!PageSizeOptions.Contains(pageSize))
+        {
+            return;
+        }
+
+        _pageSize = pageSize;
+        _currentPage = 1;
+    }
+
+    private void ChangePage(int delta)
+    {
+        _currentPage = Math.Clamp(CurrentPage + delta, 1, TotalPages);
+    }
+
+    private void SetFilter(ref string target, string? value)
+    {
+        var normalized = value ?? string.Empty;
+        if (string.Equals(target, normalized, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        target = normalized;
+        _currentPage = 1;
+        _filteredDirty = true;
+    }
+
+    private void OnImageError(DsoVisibility item)
+    {
+        item.ThumbnailFailed = true;
+    }
+
+    // ── Lightbox y popups de combos ───────────────────────────────────────────
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Asegurar que las funciones del lightbox están disponibles (compatibilidad con hosts que no cargan _content)
+            try
+            {
+                var lite = @"if(!window.showDsoLightbox){window.showDsoLightbox=function(u,a){if(!u) return; if(document.getElementById('obs-dso-lightbox')) return; const overlay=document.createElement('div'); overlay.id='obs-dso-lightbox'; overlay.className='eph-dso-lightbox'; overlay.innerHTML='<div class=""eph-dso-lightbox-panel"" role=""dialog"" aria-modal=""true""><button type=""button"" class=""eph-dso-lightbox-close"" aria-label=""Cerrar imagen"">×</button><img class=""eph-dso-lightbox-image"" src=""'+u+'"" alt=""'+(a||'')+'"" loading=""eager""/></div>'; overlay.addEventListener('click',function(){window.closeDsoLightbox();}); overlay.querySelector('.eph-dso-lightbox-panel').addEventListener('click',function(e){e.stopPropagation();}); overlay.querySelector('.eph-dso-lightbox-close').addEventListener('click',function(e){e.stopPropagation(); window.closeDsoLightbox();}); function onKey(e){ if(e.key==='Escape') window.closeDsoLightbox(); } overlay._onKey=onKey; document.addEventListener('keydown', onKey); document.body.appendChild(overlay);}; window.closeDsoLightbox=function(){const overlay=document.getElementById('obs-dso-lightbox'); if(!overlay) return; if(overlay._onKey) document.removeEventListener('keydown', overlay._onKey); overlay.remove();}; }";
+
+                await JS.InvokeVoidAsync("eval", lite);
+            }
+            catch
+            {
+                // ignore
+            }
+            try
+            {
+                await JS.InvokeVoidAsync("setupComboBoxClickHandlers",
+                    new[] { "eph-dso-catalog", "eph-dso-constellation", "eph-dso-instrument", "eph-dso-sky" });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error setting up combo box handlers: {ex.Message}");
+            }
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+}

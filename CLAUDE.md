@@ -41,7 +41,7 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 | `ObservApp.Web/` | Host SSR para desarrollo local. Stubs `Ssr*.cs`. APIs proxy en `Program.cs`. |
 | `ObservApp.Web.Client/` | Cliente WASM. Servicios `Web*.cs`. Deploy en Azure Static Web Apps. |
 | `api/` | Azure Functions (Node.js 22) de la web publicada: `/api/rss-proxy` y `/api/wp-proxy`, equivalentes a los de `ObservApp.Web/Program.cs`. Mantener ambos sincronizados. Tests: `npm test` en `api/`. |
-| `ObservApp.Shared.Tests/` | Tests unitarios xUnit v3 (Microsoft Testing Platform, activado en `global.json`). |
+| `ObservApp.Shared.Tests/` | Tests unitarios xUnit v3 (Microsoft Testing Platform, activado en `global.json`). `Architecture/` = tests de arquitectura (NetArchTest + Mono.Cecil): fallan si Shared referencia MAUI o aparece `new HttpClient(` |
 
 ---
 
@@ -51,7 +51,7 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 |---|---|
 | Texto en componentes | `@L["Clave"]` con `@inject IStringLocalizer<App> L`; clave nueva siempre en los 8 `.resx` a la vez |
 | Mensajes de error en servicios | Inyectar `IStringLocalizer<App>` y usar claves `Auth_Error_*`, `Gps_Error_*`, `Articles_Error_*`, `Rss_Error_*`, `Obs_Error_*`; con parámetros `_l["Clave", arg]`. Nunca texto literal en `LastError` |
-| Formularios | `<div>` + `@onclick`, **nunca** `<form>` |
+| Formularios | `<div>` + `@onclick`, **nunca** `<form>`. Elemento interactivo = accesible por teclado: usar `<ClickableDiv>` (o `role="button"` + `tabindex="0"` + Enter/Espacio a mano) |
 | Nuevo servicio multiplataforma | Interfaz en `Shared/Services/`, implementaciones `Maui*`, `Web*`, `Ssr*` |
 | Cálculo astronómico | En servicios (`Services/Astronomia/`, `Services/Calculadoras/<Nombre>/`) con tests; `Observer` con altitud en **metros** |
 | Variables efemerides | Prefijo `Eph_` |
@@ -73,11 +73,13 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 | `/calculadoras/eclipse` | `CalculadoraEclipse.razor` |
 | `/calculadoras/fov` | `CalculadoraFOV.razor` |
 | `/senales` | `Senales.razor` — noticias WP + RSS + TTS |
-| `/planificacion` | `Planificacion.razor` — **privada** (AuthGuard) |
+| `/planificacion` | `Planificacion.razor` — **privada** (AuthGuard). Combo de ubicación desde `location_entries` (favoritas primero); al guardar añade la ubicación (`source='planner'`) salvo que haya otra a < 30 m (`LocationEntrySync`) |
 | `/historial` | `Historial.razor` — **privada** (AuthGuard) |
-| `/mapa`, `/configuracion/ubicaciones` | `GestionUbicaciones.razor` |
+| `/mapa` | `Mapa.razor` — favoritas + registros de TiempoUbicacionApp (`location_entries`, importar/exportar `Ubicaciones.db` con sql.js) en `<ObsMap>` (Leaflet local; capas OSM, Google sin API key, OpenTopoMap; CARTO descartada porque pide API key) |
+| `/configuracion/ubicaciones` | `GestionUbicaciones.razor` — favoritas en local + `favorite_locations` + fila en `location_entries` (`is_favorite`, `favorite_id`); el Mapa sube las que falten |
 | `/login`, `/confirm-otp` | `Login.razor`, `ConfirmOtp.razor` |
 | `/reset-password` | `ResetPassword.razor` — recuperación por código OTP (plantilla "Reset Password" de Supabase con `{{ .Token }}`) |
+| `/perfil` | `Perfil.razor` — **privada** (AuthGuard). Nick + avatar (`profiles`, galería `AvatarCatalog`) y equipo: telescopios, oculares (n:m con telescopios) y cámaras (`user_*`). Catálogo local `Resources/equipment-catalog.json`; `is_manual` si no viene del catálogo o se editó su óptica. Las calculadoras usan `<MyEquipmentPicker>`; la portada, `<HomeProfileCard>` |
 | `/configuracion` | `Configuracion.razor` |
 | `/about` | `AboutPage.razor` |
 
@@ -87,8 +89,9 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 
 ```
 ❌ Hardcodear texto en español en .razor
-❌ Usar Preferences / SecureStorage / Geolocation directamente en Shared
-❌ new HttpClient() — usar IHttpClientFactory
+❌ Usar Preferences / SecureStorage / Geolocation directamente en Shared (lo enforcean los tests de arquitectura)
+❌ new HttpClient() — usar IHttpClientFactory (lo enforcean los tests de arquitectura)
+❌ Elementos interactivos sin acceso por teclado — usar <ClickableDiv> o role/tabindex/Enter-Espacio
 ❌ AutoConnectRealtime = true
 ❌ Lógica astronómica en ViewModels o componentes Razor
 ❌ Añadir calculadoras al menú lateral
@@ -114,3 +117,4 @@ dotnet build ObservApp.slnx
 - `build.yml` → Android APK + Windows MSIX + Web WASM
 - `azure-static-web-apps-*.yml` → deploy automático en Azure Static Web Apps (plan Free, límite 250 MB)
 - Versiones: GitVersion 6.3 por tags `vX.Y.Z`
+- MSIX local: `dotnet publish ObservApp/ObservApp.csproj -f net10.0-windows10.0.26100.0 -c Release -p:PublishProfile=MSIX-win-x64`. Los perfiles usan `RuntimeIdentifierOverride` (nunca `RuntimeIdentifier`, que contamina el TFM Android: NU1102 o DLL de Shared obsoleta). `Package.appxmanifest` debe mantener `Version="0.0.0.0"` (lo rellena GitVersion); el asistente "Crear paquetes de aplicación" de VS lo sobrescribe, revertirlo

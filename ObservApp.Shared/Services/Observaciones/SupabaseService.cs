@@ -1,8 +1,11 @@
 namespace ObservApp.Shared.Services;
 
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 using ObservApp.Shared.Models;
+using System.Text.Json;
 using Supabase;
+using Supabase.Postgrest.Exceptions;
 using AppStrings = ObservApp.Resources.Strings.App;
 
 /// <summary>
@@ -12,9 +15,11 @@ public class SupabaseService : IObservationService
 {
 	private readonly Client _supabase;
 	private readonly IStringLocalizer<AppStrings> _l;
+	private readonly ILogger<SupabaseService> _logger;
 	private readonly SemaphoreSlim _initializeLock = new(1, 1);
 	private bool _initialized;
 	private string? _lastError;
+	private List<ObservationSession> _lastSuccessfulSessions = [];
 
 	public string? LastError
 	{
@@ -22,10 +27,14 @@ public class SupabaseService : IObservationService
 		private set => _lastError = value;
 	}
 
-	public SupabaseService(Client supabase, IStringLocalizer<AppStrings> localizer)
+	public SupabaseService(
+		Client supabase,
+		IStringLocalizer<AppStrings> localizer,
+		ILogger<SupabaseService> logger)
 	{
 		_supabase = supabase;
 		_l = localizer;
+		_logger = logger;
 	}
 
 	public async Task<List<ObservationSession>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -47,12 +56,19 @@ public class SupabaseService : IObservationService
 				.Where(o => o.UserId == userId)
 				.Get(cancellationToken: cancellationToken);
 
-			return result?.Models ?? new List<ObservationSession>();
+			var sessions = (result?.Models ?? new List<ObservationSession>())
+				.Select(NormalizeSessionDate)
+				.ToList();
+			_lastSuccessfulSessions = sessions;
+			return sessions;
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
-			return new List<ObservationSession>();
+			_logger.LogError(ex, "Error al cargar sesiones de observación.");
+			LastError = _l["Obs_Error_Generic"];
+			return _lastSuccessfulSessions.Count > 0
+				? _lastSuccessfulSessions.Select(s => s).ToList()
+				: new List<ObservationSession>();
 		}
 	}
 
@@ -75,11 +91,19 @@ public class SupabaseService : IObservationService
 				.Where(o => o.Id == id && o.UserId == userId)
 				.Single();
 
-			return result;
+			if (result is null)
+			{
+				return null;
+			}
+
+			var normalized = NormalizeSessionDate(result);
+			ReplaceCachedSession(normalized);
+			return normalized;
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al obtener la sesión de observación {ObservationId}.", id);
+			LastError = _l["Obs_Error_Generic"];
 			return null;
 		}
 	}
@@ -99,22 +123,27 @@ public class SupabaseService : IObservationService
 			}
 
 			session.UserId = userId;
+			session.Date = EnsureUtcDateTime(session.Date, assumeUnspecifiedIsUtc: false);
+			session.Seeing = ObservationSession.NormalizeConditionValue(session.Seeing);
+			session.Transparency = ObservationSession.NormalizeConditionValue(session.Transparency);
 
 			if (session.Id == Guid.Empty)
 			{
 				session.Id = Guid.NewGuid();
 			}
 
-			var existing = await _supabase
+			var existingResult = await _supabase
 				.From<ObservationSession>()
 				.Where(o => o.Id == session.Id && o.UserId == userId)
-				.Single();
+				.Range(0, 0)
+				.Get();
 
-			if (existing != null)
+			var existing = existingResult?.Models?.FirstOrDefault();
+			if (existing is not null)
 			{
 				await _supabase
 					.From<ObservationSession>()
-					.Where(o => o.Id == session.Id)
+					.Where(o => o.Id == session.Id && o.UserId == userId)
 					.Update(session);
 			}
 			else
@@ -124,11 +153,32 @@ public class SupabaseService : IObservationService
 					.Insert(session);
 			}
 
+			ReplaceCachedSession(session);
 			return true;
+		}
+		catch (PostgrestException ex)
+		{
+			var postgrestCode = TryGetPostgrestCode(ex);
+			_logger.LogError(ex,
+				"Error de PostgREST al guardar la sesión de observación {ObservationId}. Code={Code}, Status={Status}, Content={Content}, Reason={Reason}",
+				session.Id,
+				postgrestCode,
+				ex.StatusCode,
+				ex.Content,
+				ex.Reason);
+			LastError = postgrestCode switch
+			{
+				"PGRST204" or "42703" or "42P01" or "PGRST205" => _l["Obs_Error_DatabaseSetup"],
+				"42501" or "PGRST301" => _l["Obs_Error_NotAuthenticated"],
+				"23502" or "23503" or "23514" or "22P02" or "23505" => _l["Obs_Error_Generic"],
+				_ => _l["Obs_Error_Generic"]
+			};
+			return false;
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al guardar la sesión de observación {ObservationId}.", session.Id);
+			LastError = _l["Obs_Error_Generic"];
 			return false;
 		}
 	}
@@ -152,13 +202,39 @@ public class SupabaseService : IObservationService
 				.Where(o => o.Id == id && o.UserId == userId)
 				.Delete();
 
+			_lastSuccessfulSessions = _lastSuccessfulSessions.Where(s => s.Id != id).ToList();
 			return true;
 		}
 		catch (Exception ex)
 		{
-			LastError = ex.Message;
+			_logger.LogError(ex, "Error al eliminar la sesión de observación {ObservationId}.", id);
+			LastError = _l["Obs_Error_Generic"];
 			return false;
 		}
+	}
+
+	private static string? TryGetPostgrestCode(PostgrestException exception)
+	{
+		if (string.IsNullOrWhiteSpace(exception.Content))
+		{
+			return null;
+		}
+
+		try
+		{
+			using var doc = JsonDocument.Parse(exception.Content);
+			if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+				doc.RootElement.TryGetProperty("code", out var codeElement) &&
+				codeElement.ValueKind == JsonValueKind.String)
+			{
+				return codeElement.GetString();
+			}
+		}
+		catch (JsonException)
+		{
+		}
+
+		return null;
 	}
 
 	private async Task EnsureInitializedAsync()
@@ -183,5 +259,40 @@ public class SupabaseService : IObservationService
 		{
 			_initializeLock.Release();
 		}
+	}
+
+	private static ObservationSession NormalizeSessionDate(ObservationSession session)
+	{
+		session.Date = EnsureUtcDateTime(session.Date, assumeUnspecifiedIsUtc: true);
+		session.Seeing = ObservationSession.NormalizeConditionValue(session.Seeing);
+		session.Transparency = ObservationSession.NormalizeConditionValue(session.Transparency);
+		return session;
+	}
+
+	private static DateTime EnsureUtcDateTime(DateTime value, bool assumeUnspecifiedIsUtc)
+	{
+		var offset = value.Kind switch
+		{
+			DateTimeKind.Utc => new DateTimeOffset(value, TimeSpan.Zero),
+			DateTimeKind.Local => new DateTimeOffset(value),
+			_ => assumeUnspecifiedIsUtc
+				? new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc), TimeSpan.Zero)
+				: new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Local))
+		};
+
+		return offset.UtcDateTime;
+	}
+
+	private void ReplaceCachedSession(ObservationSession session)
+	{
+		var normalized = NormalizeSessionDate(session);
+		var existingIndex = _lastSuccessfulSessions.FindIndex(s => s.Id == normalized.Id);
+		if (existingIndex >= 0)
+		{
+			_lastSuccessfulSessions[existingIndex] = normalized;
+			return;
+		}
+
+		_lastSuccessfulSessions.Add(normalized);
 	}
 }

@@ -27,7 +27,7 @@
         <DefaultLanguage>es-ES</DefaultLanguage>
         <AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
         <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
-        <AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
+        <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
         <AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
         <GenerateTestArtifacts>True</GenerateTestArtifacts>
       <UserSecretsId>64ae768e-41f7-46bd-98b9-e21a8e9dae93</UserSecretsId>
@@ -43,6 +43,12 @@
          Uso: dotnet build/publish -f net10.0-windows10.0.26100.0 -p:RuntimeIdentifierOverride=win-x64 -->
     <PropertyGroup Condition="$(TargetFramework.Contains('-windows')) and '$(RuntimeIdentifierOverride)' != ''">
         <RuntimeIdentifier>$(RuntimeIdentifierOverride)</RuntimeIdentifier>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
+      <AndroidKeyStore>False</AndroidKeyStore>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-android|AnyCPU'">
+      <AndroidKeyStore>False</AndroidKeyStore>
     </PropertyGroup>
 
     <ItemGroup>
@@ -72,24 +78,24 @@
 
     <ItemGroup>
       <!-- MAUI core -->
-      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.14" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.14" />
-      <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.14" />
-      <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.120" />
-      <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.120" />
-      <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.14" />
-      <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.14" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.16" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.16" />
+      <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.16" />
+      <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+      <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.130" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
+      <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
       <PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
 
       <!-- Supabase — nombre correcto del paquete desde v1.x -->
-      <PackageReference Include="Supabase" Version="8.9.0" />
+      <PackageReference Include="Supabase" Version="8.19.0" />
 
       <!-- Astronomy Engine — cálculos offline de planetas, luna, eclipses -->
       <PackageReference Include="CosineKitty.AstronomyEngine" Version="2.1.19" />
 
       <!-- Community Toolkit MAUI — permisos, share, toast nativo Android -->
-      <PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
-      <PackageReference Include="Syncfusion.Licensing" Version="35.1.43" />
+      <PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+      <PackageReference Include="Syncfusion.Licensing" Version="36.1.30" />
   </ItemGroup>
 
 	<ItemGroup>

@@ -277,3 +277,47 @@ window.observApp.stopSpeaking = function () {
         console.warn('[ObservApp] stopSpeaking error:', e);
     }
 };
+
+window.observApp.eclipseNotifications = window.observApp.eclipseNotifications || {};
+window.observApp.eclipseNotifications.schedule = async function (items) {
+    if (!('Notification' in window) || !Array.isArray(items) || items.length === 0) {
+        return false;
+    }
+
+    var permission = Notification.permission;
+    if (permission !== 'granted') {
+        permission = await Notification.requestPermission();
+    }
+
+    if (permission !== 'granted') {
+        return false;
+    }
+
+    var now = Date.now();
+    items.forEach(function (item) {
+        var when = Date.parse(item.utcIso);
+        if (isNaN(when)) {
+            return;
+        }
+
+        var delay = when - now;
+        if (delay <= 0) {
+            return;
+        }
+
+        setTimeout(function () {
+            try {
+                new Notification(item.title || 'ObservApp', {
+                    body: item.body || '',
+                    tag: 'observapp-eclipse-' + item.utcIso,
+                    renotify: false,
+                    silent: false
+                });
+            } catch (e) {
+                console.warn('[ObservApp] Notification error:', e);
+            }
+        }, delay);
+    });
+
+    return true;
+};

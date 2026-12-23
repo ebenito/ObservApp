@@ -1,0 +1,172 @@
+@using System.Globalization
+@using ObservApp.Shared.Formatters
+@using ObservApp.Shared.Models.PageModels
+
+@* Tarjeta de un objeto de cielo profundo con su visibilidad nocturna.
+   Usada por DsoSection; el lightbox se abre vía JS global (showDsoLightbox). *@
+<div class="eph-dso-card @EfemeridesUiFormatter.DsoAccentClass(Item.Dso.Type)" @key="Item.Dso.Id">
+    <div class="eph-dso-media-layout">
+        <div class="eph-dso-thumb-wrap">
+            @if (Item.ThumbnailFailed)
+            {
+                <div class="eph-dso-thumb-fallback" role="img" aria-label="@EfemeridesUiFormatter.DsoThumbnailAltText(Item.Dso)">
+                    <span class="eph-dso-thumb-fallback-emoji">@Item.Dso.Emoji</span>
+                    <span class="eph-dso-thumb-fallback-id">@Item.Dso.Id</span>
+                </div>
+            }
+            else
+            {
+                <img class="eph-dso-thumb"
+                     src="@EfemeridesUiFormatter.BuildDsoThumbnailUrl(Item.Dso)"
+                     alt="@EfemeridesUiFormatter.DsoThumbnailAltText(Item.Dso)"
+                     loading="lazy"
+                     referrerpolicy="no-referrer"
+                     role="button"
+                     tabindex="0"
+                     @onclick="OpenLightbox"
+                     @onkeydown="OnThumbKey"
+                     @onerror="() => OnImageError.InvokeAsync(Item)" />
+            }
+        </div>
+
+        <div class="eph-dso-main">
+            <div class="eph-dso-card-top">
+                <div class="eph-dso-title-wrap">
+                    <span class="eph-dso-emoji">@Item.Dso.Emoji</span>
+                    <div>
+                        <div class="eph-dso-name-line">
+                            <span class="eph-dso-id">@Item.Dso.Id</span>
+                            <span class="eph-dso-name">@Item.Dso.Name</span>
+                        </div>
+                        <div class="eph-dso-constellation">@L["Eph_DSO_Constellation"]: @Item.Dso.Constellation</div>
+                    </div>
+                </div>
+                <div class="eph-dso-type-line">@EfemeridesUiFormatter.DsoTypeLabel(L, Item.Dso.Type) · @L["Eph_DSO_Magnitude"] @Item.Dso.Magnitude.ToString("F1", CultureInfo.InvariantCulture)</div>
+            </div>
+
+            @if ((Item.Dso.Catalogs?.Any() ?? false) || (Item.Dso.AltNames?.Any() ?? false))
+            {
+                <div class="eph-dso-metadata-section">
+                    @if (Item.Dso.Catalogs?.Any() ?? false)
+                    {
+                        <div class="eph-dso-field">
+                            <span class="eph-dso-field-label"><span aria-hidden="true">📋</span> @L["Eph_DSO_Filter_Catalog"]</span>
+                            <div class="eph-dso-badge-list">
+                                @foreach (var cat in Item.Dso.Catalogs)
+                                {
+                                    <span class="eph-dso-badge">@cat</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (Item.Dso.AltNames?.Any() ?? false)
+                    {
+                        <div class="eph-dso-field">
+                            <span class="eph-dso-field-label"><span aria-hidden="true">🏷️</span> @L["Eph_DSO_Filter_All"]</span>
+                            <div class="eph-dso-alt-names">
+                                @foreach (var altName in Item.Dso.AltNames)
+                                {
+                                    <span class="eph-dso-altname">@altName</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="eph-dso-stats-grid">
+                <div class="stat-row">
+                    <span class="stat-label">@L["Eph_DSO_MaxAlt"]</span>
+                    <span class="stat-value">@Item.MaxAltitude.ToString("F1", CultureInfo.InvariantCulture)°</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">@L["Eph_DSO_BestTime"]</span>
+                    @EfemeridesUiFormatter.FormatTimeOpt(Item.BestViewingTime)
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">@L["Eph_DSO_VisibleFrom"]</span>
+                    @EfemeridesUiFormatter.FormatTimeOpt(Item.VisibleFrom)
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">@L["Eph_DSO_VisibleTo"]</span>
+                    @EfemeridesUiFormatter.FormatTimeOpt(Item.VisibleUntil)
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Item.Dso.RecommendedInstrument) || !string.IsNullOrEmpty(Item.Dso.SkyRequirement))
+            {
+                <div class="eph-dso-observation-reqs">
+                    @if (!string.IsNullOrEmpty(Item.Dso.RecommendedInstrument))
+                    {
+                        <div class="eph-dso-req-item">
+                            <span class="eph-dso-req-icon" aria-hidden="true">🔭</span>
+                            <div>
+                                <div class="eph-dso-req-label">@L["Eph_DSO_Filter_Instrument"]</div>
+                                <div class="eph-dso-req-value">@Item.Dso.RecommendedInstrument</div>
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Item.Dso.SkyRequirement))
+                    {
+                        <div class="eph-dso-req-item">
+                            <span class="eph-dso-req-icon" aria-hidden="true">🌌</span>
+                            <div>
+                                <div class="eph-dso-req-label">@L["Eph_DSO_Filter_Sky"]</div>
+                                <div class="eph-dso-req-value">@Item.Dso.SkyRequirement</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (Item.Dso.BestMonths?.Any() ?? false)
+            {
+                <div class="eph-dso-months-section">
+                    <span class="eph-dso-months-label"><span aria-hidden="true">📅</span> @L["Eph_DSO_BestMonths"]</span>
+                    <div class="eph-dso-months-grid">
+                        @foreach (var month in Item.Dso.BestMonths)
+                        {
+                            <span class="eph-dso-month-badge">@month</span>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="eph-dso-track-wrap">
+                <div class="eph-dso-track-labels">
+                    @EfemeridesUiFormatter.FormatTimeOpt(NightStartUtc)
+                    @EfemeridesUiFormatter.FormatTimeOpt(NightEndUtc)
+                </div>
+                <div class="eph-dso-track">
+                    <div class="eph-dso-track-visible" style="@EfemeridesUiFormatter.BuildDsoVisibilityStyle(Item)"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public DsoVisibility Item { get; set; } = default!;
+    [Parameter] public DateTime? NightStartUtc { get; set; }
+    [Parameter] public DateTime? NightEndUtc { get; set; }
+    [Parameter, EditorRequired] public EventCallback<DsoVisibility> OnImageError { get; set; }
+
+    [Inject] public IJSRuntime JS { get; set; } = default!;
+    [Inject] public IStringLocalizer<ObservApp.Resources.Strings.App> L { get; set; } = default!;
+
+    private void OpenLightbox()
+    {
+        if (Item.ThumbnailFailed)
+            return;
+
+        var url = EfemeridesUiFormatter.BuildDsoLargeImageUrl(Item.Dso);
+        var alt = EfemeridesUiFormatter.DsoThumbnailAltText(Item.Dso);
+        _ = JS.InvokeVoidAsync("showDsoLightbox", url, alt);
+    }
+
+    private void OnThumbKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+            OpenLightbox();
+    }
+}

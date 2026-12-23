@@ -2,7 +2,7 @@
   "name": "observapp-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Proxys RSS y WordPress para ObservApp Web publicada en Azure Static Web Apps (equivalentes a /api/rss-proxy y /api/wp-proxy de ObservApp.Web/Program.cs)",
+  "description": "Proxys RSS, WordPress y 7Timer para ObservApp Web publicada en Azure Static Web Apps (equivalentes a /api/rss-proxy, /api/wp-proxy y /api/astro-7timer-proxy de ObservApp.Web/Program.cs)",
   "main": "src/functions/*.js",
   "engines": {
     "node": ">=22"

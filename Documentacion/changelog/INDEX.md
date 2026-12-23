@@ -1,11 +1,56 @@
 # Índice de Cambios - Octubre 2024 a Enero 2025
 
 ## Última Actualización
-**2025-01-15** - Implementación de autenticación y persistencia en Supabase
+**2026-12-23** - Planificación + previsión astronómica (fases 0–5, fixes de navegación y pendiente de parpadeo)
 
 ---
 
 ## 📚 Changelog del Proyecto
+
+### 2026-12: Planificación + previsión astronómica (sesión)
+**Archivo:** `2026_12_planificacion_prevision_astronomica.md`
+
+- Implementación por fases 0–5 del plan de Planificación + Previsión
+- Servicio meteo astronómico (Open-Meteo + 7Timer) con fallback y caché
+- Búsqueda de ubicación por nombre, mapa y altitud automática
+- Sugerencias de objetos visibles con checks y semántica observados/planificados
+- Fixes de Home/Historial hacia edición directa de planificación
+- Incidencia abierta documentada: parpadeo al cargar planificación existente
+
+---
+
+### 2026-12: Calidad, accesibilidad y refactoring
+**Archivo:** `2026_12_calidad_accesibilidad_refactoring.md`
+
+- Tests de arquitectura con NetArchTest + Mono.Cecil (reglas MAUI/HttpClient enforceadas)
+- Accesibilidad por teclado (ClickableDiv) y clave localizada en 8 idiomas
+- Skip explícito del test de integración Supabase en CI
+- Efemerides.razor 1171→419 líneas; CalculadoraTiemposEclipse 1081→500 líneas
+- Limpieza de código muerto (DsoList, .Backup.tmp)
+
+---
+
+### 2026-11: Perfil de usuario y equipo
+**Archivo:** `2026_11_perfil_equipo.md`
+
+- Perfil en Supabase (nick + avatar predefinido)
+- Telescopios, oculares (n:m con telescopios) y cámaras del usuario
+- Catálogo local de equipo (JSON embebido) con marca `is_manual`
+- Tarjeta de perfil en la portada y selector "Mi equipo" en las calculadoras
+
+---
+
+### 2026-11: Sprint de calidad y endurecimiento
+**Archivo:** `2026_11_sprint_calidad_endurecimiento.md`
+
+Mejoras transversales de calidad:
+- Seguridad de sesión (sin persistencia de contraseña)
+- Hardening de autenticación Supabase
+- CI con gates y cache
+- Cobertura de tests ampliada
+- Observabilidad y errores localizados
+
+---
 
 ### 2025-01: Autenticación y Persistencia en Supabase
 **Archivo:** `2025_01-autenticacion-supabase.md`
@@ -60,8 +105,8 @@ Estructura inicial:
 
 #### Autenticación y Bases de Datos
 - Ver: `2025_01-autenticacion-supabase.md`
-- Archivo técnico: `Documentacion/Supabase_SQL_Schema.sql`
-- Localización: `Documentacion/Localization_Summary.md`
+- Archivo técnico: `Documentacion/Supabase/Supabase_SQL_Schema.sql`
+- Localización: `Documentacion/Supabase/Localization_Summary.md`
 
 #### Arquitectura General
 - Ver: `2026_06-refactoring-arquitectura-completa.md`

@@ -1,0 +1,57 @@
+.mep {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-lg, 14px);
+    border: 1px solid rgba(244, 196, 48, 0.35);
+    background: linear-gradient(165deg, rgba(13, 27, 42, 0.92), rgba(27, 42, 59, 0.88));
+}
+
+.mep-title {
+    flex-basis: 100%;
+    color: var(--obs-star);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.mep-field {
+    display: grid;
+    gap: 4px;
+    flex: 1 1 220px;
+    min-width: 0;
+    color: var(--obs-comet);
+    font-size: 0.75rem;
+}
+
+.mep-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid rgba(46, 64, 87, 0.9);
+    background: rgba(13, 27, 42, 0.95);
+    color: var(--obs-moon);
+    font-size: 0.85rem;
+}
+
+.mep-select:focus {
+    outline: none;
+    border-color: var(--obs-star);
+}
+
+.mep-hint {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--obs-comet);
+    font-size: 0.78rem;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(244, 196, 48, 0.5);
+}
+
+.mep-hint:hover {
+    color: var(--obs-star);
+}

@@ -1,6 +1,7 @@
 @inject AppState AppState
 @inject IAuthService AuthService
 @inject NavigationManager NavManager
+@inject ILogger<AuthGuard> Logger
 
 @if (AppState.IsAuthenticated)
 {
@@ -16,26 +17,12 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (AppState.IsAuthenticated)
-        {
-            return;
-        }
+        var authenticated = await AuthGuardSessionRestorer.EnsureAuthenticatedAsync(
+            AppState,
+            AuthService,
+            ex => Logger.LogWarning(ex, "No se pudo restaurar la sesión en AuthGuard."));
 
-        // Al recargar la página (o entrar por URL directa) AppState arranca vacío aunque
-        // haya una sesión guardada. Intentar restaurarla antes de expulsar al usuario.
-        try
-        {
-            if (await AuthService.TryRestoreSessionAsync())
-            {
-                AppState.CurrentUser = AuthService.CurrentUser;
-            }
-        }
-        catch
-        {
-            // Sin sesión restaurable: se redirige a continuación.
-        }
-
-        if (!AppState.IsAuthenticated)
+        if (!authenticated)
         {
             // Sin forceLoad: una recarga completa reinicia el WASM y pierde el estado en memoria.
             NavManager.NavigateTo(RedirectTo);

@@ -28,9 +28,9 @@ public interface IAuthService
 	Task<bool> SignUpAsync(string email, string password);
 
 	/// <summary>
-	/// Inicia sesión con email y contraseña.
+	/// Inicia sesión con email y contraseña y conserva únicamente los tokens de sesión.
 	/// </summary>
-	Task<bool> LoginAsync(string email, string password, bool rememberCredentials = false);
+	Task<bool> LoginAsync(string email, string password);
 
 	/// <summary>
 	/// Verifica el OTP de registro enviado por email.

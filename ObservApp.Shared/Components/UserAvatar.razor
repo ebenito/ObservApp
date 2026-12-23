@@ -1,0 +1,17 @@
+@using ObservApp.Shared.Models
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+
+<img class="user-avatar @CssClass"
+     src="@AvatarCatalog.GetImagePath(AvatarId)"
+     alt="@L[AvatarCatalog.Get(AvatarId).NameKey]"
+     width="@Size" height="@Size"
+     loading="lazy" />
+
+@code {
+    /// <summary>Id del avatar (<see cref="AvatarCatalog"/>); si no existe se usa el predeterminado.</summary>
+    [Parameter] public string? AvatarId { get; set; }
+
+    [Parameter] public int Size { get; set; } = 48;
+
+    [Parameter] public string? CssClass { get; set; }
+}

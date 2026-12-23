@@ -1,6 +1,7 @@
 namespace ObservApp.Shared.Models;
 
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Supabase.Postgrest.Attributes;
 using Supabase.Postgrest.Models;
 
@@ -44,13 +45,17 @@ public class ObservationSession : BaseModel
 	[Column("location_name")]
 	public string LocationName { get; set; } = string.Empty;
 
+	/// <summary>Altitud del lugar de observación en metros sobre el nivel del mar.</summary>
+	[Column("altitude_m")]
+	public double? AltitudeM { get; set; }
+
 	/// <summary>Índice de seeing (1-5, siendo 5 excelente).</summary>
 	[Column("seeing")]
-	public SeeingCondition Seeing { get; set; } = SeeingCondition.Average;
+	public int Seeing { get; set; } = 3;
 
 	/// <summary>Índice de transparencia (1-5, siendo 5 excelente).</summary>
 	[Column("transparency")]
-	public TransparencyCondition Transparency { get; set; } = TransparencyCondition.Average;
+	public int Transparency { get; set; } = 3;
 
 	/// <summary>Objetos observados durante la sesión.</summary>
 	[Column("targets")]
@@ -63,22 +68,44 @@ public class ObservationSession : BaseModel
 	/// <summary>Fecha de actualización.</summary>
 	[Column("updated_at")]
 	public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-}
 
-public enum SeeingCondition
-{
-	Poor = 1,
-	BelowAverage = 2,
-	Average = 3,
-	Good = 4,
-	Excellent = 5
-}
+	/// <summary>
+	/// Vista en DateTimeOffset para migración gradual sin romper el esquema actual.
+	/// </summary>
+	[JsonIgnore]
+	public DateTimeOffset DateOffset
+	{
+		get => ToDateTimeOffsetUtc(Date);
+		set => Date = value.UtcDateTime;
+	}
 
-public enum TransparencyCondition
-{
-	Poor = 1,
-	BelowAverage = 2,
-	Average = 3,
-	Good = 4,
-	Excellent = 5
+	[JsonIgnore]
+	public DateTimeOffset CreatedAtOffset
+	{
+		get => ToDateTimeOffsetUtc(CreatedAt);
+		set => CreatedAt = value.UtcDateTime;
+	}
+
+	[JsonIgnore]
+	public DateTimeOffset UpdatedAtOffset
+	{
+		get => ToDateTimeOffsetUtc(UpdatedAt);
+		set => UpdatedAt = value.UtcDateTime;
+	}
+
+	public static int NormalizeConditionValue(int value)
+		=> Math.Clamp(value, 1, 5);
+
+	public static bool IsPastOrPresent(DateTime sessionDate, DateTime now)
+		=> sessionDate <= now;
+
+	private static DateTimeOffset ToDateTimeOffsetUtc(DateTime value)
+	{
+		return value.Kind switch
+		{
+			DateTimeKind.Utc => new DateTimeOffset(value, TimeSpan.Zero),
+			DateTimeKind.Local => value.ToUniversalTime(),
+			_ => DateTime.SpecifyKind(value, DateTimeKind.Local).ToUniversalTime()
+		};
+	}
 }

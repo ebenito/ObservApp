@@ -13,6 +13,8 @@ using Syncfusion.Blazor;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
+RegisterGlobalExceptionHooks();
+
 using var startupConfigHttp = new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) };
 // En modo HOSTED: la configuración del cliente llega desde /api/client-config.
 // En modo STANDALONE: cargar appsettings.Local.json desde wwwroot.
@@ -47,6 +49,24 @@ async Task LoadOptionalConfigurationAsync(string relativeUrl)
 	}
 }
 
+static void ValidateSupabaseConfiguration(string supabaseUrl, string supabaseKey)
+{
+	if (string.IsNullOrWhiteSpace(supabaseUrl))
+	{
+		throw new InvalidOperationException("Falta la configuración obligatoria SupabaseUrl.");
+	}
+
+	if (!Uri.TryCreate(supabaseUrl, UriKind.Absolute, out _))
+	{
+		throw new InvalidOperationException("La configuración SupabaseUrl no es una URL válida.");
+	}
+
+	if (string.IsNullOrWhiteSpace(supabaseKey))
+	{
+		throw new InvalidOperationException("Falta la configuración obligatoria SupabaseAnonKey.");
+	}
+}
+
 #if STANDALONE_WASM
 // Solo activo en el build standalone para Azure Static Web Apps.
 // En modo hosted (local + MAUI) el servidor registra los root components
@@ -62,7 +82,13 @@ var syncfusionKey =
 	string.Empty;
 
 if (!string.IsNullOrEmpty(syncfusionKey))
+{
 	Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
+}
+else
+{
+	Console.WriteLine("[Startup][WARN] SyncfusionLicenseKey vacío; la UI de Syncfusion puede fallar en ejecución.");
+}
 
 builder.Services.AddSyncfusionBlazor();
 builder.Services.AddLocalization();
@@ -72,7 +98,13 @@ builder.Services.AddSingleton<INavigationHistoryService, NavigationHistoryServic
 builder.Services.AddSingleton<IAppLifecycleService, WebClientAppLifecycleService>();
 builder.Services.AddSingleton<IGeolocationService, WebGeolocationService>();
 builder.Services.AddSingleton<IFavoriteLocationsService, WebFavoriteLocationsService>();
+builder.Services.AddSingleton<ILocationEntriesService, SupabaseLocationEntriesService>();
+builder.Services.AddScoped<ILocationDbFileCodec, SqlJsLocationDbFileCodec>();
+builder.Services.AddScoped<IFileSaveService, WebFileSaveService>();
 builder.Services.AddSingleton<IDsoCatalogProvider, DsoCatalogProvider>();
+builder.Services.AddSingleton<IEquipmentCatalogProvider, EquipmentCatalogProvider>();
+builder.Services.AddSingleton<IProfileService, SupabaseProfileService>();
+builder.Services.AddSingleton<IEquipmentService, SupabaseEquipmentService>();
 builder.Services.AddSingleton<IFilterSvgIconProvider, FilterSvgIconProvider>();
 builder.Services.AddSingleton<ILocationStateService, LocationStateService>();
 builder.Services.AddSingleton<IExternalLinkService, WebExternalLinkService>();
@@ -80,29 +112,25 @@ builder.Services.AddSingleton<ITextToSpeechService, WebTextToSpeechService>();
 builder.Services.AddSingleton<IEclipseCalculatorService, EclipseCalculatorService>();
 builder.Services.AddSingleton<IAumentosCalculatorService, AumentosCalculatorService>();
 builder.Services.AddSingleton<IFovCalculatorService, FovCalculatorService>();
+builder.Services.AddSingleton<IResolutionCalculatorService, ResolutionCalculatorService>();
+builder.Services.AddSingleton<IPlateScaleCalculatorService, PlateScaleCalculatorService>();
+builder.Services.AddSingleton<IObservationCalendarExportService, ObservationCalendarExportService>();
 builder.Services.AddSingleton<IEclipseExposureCalculatorService, EclipseExposureCalculatorService>();
 builder.Services.AddSingleton<ISolLunaCalculatorService, SolLunaCalculatorService>();
 builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
 builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
+builder.Services.AddSingleton<IObservationSuggestionsService, ObservationSuggestionsService>();
+builder.Services.AddSingleton<IPlaceSearchService, PlaceSearchService>();
+builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
 builder.Services.AddSingleton<IEclipseAudioService, WebEclipseAudioService>();
+builder.Services.AddSingleton<IEclipseNotificationService, WebEclipseNotificationService>();
 builder.Services.AddSingleton<IVersionService, VersionService>();
 builder.Services.AddSingleton<AppState>();
 
 // ── Autenticación y persistencia con Supabase ────────────────────────────────
 var supabaseUrl = (builder.Configuration["SupabaseUrl"] ?? string.Empty).Trim();
 var supabaseKey = (builder.Configuration["SupabaseAnonKey"] ?? string.Empty).Trim();
-
-try
-{
-	Console.WriteLine($"[Startup] SupabaseUrl='{supabaseUrl}'");
-	Console.WriteLine($"[Startup] SupabaseAnonKey present={(string.IsNullOrEmpty(supabaseKey) ? "false" : "true")}");
-}
-catch { }
-
-if (!string.IsNullOrEmpty(supabaseUrl) && !Uri.TryCreate(supabaseUrl, UriKind.Absolute, out var _))
-{
-	Console.WriteLine($"[Startup][ERROR] SupabaseUrl no es una URL válida: '{supabaseUrl}'");
-}
+ValidateSupabaseConfiguration(supabaseUrl, supabaseKey);
 
 builder.Services.AddSingleton(sp =>
 {
@@ -114,7 +142,7 @@ builder.Services.AddSingleton(sp =>
 		// SupabaseUrl falta o es inválida, falla con
 		// "Failed to start Websocket client ... net_WebSockets_Scheme" y bloquea el login.
 		AutoConnectRealtime = false,
-		SessionHandler = new DefaultSupabaseSessionHandler(),
+		SessionHandler = Supabase.Gotrue.SessionPersistence.Disabled,
 		HttpClient = httpClientFactory.Create(),
 		StorageClientOptions = new Supabase.Storage.ClientOptions
 		{
@@ -130,7 +158,6 @@ builder.Services.AddSingleton(sp =>
 
 
 builder.Services.AddSingleton<IAuthSessionStore, BrowserAuthSessionStore>();
-builder.Services.AddSingleton<IAuthCredentialStore, BrowserAuthCredentialStore>();
 builder.Services.AddSingleton<IAuthService, AuthService>();
 builder.Services.AddSingleton<SupabaseService>();
 builder.Services.AddSingleton<IObservationService>(
@@ -139,6 +166,7 @@ builder.Services.AddTransient<AuthViewModel>();
 builder.Services.AddTransient<HistorialViewModel>();
 builder.Services.AddTransient<HomeViewModel>();
 builder.Services.AddTransient<EfemeridesViewModel>();
+builder.Services.AddTransient<PrevisionViewModel>();
 
 // ── IRssFeedService vía proxy SSR (evita CORS en WASM) ──────────────────────
 builder.Services.AddHttpClient<IRssFeedService, WebRssFeedService>(client =>
@@ -154,6 +182,16 @@ builder.Services.AddHttpClient<IRssFeedService, WebRssFeedService>(client =>
 builder.Services.AddHttpClient("ProxyHttp", client =>
 {
 	client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
+});
+
+builder.Services.AddHttpClient("WeatherProxy", client =>
+{
+	client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
+});
+
+builder.Services.AddHttpClient("PlaceSearch", client =>
+{
+	client.Timeout = TimeSpan.FromSeconds(10);
 });
 
 builder.Services.AddSingleton<IArticleService>(sp =>
@@ -191,3 +229,17 @@ CultureInfo.DefaultThreadCurrentCulture = culture;
 CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 await host.RunAsync();
+
+static void RegisterGlobalExceptionHooks()
+{
+    AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnhandledException] {args.ExceptionObject}"); } catch { }
+    };
+
+    TaskScheduler.UnobservedTaskException += (_, args) =>
+    {
+        try { Console.WriteLine($"[UnobservedTaskException] {args.Exception}"); } catch { }
+        args.SetObserved();
+    };
+}

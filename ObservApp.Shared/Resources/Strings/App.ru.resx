@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -272,6 +272,9 @@
   </data>
   <data name="Action_Back" xml:space="preserve">
     <value>Назад</value>
+  </data>
+  <data name="Action_MoreInfo" xml:space="preserve">
+    <value>Подробнее</value>
   </data>
   <data name="Action_Add" xml:space="preserve">
     <value>Добавить</value>
@@ -1630,6 +1633,12 @@
   <data name="Plan_Section_Targets" xml:space="preserve">
     <value>Наблюдаемые объекты</value>
   </data>
+  <data name="Plan_Section_Targets_Observed" xml:space="preserve">
+    <value>Наблюдаемые объекты</value>
+  </data>
+  <data name="Plan_Section_Targets_Planned" xml:space="preserve">
+    <value>Планируемые объекты</value>
+  </data>
   <data name="Plan_SessionTitle" xml:space="preserve">
     <value>Заголовок сессии</value>
   </data>
@@ -1645,6 +1654,27 @@
   <data name="Plan_Location" xml:space="preserve">
     <value>Местоположение</value>
   </data>
+  <data name="Plan_LocationSearch_Label" xml:space="preserve">
+    <value>Поиск места на карте</value>
+  </data>
+  <data name="Plan_LocationSearch_Placeholder" xml:space="preserve">
+    <value>Введите город, населённый пункт или место...</value>
+  </data>
+  <data name="Plan_LocationSearch_Button" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="Plan_LocationSearch_NoResults" xml:space="preserve">
+    <value>Места не найдены.</value>
+  </data>
+  <data name="Plan_LocationSearch_MapHint" xml:space="preserve">
+    <value>Вы можете перетащить маркер для точной настройки позиции.</value>
+  </data>
+  <data name="Plan_LocationSearch_AltitudeLoading" xml:space="preserve">
+    <value>Расчёт высоты...</value>
+  </data>
+  <data name="Plan_LocationSearch_Error" xml:space="preserve">
+    <value>Не удалось выполнить поиск места. Повторите попытку.</value>
+  </data>
   <data name="Plan_LocationName" xml:space="preserve">
     <value>Название места</value>
   </data>
@@ -1656,6 +1686,33 @@
   </data>
   <data name="Plan_Notes" xml:space="preserve">
     <value>Заметки</value>
+  </data>
+  <data name="Plan_Suggestions_Title" xml:space="preserve">
+    <value>Основные рекомендуемые объекты для этого окна времени</value>
+  </data>
+  <data name="Plan_Suggestions_Empty" xml:space="preserve">
+    <value>Нет видимых рекомендаций для выбранных даты, времени и места.</value>
+  </data>
+  <data name="Plan_Suggestions_Error" xml:space="preserve">
+    <value>Не удалось рассчитать рекомендации объектов.</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Observed" xml:space="preserve">
+    <value>наблюдался</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Planned" xml:space="preserve">
+    <value>запланирован</value>
+  </data>
+  <data name="Plan_Forecast_AutofillLoading" xml:space="preserve">
+    <value>Применяем seeing и прозрачность из прогноза...</value>
+  </data>
+  <data name="Plan_Forecast_AutofillApplied" xml:space="preserve">
+    <value>Seeing и прозрачность автозаполнены по прогнозу на {0}.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillUnavailable" xml:space="preserve">
+    <value>Нет почасового прогноза для автозаполнения seeing/прозрачности.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillError" xml:space="preserve">
+    <value>Не удалось получить прогноз для автозаполнения seeing/прозрачности.</value>
   </data>
   <data name="Plan_AddTarget" xml:space="preserve">
     <value>+ Добавить объект</value>
@@ -1960,6 +2017,12 @@
   <data name="Obs_Error_NotAuthenticated" xml:space="preserve">
     <value>Пользователь не вошёл в систему.</value>
   </data>
+  <data name="Obs_Error_Generic" xml:space="preserve">
+    <value>Не удалось завершить операцию наблюдений. Попробуйте ещё раз.</value>
+  </data>
+  <data name="Obs_Error_DatabaseSetup" xml:space="preserve">
+    <value>Схема базы данных устарела. Перед сохранением необходимо применить миграцию сессий наблюдений.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>Доступ к геолокации запрещён.</value>
   </data>
@@ -2055,5 +2118,551 @@
   </data>
   <data name="Error_SsrUnavailable" xml:space="preserve">
     <value>Функция недоступна на сервере разработки (SSR).</value>
+  </data>
+  <data name="Map_Subtitle" xml:space="preserve">
+    <value>Избранное: {0} · записей: {1}</value>
+  </data>
+  <data name="Map_FitAll" xml:space="preserve">
+    <value>Показать все</value>
+  </data>
+  <data name="Map_LayersHint" xml:space="preserve">
+    <value>Тип карты (OpenStreetMap, Google…) меняется кнопкой слоёв на карте.</value>
+  </data>
+  <data name="Map_Layer_Osm" xml:space="preserve">
+    <value>OpenStreetMap</value>
+  </data>
+  <data name="Map_Layer_GoogleRoad" xml:space="preserve">
+    <value>Google Карты</value>
+  </data>
+  <data name="Map_Layer_GoogleSatellite" xml:space="preserve">
+    <value>Google Спутник</value>
+  </data>
+  <data name="Map_Layer_GoogleHybrid" xml:space="preserve">
+    <value>Google Гибрид</value>
+  </data>
+  <data name="Map_Layer_GoogleTerrain" xml:space="preserve">
+    <value>Google Рельеф</value>
+  </data>
+  <data name="Map_Layer_Topo" xml:space="preserve">
+    <value>OpenTopoMap (топографическая)</value>
+  </data>
+  <data name="Map_Overlay_Favorites" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="Map_Overlay_Entries" xml:space="preserve">
+    <value>Записи</value>
+  </data>
+  <data name="Map_OpenGoogle" xml:space="preserve">
+    <value>Открыть в Google Картах</value>
+  </data>
+  <data name="Map_OpenOsm" xml:space="preserve">
+    <value>Открыть в OpenStreetMap</value>
+  </data>
+  <data name="Map_Favorites_Manage" xml:space="preserve">
+    <value>Управлять избранным</value>
+  </data>
+  <data name="Map_Altitude" xml:space="preserve">
+    <value>Высота: {0} м</value>
+  </data>
+  <data name="MapLoc_Desc" xml:space="preserve">
+    <value>Импортируйте или экспортируйте базу Ubicaciones.db из TiempoUbicacionApp. Записи сохраняются в вашей учётной записи.</value>
+  </data>
+  <data name="MapLoc_LoginRequired" xml:space="preserve">
+    <value>Войдите, чтобы сохранять, импортировать и экспортировать записи местоположений.</value>
+  </data>
+  <data name="MapLoc_Import" xml:space="preserve">
+    <value>Импорт .db</value>
+  </data>
+  <data name="MapLoc_Export" xml:space="preserve">
+    <value>Экспорт .db</value>
+  </data>
+  <data name="MapLoc_NoCoords" xml:space="preserve">
+    <value>Нет корректных координат</value>
+  </data>
+  <data name="MapLoc_Unnamed" xml:space="preserve">
+    <value>Без названия</value>
+  </data>
+  <data name="MapLoc_Utc" xml:space="preserve">
+    <value>UTC {0} ({1})</value>
+  </data>
+  <data name="MapLoc_Import_Result" xml:space="preserve">
+    <value>Импортировано новых записей: {0}; уже существовало: {1}.</value>
+  </data>
+  <data name="MapLoc_Import_NoCoords" xml:space="preserve">
+    <value>У {0} нет корректных координат, они не показаны на карте.</value>
+  </data>
+  <data name="MapLoc_Import_Empty" xml:space="preserve">
+    <value>В файле нет записей.</value>
+  </data>
+  <data name="MapLoc_Export_Done" xml:space="preserve">
+    <value>Экспортировано записей: {0}.</value>
+  </data>
+  <data name="MapLoc_Error_NotSqlite" xml:space="preserve">
+    <value>Файл не является корректной базой данных SQLite.</value>
+  </data>
+  <data name="MapLoc_Error_MissingTable" xml:space="preserve">
+    <value>В базе нет таблицы LocationEntry из TiempoUbicacionApp.</value>
+  </data>
+  <data name="MapLoc_Error_TooLarge" xml:space="preserve">
+    <value>Файл превышает максимальный размер ({0} МБ).</value>
+  </data>
+  <data name="MapLoc_Error_Read" xml:space="preserve">
+    <value>Не удалось прочитать файл: {0}</value>
+  </data>
+  <data name="MapLoc_Error_Export" xml:space="preserve">
+    <value>Не удалось экспортировать: {0}</value>
+  </data>
+  <data name="MapLoc_Error_Load" xml:space="preserve">
+    <value>Не удалось загрузить записи: {0}</value>
+  </data>
+  <data name="MapLoc_Error_Import" xml:space="preserve">
+    <value>Не удалось импортировать записи: {0}</value>
+  </data>
+  <data name="MapLoc_Error_Delete" xml:space="preserve">
+    <value>Не удалось удалить запись: {0}</value>
+  </data>
+  <data name="Files_Error_Save" xml:space="preserve">
+    <value>Не удалось сохранить файл: {0}</value>
+  </data>
+  <data name="Map_List_Title" xml:space="preserve">
+    <value>Сохранённые места</value>
+  </data>
+  <data name="Map_List_Empty" xml:space="preserve">
+    <value>Мест пока нет. Добавьте избранное или импортируйте файл Ubicaciones.db из TiempoUbicacionApp.</value>
+  </data>
+  <data name="Map_List_NoResults" xml:space="preserve">
+    <value>Нет мест, подходящих под фильтры.</value>
+  </data>
+  <data name="Map_List_Count" xml:space="preserve">
+    <value>Показано {0} из {1}</value>
+  </data>
+  <data name="Map_Search_Placeholder" xml:space="preserve">
+    <value>Поиск по названию…</value>
+  </data>
+  <data name="Map_Filter_All" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="Map_Filter_Year" xml:space="preserve">
+    <value>Год</value>
+  </data>
+  <data name="Map_Filter_Month" xml:space="preserve">
+    <value>Месяц</value>
+  </data>
+  <data name="Map_Filter_Day" xml:space="preserve">
+    <value>День</value>
+  </data>
+  <data name="Map_Filter_Any" xml:space="preserve">
+    <value>Любой</value>
+  </data>
+  <data name="Map_Filter_Clear" xml:space="preserve">
+    <value>Сбросить фильтры</value>
+  </data>
+  <data name="Map_Sort" xml:space="preserve">
+    <value>Сортировка</value>
+  </data>
+  <data name="Map_Sort_DateDesc" xml:space="preserve">
+    <value>Сначала новые</value>
+  </data>
+  <data name="Map_Sort_DateAsc" xml:space="preserve">
+    <value>Сначала старые</value>
+  </data>
+  <data name="Map_Sort_NameAsc" xml:space="preserve">
+    <value>Название (А-Я)</value>
+  </data>
+  <data name="Map_Sort_NameDesc" xml:space="preserve">
+    <value>Название (Я-А)</value>
+  </data>
+  <data name="Map_Kind_Favorite" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="Map_Kind_Entry" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="MapLoc_Export_Title" xml:space="preserve">
+    <value>Что экспортировать?</value>
+  </data>
+  <data name="MapLoc_Export_All" xml:space="preserve">
+    <value>Весь список ({0})</value>
+  </data>
+  <data name="MapLoc_Export_Entries" xml:space="preserve">
+    <value>Только записи ({0})</value>
+  </data>
+  <data name="MapLoc_Export_Favorites" xml:space="preserve">
+    <value>Только избранное ({0})</value>
+  </data>
+  <data name="MapLoc_Export_Hint" xml:space="preserve">
+    <value>Создаётся файл Ubicaciones.db, совместимый с TiempoUbicacionApp. Избранное экспортируется с датой создания и без высоты.</value>
+  </data>
+  <data name="Map_Overlay_Planner" xml:space="preserve">
+    <value>Планировщик</value>
+  </data>
+  <data name="Map_Kind_Planner" xml:space="preserve">
+    <value>Место из планировщика</value>
+  </data>
+  <data name="MapLoc_Export_Planner" xml:space="preserve">
+    <value>Только планировщик ({0})</value>
+  </data>
+  <data name="Plan_Location_Group_Favorites" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="Plan_Location_Group_Saved" xml:space="preserve">
+    <value>Сохранённые места</value>
+  </data>
+  <data name="MapLoc_Error_Sync" xml:space="preserve">
+    <value>Не удалось синхронизировать места: {0}</value>
+  </data>
+  <data name="Calc_Label_Wavelength" xml:space="preserve">
+    <value>Длина волны</value>
+  </data>
+  <data name="Calc_Label_PixelSize" xml:space="preserve">
+    <value>Размер пикселя</value>
+  </data>
+  <data name="Calc_Label_SensorWidth" xml:space="preserve">
+    <value>Ширина сенсора</value>
+  </data>
+  <data name="Calc_Label_SensorHeight" xml:space="preserve">
+    <value>Высота сенсора</value>
+  </data>
+  <data name="Calc_Label_Scale" xml:space="preserve">
+    <value>Масштаб</value>
+  </data>
+  <data name="Calc_Label_FovWidth" xml:space="preserve">
+    <value>Горизонтальное поле</value>
+  </data>
+  <data name="Calc_Label_FovHeight" xml:space="preserve">
+    <value>Вертикальное поле</value>
+  </data>
+  <data name="Calc_Label_Theta" xml:space="preserve">
+    <value>Теоретическое разрешение</value>
+  </data>
+  <data name="Map_Layer_Night" xml:space="preserve">
+    <value>Ночь (огни)</value>
+  </data>
+  <data name="Hist_ExportIcs" xml:space="preserve">
+    <value>Экспорт ICS</value>
+  </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="Profile_Subtitle" xml:space="preserve">
+    <value>Настройте приложение под себя и сохраните своё оборудование</value>
+  </data>
+  <data name="Profile_Edit" xml:space="preserve">
+    <value>Редактировать профиль</value>
+  </data>
+  <data name="Profile_Section_Identity" xml:space="preserve">
+    <value>Личные данные</value>
+  </data>
+  <data name="Profile_Nick" xml:space="preserve">
+    <value>Никнейм</value>
+  </data>
+  <data name="Profile_Nick_Hint" xml:space="preserve">
+    <value>От {0} до {1} символов: буквы, цифры, точка, дефис или подчёркивание.</value>
+  </data>
+  <data name="Profile_Email" xml:space="preserve">
+    <value>Эл. почта</value>
+  </data>
+  <data name="Profile_Avatar" xml:space="preserve">
+    <value>Аватар</value>
+  </data>
+  <data name="Profile_Saved" xml:space="preserve">
+    <value>Профиль сохранён</value>
+  </data>
+  <data name="Profile_Telescopes" xml:space="preserve">
+    <value>Телескопы</value>
+  </data>
+  <data name="Profile_Eyepieces" xml:space="preserve">
+    <value>Окуляры</value>
+  </data>
+  <data name="Profile_Cameras" xml:space="preserve">
+    <value>Камеры</value>
+  </data>
+  <data name="Profile_Home_CreateCta" xml:space="preserve">
+    <value>Создайте профиль: выберите никнейм и аватар</value>
+  </data>
+  <data name="Profile_Home_AddEquipmentCta" xml:space="preserve">
+    <value>Добавьте свой телескоп и окуляры</value>
+  </data>
+  <data name="Profile_Home_MainTelescope" xml:space="preserve">
+    <value>Основной телескоп</value>
+  </data>
+  <data name="Profile_Home_ExitPupil" xml:space="preserve">
+    <value>Выходной зрачок</value>
+  </data>
+  <data name="Profile_Error_Load" xml:space="preserve">
+    <value>Не удалось загрузить профиль.</value>
+  </data>
+  <data name="Profile_Error_Save" xml:space="preserve">
+    <value>Не удалось сохранить профиль.</value>
+  </data>
+  <data name="Profile_Error_NickTaken" xml:space="preserve">
+    <value>Этот никнейм уже занят. Попробуйте другой.</value>
+  </data>
+  <data name="Profile_Error_NickInvalid" xml:space="preserve">
+    <value>Никнейм может содержать только буквы, цифры, точку, дефис или подчёркивание.</value>
+  </data>
+  <data name="Profile_Error_NickLength" xml:space="preserve">
+    <value>Никнейм должен содержать от {0} до {1} символов.</value>
+  </data>
+  <data name="Equipment_Telescope" xml:space="preserve">
+    <value>Телескоп</value>
+  </data>
+  <data name="Equipment_Eyepiece" xml:space="preserve">
+    <value>Окуляр</value>
+  </data>
+  <data name="Equipment_Camera" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="Equipment_Picker_Title" xml:space="preserve">
+    <value>Моё оборудование</value>
+  </data>
+  <data name="Equipment_Picker_Manual" xml:space="preserve">
+    <value>— Ввести вручную —</value>
+  </data>
+  <data name="Equipment_Picker_ConfigureHint" xml:space="preserve">
+    <value>Сохраните оборудование в профиле, чтобы эти поля заполнялись автоматически</value>
+  </data>
+  <data name="Equipment_SearchCatalog" xml:space="preserve">
+    <value>Поиск в каталоге…</value>
+  </data>
+  <data name="Equipment_AddManual" xml:space="preserve">
+    <value>Ввести вручную</value>
+  </data>
+  <data name="Equipment_NoResults" xml:space="preserve">
+    <value>Нет в каталоге. Можно ввести вручную.</value>
+  </data>
+  <data name="Equipment_Empty_Telescopes" xml:space="preserve">
+    <value>Вы ещё не добавили телескопы.</value>
+  </data>
+  <data name="Equipment_Empty_Eyepieces" xml:space="preserve">
+    <value>Вы ещё не добавили окуляры.</value>
+  </data>
+  <data name="Equipment_Empty_Cameras" xml:space="preserve">
+    <value>Вы ещё не добавили камеры.</value>
+  </data>
+  <data name="Equipment_Brand" xml:space="preserve">
+    <value>Производитель</value>
+  </data>
+  <data name="Equipment_Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="Equipment_OpticalType" xml:space="preserve">
+    <value>Оптическая схема</value>
+  </data>
+  <data name="Equipment_Aperture" xml:space="preserve">
+    <value>Апертура</value>
+  </data>
+  <data name="Equipment_FocalLength" xml:space="preserve">
+    <value>Фокусное расстояние</value>
+  </data>
+  <data name="Equipment_Afov" xml:space="preserve">
+    <value>Видимое поле (AFOV)</value>
+  </data>
+  <data name="Equipment_FieldStop" xml:space="preserve">
+    <value>Полевая диафрагма (необязательно)</value>
+  </data>
+  <data name="Equipment_Barrel" xml:space="preserve">
+    <value>Посадочный диаметр</value>
+  </data>
+  <data name="Equipment_Barrel_Unknown" xml:space="preserve">
+    <value>Не указан</value>
+  </data>
+  <data name="Equipment_PixelSize" xml:space="preserve">
+    <value>Размер пикселя</value>
+  </data>
+  <data name="Equipment_WidthPx" xml:space="preserve">
+    <value>Ширина (пикс.)</value>
+  </data>
+  <data name="Equipment_HeightPx" xml:space="preserve">
+    <value>Высота (пикс.)</value>
+  </data>
+  <data name="Equipment_IsColor" xml:space="preserve">
+    <value>Цветной сенсор</value>
+  </data>
+  <data name="Equipment_Color" xml:space="preserve">
+    <value>Цветная</value>
+  </data>
+  <data name="Equipment_Mono" xml:space="preserve">
+    <value>Монохромная</value>
+  </data>
+  <data name="Equipment_UsedWith" xml:space="preserve">
+    <value>Использую с</value>
+  </data>
+  <data name="Equipment_UsedWith_Hint" xml:space="preserve">
+    <value>Отметьте телескопы, с которыми вы используете этот окуляр, напрямую или через адаптер.</value>
+  </data>
+  <data name="Equipment_UsedWith_None" xml:space="preserve">
+    <value>Не привязан к телескопам</value>
+  </data>
+  <data name="Equipment_Manual_Badge" xml:space="preserve">
+    <value>Вручную</value>
+  </data>
+  <data name="Equipment_Default_Badge" xml:space="preserve">
+    <value>Основной</value>
+  </data>
+  <data name="Equipment_SetDefault" xml:space="preserve">
+    <value>Сделать основным</value>
+  </data>
+  <data name="Equipment_ConfirmDelete" xml:space="preserve">
+    <value>Удалить?</value>
+  </data>
+  <data name="Equipment_Error_Load" xml:space="preserve">
+    <value>Не удалось загрузить оборудование.</value>
+  </data>
+  <data name="Equipment_Error_Save" xml:space="preserve">
+    <value>Не удалось сохранить оборудование.</value>
+  </data>
+  <data name="Equipment_Error_Delete" xml:space="preserve">
+    <value>Не удалось удалить оборудование.</value>
+  </data>
+  <data name="Equipment_Error_NameRequired" xml:space="preserve">
+    <value>Укажите модель.</value>
+  </data>
+  <data name="Equipment_Error_Positive" xml:space="preserve">
+    <value>Оптические параметры должны быть положительными числами.</value>
+  </data>
+  <data name="Equipment_Type_newtonian" xml:space="preserve">
+    <value>Ньютон</value>
+  </data>
+  <data name="Equipment_Type_dobsonian" xml:space="preserve">
+    <value>Добсон</value>
+  </data>
+  <data name="Equipment_Type_refractor_apo" xml:space="preserve">
+    <value>Апохроматический рефрактор</value>
+  </data>
+  <data name="Equipment_Type_refractor_achromat" xml:space="preserve">
+    <value>Ахроматический рефрактор</value>
+  </data>
+  <data name="Equipment_Type_sct" xml:space="preserve">
+    <value>Шмидт-Кассегрен</value>
+  </data>
+  <data name="Equipment_Type_maksutov" xml:space="preserve">
+    <value>Максутов</value>
+  </data>
+  <data name="Equipment_Type_rc" xml:space="preserve">
+    <value>Ричи-Кретьен</value>
+  </data>
+  <data name="Equipment_Type_astrograph" xml:space="preserve">
+    <value>Астрограф</value>
+  </data>
+  <data name="Equipment_Type_smart" xml:space="preserve">
+    <value>Умный телескоп</value>
+  </data>
+  <data name="Avatar_Saturn" xml:space="preserve">
+    <value>Сатурн</value>
+  </data>
+  <data name="Avatar_Moon" xml:space="preserve">
+    <value>Луна</value>
+  </data>
+  <data name="Avatar_Sun" xml:space="preserve">
+    <value>Солнце</value>
+  </data>
+  <data name="Avatar_Earth" xml:space="preserve">
+    <value>Земля</value>
+  </data>
+  <data name="Avatar_Mars" xml:space="preserve">
+    <value>Марс</value>
+  </data>
+  <data name="Avatar_Jupiter" xml:space="preserve">
+    <value>Юпитер</value>
+  </data>
+  <data name="Avatar_Galaxy" xml:space="preserve">
+    <value>Галактика</value>
+  </data>
+  <data name="Avatar_Nebula" xml:space="preserve">
+    <value>Туманность</value>
+  </data>
+  <data name="Avatar_Comet" xml:space="preserve">
+    <value>Комета</value>
+  </data>
+  <data name="Avatar_Telescope" xml:space="preserve">
+    <value>Телескоп</value>
+  </data>
+  <data name="Avatar_Constellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="Avatar_Eclipse" xml:space="preserve">
+    <value>Затмение</value>
+  </data>
+  <data name="Map_GoogleTilesUnavailable" xml:space="preserve">
+    <value>Плитки Google не загружаются; попробуйте другой слой.</value>
+  </data>
+  <data name="Nav_Forecast" xml:space="preserve">
+    <value>Прогноз</value>
+  </data>
+  <data name="Forecast_Title" xml:space="preserve">
+    <value>Астрономический прогноз</value>
+  </data>
+  <data name="Forecast_Subtitle" xml:space="preserve">
+    <value>Почасовые условия наблюдений для вашей позиции.</value>
+  </data>
+  <data name="Forecast_Location" xml:space="preserve">
+    <value>Местоположение</value>
+  </data>
+  <data name="Forecast_Refresh" xml:space="preserve">
+    <value>Обновить прогноз</value>
+  </data>
+  <data name="Forecast_Loading" xml:space="preserve">
+    <value>Загрузка прогноза...</value>
+  </data>
+  <data name="Forecast_NoData" xml:space="preserve">
+    <value>Данные прогноза недоступны.</value>
+  </data>
+  <data name="Forecast_TimeUtc" xml:space="preserve">
+    <value>Время (UTC)</value>
+  </data>
+  <data name="Forecast_CloudTotal" xml:space="preserve">
+    <value>Общая облачность</value>
+  </data>
+  <data name="Forecast_CloudLow" xml:space="preserve">
+    <value>Низкая облачность</value>
+  </data>
+  <data name="Forecast_CloudMid" xml:space="preserve">
+    <value>Средняя облачность</value>
+  </data>
+  <data name="Forecast_CloudHigh" xml:space="preserve">
+    <value>Высокая облачность</value>
+  </data>
+  <data name="Forecast_Precipitation" xml:space="preserve">
+    <value>Осадки</value>
+  </data>
+  <data name="Forecast_Wind" xml:space="preserve">
+    <value>Ветер</value>
+  </data>
+  <data name="Forecast_Gusts" xml:space="preserve">
+    <value>Порывы</value>
+  </data>
+  <data name="Forecast_JetStream" xml:space="preserve">
+    <value>Струйное течение</value>
+  </data>
+  <data name="Forecast_Seeing" xml:space="preserve">
+    <value>Сиинг</value>
+  </data>
+  <data name="Forecast_Transparency" xml:space="preserve">
+    <value>Прозрачность</value>
+  </data>
+  <data name="Forecast_DewRisk" xml:space="preserve">
+    <value>Риск росы</value>
+  </data>
+  <data name="Forecast_DewRisk_Yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="Forecast_DewRisk_No" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="Forecast_Quality" xml:space="preserve">
+    <value>Качество</value>
+  </data>
+  <data name="Forecast_Warning_SevenTimerUnavailable" xml:space="preserve">
+    <value>7Timer сейчас недоступен; показан оценочный прогноз.</value>
+  </data>
+  <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
+    <value>Не удалось загрузить Open-Meteo. Повторите попытку позже.</value>
+  </data>
+  <data name="Forecast_LocationManual" xml:space="preserve">
+    <value>Вручную · {0:F4}°, {1:F4}°</value>
   </data>
 </root>

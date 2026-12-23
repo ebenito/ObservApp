@@ -30,6 +30,10 @@
             <span>⚙️</span> @L["Calc_Eclipse_Section_Input"]
         </h2>
 
+        <MyEquipmentPicker Telescopes="true" Cameras="true"
+                           OnTelescopeSelected="ApplyTelescope"
+                           OnCameraSelected="ApplyCamera" />
+
         <div class="eclipse-fields">
 
             <!-- Focal -->
@@ -195,6 +199,29 @@
     private double          _fovDeg        = 0;
 
     protected override void OnInitialized() => Calculate();
+
+    // ── Mi equipo ─────────────────────────────────────────────
+    private const string MyCameraSensorKey = "MINE";
+
+    private void ApplyTelescope(ObservApp.Shared.Models.UserTelescope telescope)
+    {
+        _focal = telescope.FocalMm;
+        _aperture = Math.Round(telescope.GetFocalRatio(), 1);
+        Calculate();
+    }
+
+    private void ApplyCamera(ObservApp.Shared.Models.UserCamera camera)
+    {
+        var width = camera.GetSensorWidthMm();
+        var height = camera.GetSensorHeightMm();
+        _sensors[MyCameraSensorKey] = new SensorDef(
+            camera.GetDisplayName(),
+            $"{width:0.#} × {height:0.#} mm",
+            width,
+            height);
+        _selectedSensor = MyCameraSensorKey;
+        Calculate();
+    }
 
     private void SelectSensor(string key)
     {

@@ -37,6 +37,10 @@
         <!-- PANEL IZQUIERDO: INPUTS -->
         <div class="fov-inputs-panel">
 
+            <MyEquipmentPicker Telescopes="true" Eyepieces="true"
+                               OnTelescopeSelected="ApplyTelescope"
+                               OnEyepieceSelected="ApplyEyepiece" />
+
             <!-- TELESCOPIO -->
             <div class="fov-card">
                 <div class="fov-card-header telescope">                    
@@ -537,6 +541,21 @@
     }
 
     private void SetAfov(double value) => EyepieceAFOV = value;
+
+    // ── MI EQUIPO ───────────────────────────────────────────────────────────
+    private void ApplyTelescope(ObservApp.Shared.Models.UserTelescope telescope)
+    {
+        TelescopeFocal = telescope.FocalMm;
+        TelescopeAperture = telescope.ApertureMm;
+        Calculate();
+    }
+
+    private void ApplyEyepiece(ObservApp.Shared.Models.UserEyepiece eyepiece)
+    {
+        EyepieceFocal = eyepiece.FocalMm;
+        EyepieceAFOV = eyepiece.AfovDeg;
+        Calculate();
+    }
 
     private void OnTelescopeFocalSlider(Microsoft.AspNetCore.Components.ChangeEventArgs e)
     {

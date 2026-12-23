@@ -10,16 +10,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
 
     <!-- Syncfusion Blazor -->
-    <PackageReference Include="Syncfusion.Blazor.Core" Version="35.1.43" />
-    <PackageReference Include="Syncfusion.Blazor.Navigations" Version="35.1.43" />
-    <PackageReference Include="Syncfusion.Blazor.Buttons" Version="35.1.43" />
-    <PackageReference Include="Syncfusion.Blazor.Inputs" Version="35.1.43" />
-    <PackageReference Include="Syncfusion.Blazor.Themes" Version="35.1.43" />
-    <PackageReference Include="Syncfusion.Blazor.DropDowns" Version="35.1.43" />
+    <PackageReference Include="Syncfusion.Blazor.Core" Version="36.1.30" />
+    <PackageReference Include="Syncfusion.Blazor.Navigations" Version="36.1.30" />
+    <PackageReference Include="Syncfusion.Blazor.Buttons" Version="36.1.30" />
+    <PackageReference Include="Syncfusion.Blazor.Inputs" Version="36.1.30" />
+    <PackageReference Include="Syncfusion.Blazor.Themes" Version="36.1.30" />
+    <PackageReference Include="Syncfusion.Blazor.DropDowns" Version="36.1.30" />
     <!--<PackageReference Include="Syncfusion.Blazor.Grid" Version="34.1.32" />
     <PackageReference Include="Syncfusion.Blazor.Charts" Version="34.1.32" />
     <PackageReference Include="Syncfusion.Blazor.Maps" Version="34.1.32" />
@@ -30,7 +31,7 @@
     <PackageReference Include="Syncfusion.Blazor.Calendars" Version="34.1.32" />-->
 
     <!-- Supabase — nombre correcto desde v1.x -->
-    <PackageReference Include="Supabase" Version="8.9.0" />
+    <PackageReference Include="Supabase" Version="8.19.0" />
 
     <!-- MVVM Community Toolkit -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
@@ -42,6 +43,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\dso-catalog.json">
       <LogicalName>ObservApp.Shared.Resources.dso-catalog.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\equipment-catalog.json">
+      <LogicalName>ObservApp.Shared.Resources.equipment-catalog.json</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 
@@ -58,6 +62,8 @@
     <!-- Login.razor.css es CSS aislado; con un ámbito común lo comparten Login, ConfirmOtp y ResetPassword -->
     <None Update="Pages\Login\Login.razor.css" CssScope="b-login-shared" />
     <Content Update="Pages\Login\*.razor" CssScope="b-login-shared" />
+    <None Update="Pages\Perfil\Perfil.razor.css" CssScope="b-perfil-shared" />
+    <Content Update="Pages\Perfil\*.razor" CssScope="b-perfil-shared" />
   </ItemGroup>
 
 </Project>

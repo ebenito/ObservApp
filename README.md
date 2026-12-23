@@ -341,10 +341,10 @@ En CI estos ficheros se generan desde los secretos `SUPABASE_URL`, `SUPABASE_ANO
 ## 🔗 Documentación adicional
 
 - **[Guía rápida de Supabase](Documentacion/Supabase/QUICK_START.md)** — Configurar backend, autenticación y BD
-- **[Catálogo DSO](Documentacion/DSO-Catalog.md)** — Objetos de cielo profundo y API de acceso
-- **[Arquitectura en detalle](Documentacion/DocumentacionTecnica.md)** — Diagramas y patrones de diseño
+- **[Catálogo DSO](Documentacion/Catalogos/DSO-Catalog.md)** — Objetos de cielo profundo y API de acceso
+- **[Arquitectura en detalle](Documentacion/Arquitectura/DocumentacionTecnica.md)** — Diagramas y patrones de diseño
 - **[Contexto para asistentes de IA](Documentacion/Claude/CLAUDE_CONTEXT.md)** — Estado real del proyecto, rutas, CI/CD y lecciones aprendidas
-- **[Arquitectura web y depuración](Documentacion/arquitectura-web-depuracion.md)** — Cómo ejecutar y depurar la versión web
+- **[Arquitectura web y depuración](Documentacion/Arquitectura/arquitectura-web-depuracion.md)** — Cómo ejecutar y depurar la versión web
 
 ---
 
@@ -352,7 +352,7 @@ En CI estos ficheros se generan desde los secretos `SUPABASE_URL`, `SUPABASE_ANO
 
 ### La versión web no abre el navegador
 
-Consulta la guía detallada: [Documentacion/guia-solucion-web-no-abre.md](Documentacion/guia-solucion-web-no-abre.md)
+Consulta la guía detallada: [Documentacion/Guias/guia-solucion-web-no-abre.md](Documentacion/Guias/guia-solucion-web-no-abre.md)
 
 **Solución rápida:**
 1. Verificar que `ObservApp.Web` es el proyecto de inicio en Visual Studio
@@ -361,7 +361,7 @@ Consulta la guía detallada: [Documentacion/guia-solucion-web-no-abre.md](Docume
 
 ### El mapa no se muestra después de búsqueda
 
-Consulta: [Documentacion/solucion-problemas-ubicaciones.md](Documentacion/solucion-problemas-ubicaciones.md)
+Consulta: [Documentacion/Guias/solucion-problemas-ubicaciones.md](Documentacion/Guias/solucion-problemas-ubicaciones.md)
 
 **Solución:** Ya está corregido en la última versión. El mapa se inicializa automáticamente si no existe.
 
@@ -407,7 +407,7 @@ ObservApp.Shared/
 
 Para entender la arquitectura, refactorizaciones, modelos de dominio, patrones MVVM, servicios de plataforma y TODOs pendientes, consulta la documentación técnica:
 
-**→ [Documentacion/DocumentacionTecnica.md](Documentacion/DocumentacionTecnica.md)**
+**→ [Documentacion/Arquitectura/DocumentacionTecnica.md](Documentacion/Arquitectura/DocumentacionTecnica.md)**
 
 ---
 
