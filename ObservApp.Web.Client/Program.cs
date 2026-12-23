@@ -183,6 +183,11 @@ builder.Services.AddHttpClient("ProxyHttp", client =>
 	client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
 });
 
+builder.Services.AddHttpClient("WeatherProxy", client =>
+{
+	client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
+});
+
 builder.Services.AddSingleton<IArticleService>(sp =>
 {
 	var httpFactory = sp.GetRequiredService<IHttpClientFactory>();

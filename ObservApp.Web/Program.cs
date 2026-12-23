@@ -116,6 +116,7 @@ static void ConfigureApplication(WebApplication app)
     MapClientConfigEndpoint(app);
     MapRssProxyEndpoint(app);
     MapWpProxyEndpoint(app);
+    MapSevenTimerProxyEndpoint(app);
 
     if (app.Environment.IsDevelopment())
         app.UseWebAssemblyDebugging();
@@ -216,6 +217,44 @@ static void MapWpProxyEndpoint(WebApplication app)
 
             var wrapper = BuildWpProxyPayload(response, json);
             return Results.Content(wrapper, "application/json; charset=utf-8");
+        }
+        catch (Exception ex)
+        {
+            return Results.Problem(ex.Message);
+        }
+    });
+}
+
+static void MapSevenTimerProxyEndpoint(WebApplication app)
+{
+    app.MapGet("/api/astro-7timer-proxy", async (double lat, double lon, HttpClient http, CancellationToken cancellationToken) =>
+    {
+        if (lat is < -90 or > 90 || lon is < -180 or > 180)
+        {
+            return Results.BadRequest("Coordenadas fuera de rango");
+        }
+
+        var url = $"https://www.7timer.info/bin/astro.php?lon={lon.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lat={lat.ToString(System.Globalization.CultureInfo.InvariantCulture)}&product=astro&output=json";
+
+        try
+        {
+            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "ObservApp/1.0 Astronomy Forecast");
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(8));
+
+            using var response = await http.GetAsync(url, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                return Results.Problem($"7Timer respondió {(int)response.StatusCode}");
+            }
+
+            var json = await response.Content.ReadAsStringAsync(timeout.Token);
+            return Results.Content(json, "application/json; charset=utf-8");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Results.Problem("7Timer timeout");
         }
         catch (Exception ex)
         {

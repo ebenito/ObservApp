@@ -96,17 +96,48 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 		double longitude,
 		CancellationToken cancellationToken)
 	{
+		var direct = await GetSevenTimerFromUrlAsync(
+			BuildSevenTimerDirectUrl(latitude, longitude),
+			"directo",
+			cancellationToken);
+		if (direct is not null)
+		{
+			return direct;
+		}
+
+		var proxy = await GetSevenTimerFromUrlAsync(
+			BuildSevenTimerProxyUrl(latitude, longitude),
+			"proxy",
+			cancellationToken,
+			preferProxyClient: true);
+
+		return proxy;
+	}
+
+	private async Task<SevenTimerAstroDto?> GetSevenTimerFromUrlAsync(
+		string url,
+		string source,
+		CancellationToken cancellationToken,
+		bool preferProxyClient = false)
+	{
 		try
 		{
 			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 			timeout.CancelAfter(SevenTimerTimeout);
 
-			var client = _httpClientFactory.CreateClient();
-			var url = $"https://www.7timer.info/bin/astro.php?lon={longitude.ToString(CultureInfo.InvariantCulture)}&lat={latitude.ToString(CultureInfo.InvariantCulture)}&product=astro&output=json";
+			var client = preferProxyClient
+				? _httpClientFactory.CreateClient("WeatherProxy")
+				: _httpClientFactory.CreateClient();
+
+			if (preferProxyClient && client.BaseAddress is null)
+			{
+				return null;
+			}
+
 			using var response = await client.GetAsync(url, timeout.Token);
 			if (!response.IsSuccessStatusCode)
 			{
-				_logger.LogInformation("7Timer devolvió {StatusCode}, se aplicará fallback", (int)response.StatusCode);
+				_logger.LogInformation("7Timer ({Source}) devolvió {StatusCode}", source, (int)response.StatusCode);
 				return null;
 			}
 
@@ -115,16 +146,26 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 		}
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
-			_logger.LogInformation("7Timer timeout/cancelado, se aplicará fallback");
+			_logger.LogInformation("7Timer ({Source}) timeout/cancelado", source);
 			return null;
 		}
 		catch (OperationCanceledException)
 		{
 			throw;
 		}
+		catch (HttpRequestException ex)
+		{
+			_logger.LogInformation(ex, "Error HTTP consultando 7Timer ({Source})", source);
+			return null;
+		}
+		catch (InvalidOperationException ex)
+		{
+			_logger.LogInformation(ex, "Cliente sin BaseAddress para 7Timer ({Source})", source);
+			return null;
+		}
 		catch (Exception ex)
 		{
-			_logger.LogWarning(ex, "Error consultando 7Timer, se aplicará fallback");
+			_logger.LogWarning(ex, "Error consultando 7Timer ({Source})", source);
 			return null;
 		}
 	}
@@ -298,6 +339,16 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 		var lat = Math.Round(latitude, 2, MidpointRounding.AwayFromZero);
 		var lon = Math.Round(longitude, 2, MidpointRounding.AwayFromZero);
 		return $"{lat.ToString("F2", CultureInfo.InvariantCulture)}:{lon.ToString("F2", CultureInfo.InvariantCulture)}";
+	}
+
+	private static string BuildSevenTimerDirectUrl(double latitude, double longitude)
+	{
+		return $"https://www.7timer.info/bin/astro.php?lon={longitude.ToString(CultureInfo.InvariantCulture)}&lat={latitude.ToString(CultureInfo.InvariantCulture)}&product=astro&output=json";
+	}
+
+	private static string BuildSevenTimerProxyUrl(double latitude, double longitude)
+	{
+		return $"/api/astro-7timer-proxy?lon={longitude.ToString(CultureInfo.InvariantCulture)}&lat={latitude.ToString(CultureInfo.InvariantCulture)}";
 	}
 
 	private static string BuildOpenMeteoUrl(double latitude, double longitude)
