@@ -1,7 +1,7 @@
 # Plan de implementación — Mejora de Planificación + Previsión astronómica
 
 Fecha: 2026-12-23  
-Estado: **Borrador corregido (v2) para revisión** (sin cambios de código aún)
+Estado: **Implementado y validado** — fases 0 a 5 completadas; pendiente únicamente despliegue operativo de migraciones Supabase y publicación de los hosts.
 
 ---
 
@@ -649,4 +649,18 @@ Validación técnica:
 
 ---
 
-Si te parece bien esta versión corregida, en el siguiente paso empiezo por **Fase 0** (fechas/UTC + migración de altitud + ventana de observación) y después continuo con Fase 1.
+## 13) Estado de implementación
+
+- Fase 0: fechas UTC/local, altitud persistida, migraciones y verificación Supabase implementadas.
+- Fase 1: servicio meteo Open-Meteo/7Timer, caché, fallback y proxy implementados.
+- Fase 2: `/prevision`, ViewModel, navegación y localización implementados.
+- Fase 3: búsqueda por nombre, mapa y autocompletado de ubicación implementados.
+- Fase 4: sugerencias de objetos, nombre dinámico observado/planificado y seeing/transparencia implementados.
+- Fase 5: recursos de 8 idiomas, ajuste de estrellas y ventana horaria meteológica implementados.
+
+Validación final:
+- `dotnet test ObservApp.Shared.Tests/`: 362 correctos, 1 omitido por credenciales de integración.
+- `dotnet build ObservApp.slnx -m:1`: compilación correcta.
+- `npm test` en `api/`: 6 tests correctos.
+
+Pendiente operativo: aplicar las migraciones Supabase documentadas antes de publicar y validar el guardado real en un usuario autenticado.
