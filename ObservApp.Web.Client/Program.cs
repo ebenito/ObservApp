@@ -120,6 +120,7 @@ builder.Services.AddSingleton<ISolLunaCalculatorService, SolLunaCalculatorServic
 builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
 builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
 builder.Services.AddSingleton<IObservationSuggestionsService, ObservationSuggestionsService>();
+builder.Services.AddSingleton<IPlaceSearchService, PlaceSearchService>();
 builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
 builder.Services.AddSingleton<IEclipseAudioService, WebEclipseAudioService>();
 builder.Services.AddSingleton<IEclipseNotificationService, WebEclipseNotificationService>();
@@ -186,6 +187,11 @@ builder.Services.AddHttpClient("ProxyHttp", client =>
 builder.Services.AddHttpClient("WeatherProxy", client =>
 {
 	client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
+});
+
+builder.Services.AddHttpClient("PlaceSearch", client =>
+{
+	client.Timeout = TimeSpan.FromSeconds(10);
 });
 
 builder.Services.AddSingleton<IArticleService>(sp =>

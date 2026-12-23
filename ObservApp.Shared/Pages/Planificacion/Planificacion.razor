@@ -1,8 +1,6 @@
 @page "/planificacion"
 @page "/planificacion/{SessionId}"
 @using System.Globalization
-@using System.Text.Json
-@using System.Text.Json.Serialization
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.JSInterop
@@ -14,7 +12,7 @@
 @inject ILocationEntriesService EntriesService
 @inject IObservationSuggestionsService ObservationSuggestionsService
 @inject IAstronomyWeatherService AstronomyWeatherService
-@inject IHttpClientFactory HttpClientFactory
+@inject IPlaceSearchService PlaceSearchService
 @inject IJSRuntime JS
 @inject NavigationManager NavManager
 @implements IDisposable
@@ -425,7 +423,7 @@
     private double? _longitude;
     private double? _altitude;
     private string _searchQuery = string.Empty;
-    private List<NominatimResult>? _searchResults;
+    private List<PlaceSearchResult>? _searchResults;
     private List<ObservationTargetSuggestion> _suggestions = [];
     private DotNetObjectReference<Planificacion>? _dotNetRef;
     private Guid? _editingId;
@@ -728,32 +726,12 @@
 
         try
         {
-            var query = Uri.EscapeDataString(_searchQuery.Trim());
-            var url = $"https://nominatim.openstreetmap.org/search?q={query}&format=json&limit=6";
-            var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Add("User-Agent", "ObservApp/1.0 (planificacion@observapp.app)");
-
-            var client = HttpClientFactory.CreateClient();
-            var response = await client.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-
-            var content = await response.Content.ReadAsStringAsync();
-            _searchResults = JsonSerializer.Deserialize<List<NominatimResult>>(content) ?? [];
-        }
-        catch (HttpRequestException)
-        {
-            _searchError = L["Plan_LocationSearch_Error"];
-            _searchResults = [];
-        }
-        catch (TaskCanceledException)
-        {
-            _searchError = L["Plan_LocationSearch_Error"];
-            _searchResults = [];
-        }
-        catch (JsonException)
-        {
-            _searchError = L["Plan_LocationSearch_Error"];
-            _searchResults = [];
+            var results = await PlaceSearchService.SearchAsync(_searchQuery.Trim());
+            _searchResults = results.ToList();
+            if (!string.IsNullOrWhiteSpace(PlaceSearchService.LastError))
+            {
+                _searchError = L["Plan_LocationSearch_Error"];
+            }
         }
         finally
         {
@@ -761,7 +739,7 @@
         }
     }
 
-    private async Task SelectSearchResultAsync(NominatimResult result)
+    private async Task SelectSearchResultAsync(PlaceSearchResult result)
     {
         _latitude = result.Latitude;
         _longitude = result.Longitude;
@@ -784,30 +762,12 @@
 
         try
         {
-            var latValue = lat.ToString(CultureInfo.InvariantCulture);
-            var lonValue = lon.ToString(CultureInfo.InvariantCulture);
-            var url = $"https://api.open-meteo.com/v1/elevation?latitude={latValue}&longitude={lonValue}";
-
-            var client = HttpClientFactory.CreateClient();
-            var result = await client.GetFromJsonAsync<OpenMeteoElevationResult>(url);
-            if (result?.Elevation is { Length: > 0 })
+            var altitude = await PlaceSearchService.ResolveAltitudeAsync(lat, lon);
+            if (altitude.HasValue)
             {
-                var roundedAltitude = Math.Round(result.Elevation[0]);
-                _altitude = roundedAltitude;
-                _session.AltitudeM = roundedAltitude;
+                _altitude = altitude.Value;
+                _session.AltitudeM = altitude.Value;
             }
-        }
-        catch (HttpRequestException)
-        {
-            // Si falla la consulta de altitud, se conserva la altitud disponible sin bloquear la UI.
-        }
-        catch (TaskCanceledException)
-        {
-            // Si hay timeout de red, se conserva la altitud disponible sin bloquear la UI.
-        }
-        catch (NotSupportedException)
-        {
-            // Si la respuesta no es JSON válido, se conserva la altitud disponible sin bloquear la UI.
         }
         finally
         {
@@ -1239,33 +1199,4 @@
         _dotNetRef?.Dispose();
     }
 
-    private class NominatimResult
-    {
-        [JsonPropertyName("display_name")]
-        public string DisplayName { get; set; } = string.Empty;
-
-        [JsonPropertyName("lat")]
-        public string LatString { get; set; } = string.Empty;
-
-        [JsonPropertyName("lon")]
-        public string LonString { get; set; } = string.Empty;
-
-        public double Latitude => double.TryParse(LatString, NumberStyles.Any, CultureInfo.InvariantCulture, out var value)
-            ? value
-            : 0;
-
-        public double Longitude => double.TryParse(LonString, NumberStyles.Any, CultureInfo.InvariantCulture, out var value)
-            ? value
-            : 0;
-
-        public string ShortName => string.IsNullOrWhiteSpace(DisplayName)
-            ? string.Empty
-            : DisplayName.Split(',')[0].Trim();
-    }
-
-    private class OpenMeteoElevationResult
-    {
-        [JsonPropertyName("elevation")]
-        public double[]? Elevation { get; set; }
-    }
 }

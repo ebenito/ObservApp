@@ -134,6 +134,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
         builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
         builder.Services.AddSingleton<IObservationSuggestionsService, ObservationSuggestionsService>();
+        builder.Services.AddSingleton<IPlaceSearchService, PlaceSearchService>();
         builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
         builder.Services.AddSingleton<IEclipseAudioService, MauiEclipseAudioService>();
         builder.Services.AddSingleton<IEclipseNotificationService, MauiEclipseNotificationService>();
@@ -149,6 +150,11 @@ public static class MauiProgram
 
         // ── HttpClient ────────────────────────────────────────────────────────
         // Configurar HttpClient con User-Agent válido para que RSS feeds no rechacen las requests
+        builder.Services.AddHttpClient("PlaceSearch", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
         builder.Services.AddHttpClient("default", client =>
         {
             client.DefaultRequestHeaders.Add("User-Agent",

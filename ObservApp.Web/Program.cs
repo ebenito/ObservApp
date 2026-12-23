@@ -54,6 +54,7 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddScoped<IHomeAstronomyService, HomeAstronomyService>();
     builder.Services.AddScoped<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
     builder.Services.AddScoped<IObservationSuggestionsService, ObservationSuggestionsService>();
+    builder.Services.AddScoped<IPlaceSearchService, PlaceSearchService>();
     builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
     builder.Services.AddScoped<IEclipseAudioService, SsrEclipseAudioService>();
     builder.Services.AddScoped<IEclipseNotificationService, SsrEclipseNotificationService>();
