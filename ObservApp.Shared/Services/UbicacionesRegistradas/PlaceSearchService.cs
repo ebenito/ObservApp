@@ -39,7 +39,10 @@ public sealed class PlaceSearchService : IPlaceSearchService
 			url += $"?q={escapedQuery}&format=json&limit=6&accept-language={CultureInfo.CurrentUICulture.TwoLetterISOLanguageName}";
 
 			var client = _httpClientFactory.CreateClient("PlaceSearch");
-			using var response = await client.GetAsync(url, cancellationToken);
+			using var request = new HttpRequestMessage(HttpMethod.Get, url);
+			request.Headers.TryAddWithoutValidation("User-Agent", "ObservApp/1.0 (info@observapp.com)");
+			request.Headers.TryAddWithoutValidation("Accept", "application/json");
+			using var response = await client.SendAsync(request, cancellationToken);
 			response.EnsureSuccessStatusCode();
 
 			await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);

@@ -27,6 +27,21 @@ public sealed class PlaceSearchServiceTests
 	}
 
 	[Fact]
+	public async Task SearchAsync_WhenCalled_SendsNominatimRequiredHeaders()
+	{
+		var handler = new HeaderCapturingHandler(HttpStatusCode.OK,
+			"[{\"display_name\":\"Madrid, España\",\"lat\":\"40.4168\",\"lon\":\"-3.7038\"}]");
+		var sut = new PlaceSearchService(new StubHttpClientFactory(handler), NullLogger<PlaceSearchService>.Instance);
+
+		await sut.SearchAsync("Madrid", TestContext.Current.CancellationToken);
+
+		Assert.Contains(handler.RequestHeaders, header =>
+			header.Key == "User-Agent" && header.Value.Contains("ObservApp/1.0", StringComparison.Ordinal));
+		Assert.Contains(handler.RequestHeaders, header =>
+			header.Key == "Accept" && header.Value.Contains("application/json", StringComparison.Ordinal));
+	}
+
+	[Fact]
 	public async Task SearchAsync_WhenRequestFails_SetsErrorAndReturnsEmpty()
 	{
 		var handler = new StubHandler(HttpStatusCode.ServiceUnavailable, "unavailable");
@@ -78,6 +93,26 @@ public sealed class PlaceSearchServiceTests
 	private sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
 	{
 		public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);
+	}
+
+	private sealed class HeaderCapturingHandler(HttpStatusCode statusCode, string content) : HttpMessageHandler
+	{
+		public Dictionary<string, string> RequestHeaders { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+		protected override Task<HttpResponseMessage> SendAsync(
+			HttpRequestMessage request,
+			CancellationToken cancellationToken)
+		{
+			foreach (var header in request.Headers)
+			{
+				RequestHeaders[header.Key] = string.Join(",", header.Value);
+			}
+
+			return Task.FromResult(new HttpResponseMessage(statusCode)
+			{
+				Content = new StringContent(content, Encoding.UTF8, "application/json")
+			});
+		}
 	}
 
 	private sealed class StubHandler(HttpStatusCode statusCode, string content) : HttpMessageHandler
