@@ -156,12 +156,19 @@ public class SupabaseService : IObservationService
 		}
 		catch (PostgrestException ex)
 		{
-			_logger.LogError(ex, "Error de PostgREST al guardar la sesión de observación {ObservationId}. Content={Content}", session.Id, ex.Content);
 			var postgrestCode = TryGetPostgrestCode(ex);
+			_logger.LogError(ex,
+				"Error de PostgREST al guardar la sesión de observación {ObservationId}. Code={Code}, Status={Status}, Content={Content}, Reason={Reason}",
+				session.Id,
+				postgrestCode,
+				ex.StatusCode,
+				ex.Content,
+				ex.Reason);
 			LastError = postgrestCode switch
 			{
-				"PGRST204" or "42703" or "42P01" => _l["Obs_Error_DatabaseSetup"],
-				"42501" => _l["Obs_Error_NotAuthenticated"],
+				"PGRST204" or "42703" or "42P01" or "PGRST205" => _l["Obs_Error_DatabaseSetup"],
+				"42501" or "PGRST301" => _l["Obs_Error_NotAuthenticated"],
+				"23502" or "23503" or "23514" or "22P02" or "23505" => _l["Obs_Error_Generic"],
 				_ => _l["Obs_Error_Generic"]
 			};
 			return false;

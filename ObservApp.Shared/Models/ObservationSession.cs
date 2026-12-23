@@ -1,6 +1,7 @@
 namespace ObservApp.Shared.Models;
 
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Supabase.Postgrest.Attributes;
 using Supabase.Postgrest.Models;
 
@@ -71,18 +72,21 @@ public class ObservationSession : BaseModel
 	/// <summary>
 	/// Vista en DateTimeOffset para migración gradual sin romper el esquema actual.
 	/// </summary>
+	[JsonIgnore]
 	public DateTimeOffset DateOffset
 	{
 		get => ToDateTimeOffsetUtc(Date);
 		set => Date = value.UtcDateTime;
 	}
 
+	[JsonIgnore]
 	public DateTimeOffset CreatedAtOffset
 	{
 		get => ToDateTimeOffsetUtc(CreatedAt);
 		set => CreatedAt = value.UtcDateTime;
 	}
 
+	[JsonIgnore]
 	public DateTimeOffset UpdatedAtOffset
 	{
 		get => ToDateTimeOffsetUtc(UpdatedAt);

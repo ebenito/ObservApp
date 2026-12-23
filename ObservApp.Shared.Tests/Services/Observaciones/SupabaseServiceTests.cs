@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using ObservApp.Shared.Models;
@@ -68,6 +69,23 @@ public sealed class SupabaseServiceTests
 		var code = (string?)method.Invoke(null, [ex]);
 
 		Assert.Equal("PGRST204", code);
+	}
+
+	[Fact]
+	public void ObservationSessionJson_WhenSerialized_DoesNotIncludeBridgeOffsetProperties()
+	{
+		var session = new ObservationSession
+		{
+			Id = Guid.NewGuid(),
+			Title = "Test",
+			Date = DateTime.UtcNow
+		};
+
+		var json = JsonSerializer.Serialize(session);
+
+		Assert.DoesNotContain("DateOffset", json);
+		Assert.DoesNotContain("CreatedAtOffset", json);
+		Assert.DoesNotContain("UpdatedAtOffset", json);
 	}
 
 	[Fact]
