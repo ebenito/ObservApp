@@ -2020,6 +2020,9 @@
   <data name="Obs_Error_Generic" xml:space="preserve">
     <value>No se pudo completar la operación de observaciones. Inténtalo de nuevo.</value>
   </data>
+  <data name="Obs_Error_DatabaseSetup" xml:space="preserve">
+    <value>El esquema de la base de datos no está actualizado. Debe aplicarse la migración de sesiones de observación antes de guardar.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>Permiso de ubicación denegado.</value>
   </data>

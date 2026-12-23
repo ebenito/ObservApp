@@ -2020,6 +2020,9 @@
   <data name="Obs_Error_Generic" xml:space="preserve">
     <value>تعذّر إكمال عملية الرصد. يرجى المحاولة مرة أخرى.</value>
   </data>
+  <data name="Obs_Error_DatabaseSetup" xml:space="preserve">
+    <value>مخطط قاعدة البيانات قديم. يجب تطبيق ترحيل جلسات الرصد قبل الحفظ.</value>
+  </data>
   <data name="Gps_Error_PermissionDenied" xml:space="preserve">
     <value>تم رفض إذن الموقع.</value>
   </data>

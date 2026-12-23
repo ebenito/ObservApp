@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using ObservApp.Shared.Models;
 using Supabase;
+using Supabase.Postgrest.Exceptions;
 using AppStrings = ObservApp.Resources.Strings.App;
 
 /// <summary>
@@ -152,6 +153,12 @@ public class SupabaseService : IObservationService
 			ReplaceCachedSession(session);
 			return true;
 		}
+		catch (PostgrestException ex)
+		{
+			_logger.LogError(ex, "Error de PostgREST al guardar la sesión de observación {ObservationId}.", session.Id);
+			LastError = _l[IsSchemaOrPermissionError(ex) ? "Obs_Error_DatabaseSetup" : "Obs_Error_Generic"];
+			return false;
+		}
 		catch (Exception ex)
 		{
 			_logger.LogError(ex, "Error al guardar la sesión de observación {ObservationId}.", session.Id);
@@ -188,6 +195,19 @@ public class SupabaseService : IObservationService
 			LastError = _l["Obs_Error_Generic"];
 			return false;
 		}
+	}
+
+	private static bool IsSchemaOrPermissionError(PostgrestException exception)
+	{
+		var diagnostic = $"{exception.Message} {exception.Content} {exception.Reason}";
+		return diagnostic.Contains("PGRST204", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("42501", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("42P01", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("42703", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("altitude_m", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("targets", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("permission", StringComparison.OrdinalIgnoreCase) ||
+			diagnostic.Contains("schema cache", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private async Task EnsureInitializedAsync()
