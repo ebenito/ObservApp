@@ -164,6 +164,7 @@ builder.Services.AddTransient<AuthViewModel>();
 builder.Services.AddTransient<HistorialViewModel>();
 builder.Services.AddTransient<HomeViewModel>();
 builder.Services.AddTransient<EfemeridesViewModel>();
+builder.Services.AddTransient<PrevisionViewModel>();
 
 // ── IRssFeedService vía proxy SSR (evita CORS en WASM) ──────────────────────
 builder.Services.AddHttpClient<IRssFeedService, WebRssFeedService>(client =>

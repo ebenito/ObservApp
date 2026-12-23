@@ -63,6 +63,7 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddTransient<HistorialViewModel>();
     builder.Services.AddTransient<HomeViewModel>();
     builder.Services.AddTransient<EfemeridesViewModel>();
+    builder.Services.AddTransient<PrevisionViewModel>();
     builder.Services.AddSingleton<AppState>();
 
     builder.Services.AddScoped<IArticleService>(sp =>

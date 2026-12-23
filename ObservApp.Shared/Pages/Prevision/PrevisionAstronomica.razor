@@ -1,0 +1,214 @@
+@page "/prevision"
+@using System.Globalization
+@using ObservApp.Shared.Models
+@using ObservApp.Shared.ViewModels
+@implements IDisposable
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+@inject PrevisionViewModel VM
+
+<PageTitle>@L["Forecast_Title"] — ObservApp</PageTitle>
+
+<div class="forecast-page">
+    <div class="forecast-header-back">
+        <a class="forecast-back" href="/">← @L["Action_Back"]</a>
+    </div>
+
+    <div class="forecast-header">
+        <span class="forecast-header-icon" aria-hidden="true">☁️</span>
+        <div>
+            <h1 class="forecast-header-title">@L["Forecast_Title"]</h1>
+            <p class="forecast-header-subtitle">@L["Forecast_Subtitle"]</p>
+        </div>
+    </div>
+
+    <LocationPicker CssPrefix="forecast"
+                    TitleKey="Forecast_Location"
+                    GpsBtnKey="SolLuna_UseGPS"
+                    Locations="_favLocations"
+                    IsLoading="_gpsLoading"
+                    GpsError="@_gpsError"
+                    GpsSource="@_gpsSource"
+                    OnGpsRequested="OnUseGpsAsync"
+                    OnFavoriteSelected="OnFavLocationSelected">
+        <div class="forecast-card-body forecast-location-body">
+            <div class="forecast-field">
+                <label class="forecast-label">@L["SolLuna_Latitude"]</label>
+                <input class="forecast-input" type="number" min="-90" max="90" step="0.0001"
+                       value="@_lat.ToString(CultureInfo.InvariantCulture)"
+                       @onchange="OnLatChanged" />
+            </div>
+            <div class="forecast-field">
+                <label class="forecast-label">@L["SolLuna_Longitude"]</label>
+                <input class="forecast-input" type="number" min="-180" max="180" step="0.0001"
+                       value="@_lon.ToString(CultureInfo.InvariantCulture)"
+                       @onchange="OnLonChanged" />
+            </div>
+            <div class="forecast-field">
+                <label class="forecast-label">@L["SolLuna_Altitude"] (m)</label>
+                <input class="forecast-input" type="number" min="-500" max="8900" step="1"
+                       value="@_altMeters.ToString(CultureInfo.InvariantCulture)"
+                       @onchange="OnAltChanged" />
+            </div>
+            <button type="button" class="forecast-refresh-btn" @onclick="RefreshAsync" disabled="@_loading">
+                @L["Forecast_Refresh"]
+            </button>
+        </div>
+    </LocationPicker>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <div class="forecast-error-banner">⚠️ @_error</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(_warning))
+    {
+        <div class="forecast-warning-banner">⚠️ @_warning</div>
+    }
+
+    @if (_loading)
+    {
+        <div class="forecast-loading">@L["Forecast_Loading"]</div>
+    }
+    else if (_rows.Count == 0)
+    {
+        <div class="forecast-empty">@L["Forecast_NoData"]</div>
+    }
+    else
+    {
+        <section class="forecast-table-wrap" aria-label="@L["Forecast_Title"]">
+            <table class="forecast-table">
+                <thead>
+                    <tr>
+                        <th>@L["Forecast_TimeUtc"]</th>
+                        <th>@L["Forecast_CloudTotal"]</th>
+                        <th>@L["Forecast_CloudLow"]</th>
+                        <th>@L["Forecast_CloudMid"]</th>
+                        <th>@L["Forecast_CloudHigh"]</th>
+                        <th>@L["Forecast_Precipitation"]</th>
+                        <th>@L["Forecast_Wind"]</th>
+                        <th>@L["Forecast_Gusts"]</th>
+                        <th>@L["Forecast_JetStream"]</th>
+                        <th>@L["Forecast_Seeing"]</th>
+                        <th>@L["Forecast_Transparency"]</th>
+                        <th>@L["Forecast_DewRisk"]</th>
+                        <th>@L["Forecast_Quality"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in _rows)
+                    {
+                        <tr class="@GetQualityClass(row.AstronomyQualityScore)">
+                            <td>@row.TimeUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</td>
+                            <td>@($"{row.CloudCoverTotal}%")</td>
+                            <td>@($"{row.CloudCoverLow}%")</td>
+                            <td>@($"{row.CloudCoverMid}%")</td>
+                            <td>@($"{row.CloudCoverHigh}%")</td>
+                            <td>@($"{row.PrecipitationMm:F1} mm · {row.PrecipitationProbability}%")</td>
+                            <td>@($"{row.WindSpeedKmh:F1} km/h")</td>
+                            <td>@($"{row.WindGustsKmh:F1} km/h")</td>
+                            <td>@($"{row.JetStreamSpeedMs:F1} m/s")</td>
+                            <td>@row.SeeingIndex</td>
+                            <td>@row.TransparencyIndex</td>
+                            <td>@(row.HasDewRisk ? L["Forecast_DewRisk_Yes"] : L["Forecast_DewRisk_No"])</td>
+                            <td><strong>@($"{row.AstronomyQualityScore}%")</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+</div>
+
+@code {
+    private double _lat
+    {
+        get => VM.Latitude;
+        set => VM.Latitude = value;
+    }
+
+    private double _lon
+    {
+        get => VM.Longitude;
+        set => VM.Longitude = value;
+    }
+
+    private double _altMeters
+    {
+        get => VM.AltitudeMeters;
+        set => VM.AltitudeMeters = value;
+    }
+
+    private IReadOnlyList<FavoriteLocation> _favLocations => VM.FavoriteLocations;
+    private IReadOnlyList<HourlyAstronomyForecast> _rows => VM.HourlyForecast;
+    private bool _gpsLoading => VM.GpsLoading;
+    private string? _gpsError => VM.GpsError;
+    private string? _gpsSource => VM.GpsSource;
+    private bool _loading => VM.IsLoading;
+    private string? _error => VM.ErrorMessage;
+    private string? _warning => VM.WarningMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        VM.OnStateChanged += OnVmChanged;
+        await VM.InitializeAsync();
+        await VM.RefreshCommand.ExecuteAsync(null);
+    }
+
+    private void OnVmChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task RefreshAsync()
+    {
+        await VM.RefreshCommand.ExecuteAsync(null);
+    }
+
+    private async Task OnUseGpsAsync()
+    {
+        await VM.UseGpsCommand.ExecuteAsync(null);
+    }
+
+    private async Task OnFavLocationSelected(string value)
+    {
+        await VM.SelectLocationCommand.ExecuteAsync(value);
+    }
+
+    private async Task OnLatChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (double.TryParse(args.Value?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+        {
+            _lat = Math.Clamp(parsed, -90, 90);
+            await VM.SetManualLocationAndRefreshAsync(_lat, _lon, _altMeters);
+        }
+    }
+
+    private async Task OnLonChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (double.TryParse(args.Value?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+        {
+            _lon = Math.Clamp(parsed, -180, 180);
+            await VM.SetManualLocationAndRefreshAsync(_lat, _lon, _altMeters);
+        }
+    }
+
+    private async Task OnAltChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (double.TryParse(args.Value?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+        {
+            _altMeters = parsed;
+            await VM.SetManualLocationAndRefreshAsync(_lat, _lon, _altMeters);
+        }
+    }
+
+    private static string GetQualityClass(int quality)
+    {
+        if (quality >= 80) return "forecast-row--great";
+        if (quality >= 60) return "forecast-row--good";
+        if (quality >= 40) return "forecast-row--regular";
+        return "forecast-row--bad";
+    }
+
+    public void Dispose()
+    {
+        VM.OnStateChanged -= OnVmChanged;
+        VM.Dispose();
+    }
+}

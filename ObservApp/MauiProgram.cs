@@ -97,6 +97,7 @@ public static class MauiProgram
         builder.Services.AddTransient<HistorialViewModel>();
         builder.Services.AddTransient<HomeViewModel>();
         builder.Services.AddTransient<EfemeridesViewModel>();
+        builder.Services.AddTransient<PrevisionViewModel>();
 
         // ── Geolocalización ───────────────────────────────────────────────────
         builder.Services.AddSingleton<IGeolocation>(Geolocation.Default);

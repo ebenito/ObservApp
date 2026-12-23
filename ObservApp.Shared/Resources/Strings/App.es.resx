@@ -2533,4 +2533,76 @@
   <data name="Map_GoogleTilesUnavailable" xml:space="preserve">
     <value>Las teselas de Google no se están cargando; prueba otra capa.</value>
   </data>
+  <data name="Nav_Forecast" xml:space="preserve">
+    <value>Previsión</value>
+  </data>
+  <data name="Forecast_Title" xml:space="preserve">
+    <value>Previsión astronómica</value>
+  </data>
+  <data name="Forecast_Subtitle" xml:space="preserve">
+    <value>Condiciones horarias para observación desde tu ubicación.</value>
+  </data>
+  <data name="Forecast_Location" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="Forecast_Refresh" xml:space="preserve">
+    <value>Actualizar previsión</value>
+  </data>
+  <data name="Forecast_Loading" xml:space="preserve">
+    <value>Cargando previsión...</value>
+  </data>
+  <data name="Forecast_NoData" xml:space="preserve">
+    <value>No hay datos de previsión disponibles.</value>
+  </data>
+  <data name="Forecast_TimeUtc" xml:space="preserve">
+    <value>Hora (UTC)</value>
+  </data>
+  <data name="Forecast_CloudTotal" xml:space="preserve">
+    <value>Nubes totales</value>
+  </data>
+  <data name="Forecast_CloudLow" xml:space="preserve">
+    <value>Nubes bajas</value>
+  </data>
+  <data name="Forecast_CloudMid" xml:space="preserve">
+    <value>Nubes medias</value>
+  </data>
+  <data name="Forecast_CloudHigh" xml:space="preserve">
+    <value>Nubes altas</value>
+  </data>
+  <data name="Forecast_Precipitation" xml:space="preserve">
+    <value>Precipitación</value>
+  </data>
+  <data name="Forecast_Wind" xml:space="preserve">
+    <value>Viento</value>
+  </data>
+  <data name="Forecast_Gusts" xml:space="preserve">
+    <value>Rachas</value>
+  </data>
+  <data name="Forecast_JetStream" xml:space="preserve">
+    <value>Jet stream</value>
+  </data>
+  <data name="Forecast_Seeing" xml:space="preserve">
+    <value>Seeing</value>
+  </data>
+  <data name="Forecast_Transparency" xml:space="preserve">
+    <value>Transparencia</value>
+  </data>
+  <data name="Forecast_DewRisk" xml:space="preserve">
+    <value>Riesgo de rocío</value>
+  </data>
+  <data name="Forecast_DewRisk_Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="Forecast_DewRisk_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Forecast_Quality" xml:space="preserve">
+    <value>Calidad</value>
+  </data>
+  <data name="Forecast_Warning_SevenTimerUnavailable" xml:space="preserve">
+    <value>7Timer no está disponible ahora; se muestra previsión estimada.</value>
+  </data>
+  <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
+    <value>No se pudo cargar Open-Meteo. Inténtalo más tarde.</value>
+  </data>
 </root>
