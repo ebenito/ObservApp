@@ -72,6 +72,21 @@ public sealed class SupabaseServiceTests
 	}
 
 	[Fact]
+	public void ObservationSessionSeeingTransparency_WhenSerialized_AreIntegerColumns()
+	{
+		var session = new ObservationSession
+		{
+			Seeing = 2,
+			Transparency = 4
+		};
+
+		var json = JsonSerializer.Serialize(session);
+
+		Assert.Contains("\"Seeing\":2", json);
+		Assert.Contains("\"Transparency\":4", json);
+	}
+
+	[Fact]
 	public void ObservationSessionJson_WhenSerialized_DoesNotIncludeBridgeOffsetProperties()
 	{
 		var session = new ObservationSession

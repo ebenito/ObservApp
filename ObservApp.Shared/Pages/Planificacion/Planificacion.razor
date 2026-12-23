@@ -568,8 +568,8 @@
         _session.Latitude = null;
         _session.Longitude = null;
         _session.AltitudeM = null;
-        _session.Seeing = SeeingCondition.Average;
-        _session.Transparency = TransparencyCondition.Average;
+        _session.Seeing = 3;
+        _session.Transparency = 3;
         _session.Targets.Clear();
 
         _date = DateTime.Today;
@@ -934,8 +934,8 @@
                 _sessionForecastWindow = [nearestHour];
             }
 
-            _session.Seeing = (SeeingCondition)Math.Clamp(nearestHour.SeeingIndex, 1, 5);
-            _session.Transparency = (TransparencyCondition)Math.Clamp(nearestHour.TransparencyIndex, 1, 5);
+            _session.Seeing = Math.Clamp(nearestHour.SeeingIndex, 1, 5);
+            _session.Transparency = Math.Clamp(nearestHour.TransparencyIndex, 1, 5);
 
             var localHourText = nearestHour.TimeUtc.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture);
             _forecastInfo = L["Plan_Forecast_AutofillApplied", localHourText];
@@ -1083,7 +1083,7 @@
             return;
         }
 
-        _session.Seeing = (SeeingCondition)value;
+        _session.Seeing = value;
     }
 
     private void SetTransparency(int value)
@@ -1093,7 +1093,7 @@
             return;
         }
 
-        _session.Transparency = (TransparencyCondition)value;
+        _session.Transparency = value;
     }
 
     private void AddTarget()

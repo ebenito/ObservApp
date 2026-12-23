@@ -51,11 +51,11 @@ public class ObservationSession : BaseModel
 
 	/// <summary>Índice de seeing (1-5, siendo 5 excelente).</summary>
 	[Column("seeing")]
-	public SeeingCondition Seeing { get; set; } = SeeingCondition.Average;
+	public int Seeing { get; set; } = 3;
 
 	/// <summary>Índice de transparencia (1-5, siendo 5 excelente).</summary>
 	[Column("transparency")]
-	public TransparencyCondition Transparency { get; set; } = TransparencyCondition.Average;
+	public int Transparency { get; set; } = 3;
 
 	/// <summary>Objetos observados durante la sesión.</summary>
 	[Column("targets")]
@@ -102,22 +102,4 @@ public class ObservationSession : BaseModel
 			_ => DateTime.SpecifyKind(value, DateTimeKind.Local).ToUniversalTime()
 		};
 	}
-}
-
-public enum SeeingCondition
-{
-	Poor = 1,
-	BelowAverage = 2,
-	Average = 3,
-	Good = 4,
-	Excellent = 5
-}
-
-public enum TransparencyCondition
-{
-	Poor = 1,
-	BelowAverage = 2,
-	Average = 3,
-	Good = 4,
-	Excellent = 5
 }

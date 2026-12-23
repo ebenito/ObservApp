@@ -49,8 +49,8 @@ public sealed class SupabaseServiceAuthenticatedIntegrationTests
 			Notes = "created by integration test",
 			Latitude = 40.1,
 			Longitude = -3.1,
-			Seeing = SeeingCondition.Good,
-			Transparency = TransparencyCondition.Good
+			Seeing = 4,
+			Transparency = 4
 		};
 
 		var saved = await service.SaveAsync(observation);
