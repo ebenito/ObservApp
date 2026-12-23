@@ -232,6 +232,31 @@
                     <div class="plan-map-hint">@_forecastInfo</div>
                 }
 
+                @if (_sessionForecastWindow.Count > 0)
+                {
+                    <div class="plan-forecast-summary">
+                        <h3 class="plan-suggestions-title">@L["Forecast_Title"]</h3>
+                        <div class="plan-forecast-list">
+                            @foreach (var hour in _sessionForecastWindow)
+                            {
+                                <article class="plan-forecast-item">
+                                    <div class="plan-forecast-item-time">🕒 @hour.TimeUtc.ToLocalTime().ToString("dd/MM HH:mm", CultureInfo.CurrentCulture)</div>
+                                    <div class="plan-forecast-grid">
+                                        <span>@L["Forecast_CloudTotal"]: @hour.CloudCoverTotal%</span>
+                                        <span>@L["Forecast_CloudLow"]/@L["Forecast_CloudMid"]/@L["Forecast_CloudHigh"]: @hour.CloudCoverLow%/@hour.CloudCoverMid%/@hour.CloudCoverHigh%</span>
+                                        <span>@L["Forecast_Precipitation"]: @hour.PrecipitationProbability% · @hour.PrecipitationMm.ToString("0.0", CultureInfo.CurrentCulture) mm</span>
+                                        <span>@L["Forecast_Wind"]: @hour.WindSpeedKmh.ToString("0", CultureInfo.CurrentCulture) km/h · @L["Forecast_Gusts"]: @hour.WindGustsKmh.ToString("0", CultureInfo.CurrentCulture) km/h</span>
+                                        <span>@L["Forecast_JetStream"]: @hour.JetStreamSpeedMs.ToString("0.0", CultureInfo.CurrentCulture) m/s</span>
+                                        <span>@L["Forecast_Seeing"]/@L["Forecast_Transparency"]: @hour.SeeingIndex/5 · @hour.TransparencyIndex/5</span>
+                                        <span>@L["Forecast_DewRisk"]: @(hour.HasDewRisk ? L["Forecast_DewRisk_Yes"] : L["Forecast_DewRisk_No"])</span>
+                                        <span>@L["Forecast_Quality"]: @hour.AstronomyQualityScore%</span>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </div>
+                }
+
                 <div class="plan-field">
                     <label>@L["Plan_Notes"]</label>
                     <textarea class="plan-input plan-textarea" @bind="_session.Notes"></textarea>
@@ -393,6 +418,7 @@
     private string? _suggestionsError;
     private string? _forecastInfo;
     private string? _forecastError;
+    private List<HourlyAstronomyForecast> _sessionForecastWindow = [];
     private DateTime? _date;
     private TimeSpan _startTime;
     private double? _latitude;
@@ -560,6 +586,7 @@
         _suggestionsError = null;
         _forecastInfo = null;
         _forecastError = null;
+        _sessionForecastWindow = [];
 
         _loadError = null;
         _saveError = null;
@@ -866,6 +893,7 @@
         {
             _forecastInfo = null;
             _forecastError = null;
+            _sessionForecastWindow = [];
             return;
         }
 
@@ -878,6 +906,7 @@
             var forecast = await AstronomyWeatherService.GetForecastAsync(_latitude.Value, _longitude.Value);
             if (!string.IsNullOrWhiteSpace(forecast.ErrorCode))
             {
+                _sessionForecastWindow = [];
                 _forecastError = L["Plan_Forecast_AutofillError"];
                 return;
             }
@@ -889,8 +918,20 @@
 
             if (nearestHour is null)
             {
+                _sessionForecastWindow = [];
                 _forecastInfo = L["Plan_Forecast_AutofillUnavailable"];
                 return;
+            }
+
+            _sessionForecastWindow = forecast.Hourly
+                .Where(item => item.TimeUtc >= sessionUtc && item.TimeUtc <= sessionUtc.AddHours(3))
+                .OrderBy(item => item.TimeUtc)
+                .Take(4)
+                .ToList();
+
+            if (_sessionForecastWindow.Count == 0)
+            {
+                _sessionForecastWindow = [nearestHour];
             }
 
             _session.Seeing = (SeeingCondition)Math.Clamp(nearestHour.SeeingIndex, 1, 5);
@@ -901,10 +942,12 @@
         }
         catch (HttpRequestException)
         {
+            _sessionForecastWindow = [];
             _forecastError = L["Plan_Forecast_AutofillError"];
         }
         catch (TaskCanceledException)
         {
+            _sessionForecastWindow = [];
             _forecastError = L["Plan_Forecast_AutofillError"];
         }
         finally
