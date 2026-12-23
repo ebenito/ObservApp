@@ -1561,6 +1561,12 @@
   <data name="Plan_Section_Targets" xml:space="preserve">
     <value>الأجرام المرصودة</value>
   </data>
+  <data name="Plan_Section_Targets_Observed" xml:space="preserve">
+    <value>الأجرام المرصودة</value>
+  </data>
+  <data name="Plan_Section_Targets_Planned" xml:space="preserve">
+    <value>الأجرام المخططة</value>
+  </data>
   <data name="Plan_SessionTitle" xml:space="preserve">
     <value>عنوان الجلسة</value>
   </data>
@@ -1576,6 +1582,27 @@
   <data name="Plan_Location" xml:space="preserve">
     <value>الموقع</value>
   </data>
+  <data name="Plan_LocationSearch_Label" xml:space="preserve">
+    <value>ابحث عن موقع على الخريطة</value>
+  </data>
+  <data name="Plan_LocationSearch_Placeholder" xml:space="preserve">
+    <value>اكتب مدينة أو بلدة أو مكاناً...</value>
+  </data>
+  <data name="Plan_LocationSearch_Button" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Plan_LocationSearch_NoResults" xml:space="preserve">
+    <value>لم يتم العثور على مواقع.</value>
+  </data>
+  <data name="Plan_LocationSearch_MapHint" xml:space="preserve">
+    <value>يمكنك سحب العلامة لضبط الموقع بدقة.</value>
+  </data>
+  <data name="Plan_LocationSearch_AltitudeLoading" xml:space="preserve">
+    <value>جارٍ حساب الارتفاع...</value>
+  </data>
+  <data name="Plan_LocationSearch_Error" xml:space="preserve">
+    <value>تعذر البحث عن الموقع. حاول مرة أخرى.</value>
+  </data>
   <data name="Plan_LocationName" xml:space="preserve">
     <value>اسم المكان</value>
   </data>
@@ -1587,6 +1614,33 @@
   </data>
   <data name="Plan_Notes" xml:space="preserve">
     <value>ملاحظات</value>
+  </data>
+  <data name="Plan_Suggestions_Title" xml:space="preserve">
+    <value>الأجرام الرئيسية المقترحة لهذه الفترة الزمنية</value>
+  </data>
+  <data name="Plan_Suggestions_Empty" xml:space="preserve">
+    <value>لا توجد اقتراحات مرئية للتاريخ والوقت والموقع المحددين.</value>
+  </data>
+  <data name="Plan_Suggestions_Error" xml:space="preserve">
+    <value>تعذر حساب اقتراحات الأجرام.</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Observed" xml:space="preserve">
+    <value>مرصود</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Planned" xml:space="preserve">
+    <value>مخطط</value>
+  </data>
+  <data name="Plan_Forecast_AutofillLoading" xml:space="preserve">
+    <value>يتم تطبيق جودة الرؤية والشفافية من التوقعات...</value>
+  </data>
+  <data name="Plan_Forecast_AutofillApplied" xml:space="preserve">
+    <value>تمت تعبئة جودة الرؤية والشفافية تلقائياً بتوقعات الساعة {0}.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillUnavailable" xml:space="preserve">
+    <value>لا توجد توقعات ساعية متاحة لتعبئة جودة الرؤية/الشفافية تلقائياً.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillError" xml:space="preserve">
+    <value>تعذر جلب التوقعات لتعبئة جودة الرؤية/الشفافية تلقائياً.</value>
   </data>
   <data name="Plan_AddTarget" xml:space="preserve">
     <value>+ إضافة جرم</value>

@@ -133,6 +133,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISolLunaCalculatorService, SolLunaCalculatorService>();
         builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
         builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
+        builder.Services.AddSingleton<IObservationSuggestionsService, ObservationSuggestionsService>();
         builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
         builder.Services.AddSingleton<IEclipseAudioService, MauiEclipseAudioService>();
         builder.Services.AddSingleton<IEclipseNotificationService, MauiEclipseNotificationService>();

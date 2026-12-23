@@ -1,14 +1,23 @@
 @page "/planificacion"
 @page "/planificacion/{SessionId}"
 @using System.Globalization
+@using System.Text.Json
+@using System.Text.Json.Serialization
 @using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using ObservApp.Shared.Models
 @inject IStringLocalizer<ObservApp.Resources.Strings.App> L
 @inject IObservationService ObservationService
 @inject IGeolocationService GeoService
 @inject IFavoriteLocationsService FavLocationsService
 @inject ILocationEntriesService EntriesService
+@inject IObservationSuggestionsService ObservationSuggestionsService
+@inject IAstronomyWeatherService AstronomyWeatherService
+@inject IHttpClientFactory HttpClientFactory
+@inject IJSRuntime JS
 @inject NavigationManager NavManager
+@implements IDisposable
 
 <PageTitle>@(IsEditMode ? L["Plan_Title_Edit"] : L["Plan_Title_New"])</PageTitle>
 
@@ -104,6 +113,57 @@
                     </select>
                 </div>
 
+                <div class="plan-search-box">
+                    <label>@L["Plan_LocationSearch_Label"]</label>
+                    <div class="plan-search-row">
+                        <input class="plan-input" type="text"
+                               placeholder="@L["Plan_LocationSearch_Placeholder"]"
+                               @bind="_searchQuery"
+                               @onkeyup="OnSearchKeyUp" />
+                        <button class="plan-secondary-btn" @onclick="SearchLocationAsync" disabled="@_searchLoading">
+                            @if (_searchLoading)
+                            {
+                                <span class="plan-inline-spinner"></span>
+                            }
+                            else
+                            {
+                                <span>🔍</span>
+                            }
+                            @L["Plan_LocationSearch_Button"]
+                        </button>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(_searchError))
+                    {
+                        <div class="plan-field-error">@_searchError</div>
+                    }
+
+                    @if (_searchResults is { Count: > 0 })
+                    {
+                        <div class="plan-search-results">
+                            @foreach (var result in _searchResults)
+                            {
+                                <button type="button" class="plan-search-result-btn" @onclick="() => SelectSearchResultAsync(result)">
+                                    🏠 @result.DisplayName
+                                </button>
+                            }
+                        </div>
+                    }
+                    else if (_hasSearched && !_searchLoading)
+                    {
+                        <div class="plan-field-error">@L["Plan_LocationSearch_NoResults"]</div>
+                    }
+                </div>
+
+                <div class="plan-map-container">
+                    <div id="leaflet-plan-map" class="plan-map"></div>
+                    <div class="plan-map-hint">💡 @L["Plan_LocationSearch_MapHint"]</div>
+                    @if (_altitudeLoading)
+                    {
+                        <div class="plan-map-loading"><span class="plan-inline-spinner"></span> @L["Plan_LocationSearch_AltitudeLoading"]</div>
+                    }
+                </div>
+
                 @if (!string.IsNullOrWhiteSpace(_gpsError))
                 {
                     <div class="plan-field-error">@_gpsError</div>
@@ -112,11 +172,15 @@
                 <div class="plan-grid-3">
                     <div class="plan-field">
                         <label>@L["SolLuna_Latitude"]</label>
-                        <input class="plan-input" type="number" min="-90" max="90" step="0.0001" @bind="_latitude" />
+                        <input class="plan-input" type="number" min="-90" max="90" step="0.0001"
+                               value="@(_latitude?.ToString(CultureInfo.InvariantCulture) ?? string.Empty)"
+                               @onchange="OnLatitudeChanged" />
                     </div>
                     <div class="plan-field">
                         <label>@L["SolLuna_Longitude"]</label>
-                        <input class="plan-input" type="number" min="-180" max="180" step="0.0001" @bind="_longitude" />
+                        <input class="plan-input" type="number" min="-180" max="180" step="0.0001"
+                               value="@(_longitude?.ToString(CultureInfo.InvariantCulture) ?? string.Empty)"
+                               @onchange="OnLongitudeChanged" />
                     </div>
                     <div class="plan-field">
                         <label>@L["SolLuna_Altitude"] (m)</label>
@@ -155,6 +219,19 @@
                     </div>
                 </div>
 
+                @if (_forecastLoading)
+                {
+                    <div class="plan-map-hint"><span class="plan-inline-spinner"></span> @L["Plan_Forecast_AutofillLoading"]</div>
+                }
+                else if (!string.IsNullOrWhiteSpace(_forecastError))
+                {
+                    <div class="plan-field-error">@_forecastError</div>
+                }
+                else if (!string.IsNullOrWhiteSpace(_forecastInfo))
+                {
+                    <div class="plan-map-hint">@_forecastInfo</div>
+                }
+
                 <div class="plan-field">
                     <label>@L["Plan_Notes"]</label>
                     <textarea class="plan-input plan-textarea" @bind="_session.Notes"></textarea>
@@ -162,7 +239,45 @@
             </section>
 
             <section class="plan-card">
-                <h2 class="plan-section-title">@L["Plan_Section_Targets"]</h2>
+                <h2 class="plan-section-title">@L[TargetsSectionTitleKey]</h2>
+
+                <div class="plan-suggestions">
+                    <h3 class="plan-suggestions-title">@L["Plan_Suggestions_Title"]</h3>
+
+                    @if (_suggestionsLoading)
+                    {
+                        <div class="plan-loading"><span class="plan-inline-spinner"></span> @L["Status_Loading"]</div>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(_suggestionsError))
+                    {
+                        <div class="plan-field-error">@_suggestionsError</div>
+                    }
+                    else if (_suggestions.Count == 0)
+                    {
+                        <div class="plan-map-hint">@L["Plan_Suggestions_Empty"]</div>
+                    }
+                    else
+                    {
+                        <div class="plan-suggestions-list">
+                            @foreach (var suggestion in _suggestions)
+                            {
+                                <label class="plan-suggestion-item">
+                                    <input type="checkbox"
+                                           checked="@IsSuggestionSelected(suggestion)"
+                                           @onchange="(args) => OnSuggestionSelectionChanged(suggestion, args)" />
+                                    <span>
+                                        <strong>@suggestion.Name</strong>
+                                        @if (!string.IsNullOrWhiteSpace(suggestion.Constellation))
+                                        {
+                                            <span> · @suggestion.Constellation</span>
+                                        }
+                                        <span class="plan-suggestion-action">(@L[SuggestionActionLabelKey])</span>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    }
+                </div>
 
                 @for (var i = 0; i < _session.Targets.Count; i++)
                 {
@@ -264,25 +379,51 @@
     private bool _loading;
     private bool _saving;
     private bool _gpsLoading;
+    private bool _searchLoading;
+    private bool _altitudeLoading;
+    private bool _suggestionsLoading;
+    private bool _forecastLoading;
     private bool _showValidation;
+    private bool _hasSearched;
+    private bool _mapInitialized;
     private string? _loadError;
     private string? _saveError;
     private string? _gpsError;
+    private string? _searchError;
+    private string? _suggestionsError;
+    private string? _forecastInfo;
+    private string? _forecastError;
     private DateTime? _date;
     private TimeSpan _startTime;
     private double? _latitude;
     private double? _longitude;
     private double? _altitude;
+    private string _searchQuery = string.Empty;
+    private List<NominatimResult>? _searchResults;
+    private List<ObservationTargetSuggestion> _suggestions = [];
+    private DotNetObjectReference<Planificacion>? _dotNetRef;
     private Guid? _editingId;
     private readonly Dictionary<string, string> _errors = new();
+
+    private const double DefaultLatitude = 40.4168;
+    private const double DefaultLongitude = -3.7038;
+    private const int MapZoom = 13;
 
     private bool IsEditMode => _editingId.HasValue;
 
     private string _dateValue => _date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
     private string _timeValue => _startTime.ToString("hh\\:mm", CultureInfo.InvariantCulture);
+    private string TargetsSectionTitleKey => GetSessionLocalDateTime() <= DateTime.Now
+        ? "Plan_Section_Targets_Observed"
+        : "Plan_Section_Targets_Planned";
+    private string SuggestionActionLabelKey => GetSessionLocalDateTime() <= DateTime.Now
+        ? "Plan_Suggestions_SelectedLabel_Observed"
+        : "Plan_Suggestions_SelectedLabel_Planned";
 
     protected override async Task OnInitializedAsync()
     {
+        _dotNetRef = DotNetObjectReference.Create(this);
+
         var favorites = await FavLocationsService.GetFavoriteLocationsAsync();
 
         // Las opciones salen de location_entries; antes se suben las favoritas que aún no estén.
@@ -291,6 +432,20 @@
 
         // Si Supabase no responde, las favoritas locales siguen apareciendo.
         _locationOptions = LocationEntrySync.BuildPickerOptions(entries, favorites);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        if (!_mapInitialized)
+        {
+            await Task.Delay(200);
+            await EnsureMapInitializedAsync();
+        }
     }
 
     private string OptionName(SavedLocationOption option) =>
@@ -371,6 +526,8 @@
         _altitude = loadedSession.AltitudeM;
 
         _loading = false;
+        await SynchronizeMapPositionAsync();
+        await RefreshSuggestionsAsync();
     }
 
     private void ResetAsNewSession()
@@ -393,25 +550,41 @@
         _longitude = null;
         _altitude = null;
 
+        _searchQuery = string.Empty;
+        _searchResults = null;
+        _searchError = null;
+        _hasSearched = false;
+        _suggestions = [];
+        _suggestionsError = null;
+        _forecastInfo = null;
+        _forecastError = null;
+
         _loadError = null;
         _saveError = null;
         _showValidation = false;
         _errors.Clear();
+
+        if (_mapInitialized)
+        {
+            _ = SynchronizeMapPositionAsync();
+        }
     }
 
-    private void OnDateChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    private async Task OnDateChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
     {
         if (DateTime.TryParse(args.Value?.ToString(), out var parsedDate))
         {
             _date = parsedDate.Date;
+            await RefreshSuggestionsAsync();
         }
     }
 
-    private void OnTimeChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    private async Task OnTimeChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
     {
         if (TimeSpan.TryParse(args.Value?.ToString(), out var parsedTime))
         {
             _startTime = parsedTime;
+            await RefreshSuggestionsAsync();
         }
     }
 
@@ -425,6 +598,363 @@
         };
 
         return utc.ToLocalTime();
+    }
+
+    private double CurrentLatitude => _latitude ?? DefaultLatitude;
+
+    private double CurrentLongitude => _longitude ?? DefaultLongitude;
+
+    private async Task EnsureMapInitializedAsync()
+    {
+        if (_dotNetRef is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _mapInitialized = await JS.InvokeAsync<bool>(
+                "window.observApp.initMap",
+                "leaflet-plan-map",
+                CurrentLatitude,
+                CurrentLongitude,
+                MapZoom,
+                _dotNetRef);
+        }
+        catch (JSException)
+        {
+            _mapInitialized = false;
+        }
+        catch (TaskCanceledException)
+        {
+            _mapInitialized = false;
+        }
+    }
+
+    private async Task SynchronizeMapPositionAsync()
+    {
+        try
+        {
+            if (!_mapInitialized)
+            {
+                await EnsureMapInitializedAsync();
+                return;
+            }
+
+            var exists = await JS.InvokeAsync<bool>("window.observApp.isMapInitialized", "leaflet-plan-map");
+            if (!exists)
+            {
+                await EnsureMapInitializedAsync();
+                return;
+            }
+
+            await JS.InvokeVoidAsync("window.observApp.updateMapPosition", "leaflet-plan-map", CurrentLatitude, CurrentLongitude, MapZoom);
+        }
+        catch (JSException)
+        {
+            _mapInitialized = false;
+        }
+        catch (TaskCanceledException)
+        {
+            _mapInitialized = false;
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnMarkerDragged(double lat, double lon)
+    {
+        _latitude = Math.Round(Math.Clamp(lat, -90, 90), 6);
+        _longitude = Math.Round(Math.Clamp(lon, -180, 180), 6);
+
+        _session.Latitude = _latitude;
+        _session.Longitude = _longitude;
+
+        await ResolveAltitudeAsync(_latitude.Value, _longitude.Value);
+        await RefreshSuggestionsAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnSearchKeyUp(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            await SearchLocationAsync();
+        }
+    }
+
+    private async Task SearchLocationAsync()
+    {
+        _searchError = null;
+
+        if (string.IsNullOrWhiteSpace(_searchQuery))
+        {
+            _searchResults = null;
+            _hasSearched = false;
+            return;
+        }
+
+        _searchLoading = true;
+        _hasSearched = true;
+        _searchResults = null;
+
+        try
+        {
+            var query = Uri.EscapeDataString(_searchQuery.Trim());
+            var url = $"https://nominatim.openstreetmap.org/search?q={query}&format=json&limit=6";
+            var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Add("User-Agent", "ObservApp/1.0 (planificacion@observapp.app)");
+
+            var client = HttpClientFactory.CreateClient();
+            var response = await client.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStringAsync();
+            _searchResults = JsonSerializer.Deserialize<List<NominatimResult>>(content) ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            _searchError = L["Plan_LocationSearch_Error"];
+            _searchResults = [];
+        }
+        catch (TaskCanceledException)
+        {
+            _searchError = L["Plan_LocationSearch_Error"];
+            _searchResults = [];
+        }
+        catch (JsonException)
+        {
+            _searchError = L["Plan_LocationSearch_Error"];
+            _searchResults = [];
+        }
+        finally
+        {
+            _searchLoading = false;
+        }
+    }
+
+    private async Task SelectSearchResultAsync(NominatimResult result)
+    {
+        _latitude = result.Latitude;
+        _longitude = result.Longitude;
+        _session.Latitude = result.Latitude;
+        _session.Longitude = result.Longitude;
+        _session.LocationName = result.ShortName;
+
+        _searchResults = null;
+        _hasSearched = false;
+        _searchError = null;
+
+        await SynchronizeMapPositionAsync();
+        await ResolveAltitudeAsync(result.Latitude, result.Longitude);
+        await RefreshSuggestionsAsync();
+    }
+
+    private async Task ResolveAltitudeAsync(double lat, double lon)
+    {
+        _altitudeLoading = true;
+
+        try
+        {
+            var latValue = lat.ToString(CultureInfo.InvariantCulture);
+            var lonValue = lon.ToString(CultureInfo.InvariantCulture);
+            var url = $"https://api.open-meteo.com/v1/elevation?latitude={latValue}&longitude={lonValue}";
+
+            var client = HttpClientFactory.CreateClient();
+            var result = await client.GetFromJsonAsync<OpenMeteoElevationResult>(url);
+            if (result?.Elevation is { Length: > 0 })
+            {
+                var roundedAltitude = Math.Round(result.Elevation[0]);
+                _altitude = roundedAltitude;
+                _session.AltitudeM = roundedAltitude;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            // Si falla la consulta de altitud, se conserva la altitud disponible sin bloquear la UI.
+        }
+        catch (TaskCanceledException)
+        {
+            // Si hay timeout de red, se conserva la altitud disponible sin bloquear la UI.
+        }
+        catch (NotSupportedException)
+        {
+            // Si la respuesta no es JSON válido, se conserva la altitud disponible sin bloquear la UI.
+        }
+        finally
+        {
+            _altitudeLoading = false;
+        }
+    }
+
+    private async Task OnLatitudeChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (!double.TryParse(args.Value?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsedLatitude))
+        {
+            return;
+        }
+
+        _latitude = Math.Clamp(parsedLatitude, -90, 90);
+        _session.Latitude = _latitude;
+
+        await SynchronizeMapPositionAsync();
+        await RefreshSuggestionsAsync();
+    }
+
+    private async Task OnLongitudeChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        if (!double.TryParse(args.Value?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsedLongitude))
+        {
+            return;
+        }
+
+        _longitude = Math.Clamp(parsedLongitude, -180, 180);
+        _session.Longitude = _longitude;
+
+        await SynchronizeMapPositionAsync();
+        await RefreshSuggestionsAsync();
+    }
+
+    private DateTime GetSessionLocalDateTime()
+    {
+        return (_date ?? DateTime.Today).Date.Add(_startTime);
+    }
+
+    private async Task RefreshSuggestionsAsync()
+    {
+        _suggestionsError = null;
+        _forecastError = null;
+
+        if (!_latitude.HasValue || !_longitude.HasValue)
+        {
+            _suggestions = [];
+            _forecastInfo = null;
+            return;
+        }
+
+        _suggestionsLoading = true;
+
+        try
+        {
+            var localSessionDateTime = GetSessionLocalDateTime();
+            var altitude = _altitude ?? 0;
+            var suggestions = await ObservationSuggestionsService.GetSuggestionsAsync(
+                localSessionDateTime,
+                _latitude.Value,
+                _longitude.Value,
+                altitude);
+
+            _suggestions = suggestions.ToList();
+        }
+        catch (InvalidOperationException)
+        {
+            _suggestions = [];
+            _suggestionsError = L["Plan_Suggestions_Error"];
+        }
+        finally
+        {
+            _suggestionsLoading = false;
+        }
+
+        await AutofillSeeingTransparencyAsync();
+    }
+
+    private async Task AutofillSeeingTransparencyAsync()
+    {
+        if (!_latitude.HasValue || !_longitude.HasValue)
+        {
+            _forecastInfo = null;
+            _forecastError = null;
+            return;
+        }
+
+        _forecastLoading = true;
+        _forecastInfo = null;
+        _forecastError = null;
+
+        try
+        {
+            var forecast = await AstronomyWeatherService.GetForecastAsync(_latitude.Value, _longitude.Value);
+            if (!string.IsNullOrWhiteSpace(forecast.ErrorCode))
+            {
+                _forecastError = L["Plan_Forecast_AutofillError"];
+                return;
+            }
+
+            var sessionUtc = DateTime.SpecifyKind(GetSessionLocalDateTime(), DateTimeKind.Local).ToUniversalTime();
+            var nearestHour = forecast.Hourly
+                .OrderBy(item => Math.Abs((item.TimeUtc - sessionUtc).TotalMinutes))
+                .FirstOrDefault();
+
+            if (nearestHour is null)
+            {
+                _forecastInfo = L["Plan_Forecast_AutofillUnavailable"];
+                return;
+            }
+
+            _session.Seeing = (SeeingCondition)Math.Clamp(nearestHour.SeeingIndex, 1, 5);
+            _session.Transparency = (TransparencyCondition)Math.Clamp(nearestHour.TransparencyIndex, 1, 5);
+
+            var localHourText = nearestHour.TimeUtc.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture);
+            _forecastInfo = L["Plan_Forecast_AutofillApplied", localHourText];
+        }
+        catch (HttpRequestException)
+        {
+            _forecastError = L["Plan_Forecast_AutofillError"];
+        }
+        catch (TaskCanceledException)
+        {
+            _forecastError = L["Plan_Forecast_AutofillError"];
+        }
+        finally
+        {
+            _forecastLoading = false;
+        }
+    }
+
+    private bool IsSuggestionSelected(ObservationTargetSuggestion suggestion)
+    {
+        return _session.Targets.Any(t =>
+            t.Type == suggestion.TargetType &&
+            string.Equals(t.Name, suggestion.Name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void OnSuggestionSelectionChanged(ObservationTargetSuggestion suggestion, Microsoft.AspNetCore.Components.ChangeEventArgs args)
+    {
+        var shouldSelect = args.Value switch
+        {
+            bool checkedValue => checkedValue,
+            string textValue when bool.TryParse(textValue, out var parsed) => parsed,
+            _ => false
+        };
+
+        var existingTarget = _session.Targets.FirstOrDefault(t =>
+            t.Type == suggestion.TargetType &&
+            string.Equals(t.Name, suggestion.Name, StringComparison.OrdinalIgnoreCase));
+
+        if (shouldSelect)
+        {
+            if (existingTarget is not null)
+            {
+                return;
+            }
+
+            _session.Targets.Add(new ObservationTarget
+            {
+                Name = suggestion.Name,
+                Type = suggestion.TargetType,
+                Constellation = suggestion.Constellation,
+                Rating = 0
+            });
+
+            return;
+        }
+
+        if (existingTarget is null)
+        {
+            return;
+        }
+
+        _session.Targets.Remove(existingTarget);
     }
 
     private async Task OnLocationSelectorChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
@@ -459,6 +989,8 @@
         _session.Latitude = option.Latitude;
         _session.Longitude = option.Longitude;
         _session.AltitudeM = option.AltitudeMeters;
+        await SynchronizeMapPositionAsync();
+        await RefreshSuggestionsAsync();
     }
 
     private async Task OnUseGpsAsync()
@@ -486,6 +1018,15 @@
         {
             _session.LocationName = gpsLocation.SourceLabel;
         }
+
+        await SynchronizeMapPositionAsync();
+
+        if (!_altitude.HasValue || _altitude == 0)
+        {
+            await ResolveAltitudeAsync(gpsLocation.Latitude, gpsLocation.Longitude);
+        }
+
+        await RefreshSuggestionsAsync();
 
         _gpsLoading = false;
     }
@@ -647,5 +1188,40 @@
     private void Cancel()
     {
         NavManager.NavigateTo("/historial");
+    }
+
+    public void Dispose()
+    {
+        _dotNetRef?.Dispose();
+    }
+
+    private class NominatimResult
+    {
+        [JsonPropertyName("display_name")]
+        public string DisplayName { get; set; } = string.Empty;
+
+        [JsonPropertyName("lat")]
+        public string LatString { get; set; } = string.Empty;
+
+        [JsonPropertyName("lon")]
+        public string LonString { get; set; } = string.Empty;
+
+        public double Latitude => double.TryParse(LatString, NumberStyles.Any, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : 0;
+
+        public double Longitude => double.TryParse(LonString, NumberStyles.Any, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : 0;
+
+        public string ShortName => string.IsNullOrWhiteSpace(DisplayName)
+            ? string.Empty
+            : DisplayName.Split(',')[0].Trim();
+    }
+
+    private class OpenMeteoElevationResult
+    {
+        [JsonPropertyName("elevation")]
+        public double[]? Elevation { get; set; }
     }
 }

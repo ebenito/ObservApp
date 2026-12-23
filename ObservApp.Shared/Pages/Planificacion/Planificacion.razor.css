@@ -209,6 +209,84 @@
     animation: plan-spin 0.9s linear infinite;
 }
 
+.plan-search-box {
+    margin-bottom: 12px;
+}
+
+.plan-search-row {
+    display: flex;
+    gap: 8px;
+}
+
+.plan-search-row .plan-input {
+    flex: 1;
+}
+
+.plan-search-results {
+    margin-top: 8px;
+    display: grid;
+    gap: 6px;
+}
+
+.plan-search-result-btn {
+    border: 1px solid var(--obs-border);
+    background: var(--obs-deep);
+    color: var(--obs-moon);
+    text-align: left;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+}
+
+.plan-map-container {
+    margin-bottom: 12px;
+}
+
+.plan-map {
+    width: 100%;
+    min-height: 260px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--obs-border);
+    overflow: hidden;
+}
+
+.plan-map-hint,
+.plan-map-loading {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--obs-comet);
+}
+
+.plan-suggestions {
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px solid var(--obs-border);
+    border-radius: var(--radius-md);
+    background: rgba(36, 42, 63, 0.4);
+}
+
+.plan-suggestions-title {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    color: var(--obs-comet);
+}
+
+.plan-suggestions-list {
+    display: grid;
+    gap: 8px;
+}
+
+.plan-suggestion-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+.plan-suggestion-action {
+    color: var(--obs-comet);
+    font-size: 0.8rem;
+}
+
 @keyframes plan-spin {
     to {
         transform: rotate(360deg);
@@ -223,6 +301,10 @@
 
     .plan-stars {
         width: 100%;
+    }
+
+    .plan-search-row {
+        flex-direction: column;
     }
 
     .plan-star-btn {

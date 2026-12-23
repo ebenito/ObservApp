@@ -1633,6 +1633,12 @@
   <data name="Plan_Section_Targets" xml:space="preserve">
     <value>Beobachtete Objekte</value>
   </data>
+  <data name="Plan_Section_Targets_Observed" xml:space="preserve">
+    <value>Beobachtete Objekte</value>
+  </data>
+  <data name="Plan_Section_Targets_Planned" xml:space="preserve">
+    <value>Geplante Objekte</value>
+  </data>
   <data name="Plan_SessionTitle" xml:space="preserve">
     <value>Sitzungstitel</value>
   </data>
@@ -1648,6 +1654,27 @@
   <data name="Plan_Location" xml:space="preserve">
     <value>Standort</value>
   </data>
+  <data name="Plan_LocationSearch_Label" xml:space="preserve">
+    <value>Ort auf der Karte suchen</value>
+  </data>
+  <data name="Plan_LocationSearch_Placeholder" xml:space="preserve">
+    <value>Geben Sie eine Stadt, Ortschaft oder einen Ort ein...</value>
+  </data>
+  <data name="Plan_LocationSearch_Button" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="Plan_LocationSearch_NoResults" xml:space="preserve">
+    <value>Keine Orte gefunden.</value>
+  </data>
+  <data name="Plan_LocationSearch_MapHint" xml:space="preserve">
+    <value>Sie können die Markierung ziehen, um die genaue Position anzupassen.</value>
+  </data>
+  <data name="Plan_LocationSearch_AltitudeLoading" xml:space="preserve">
+    <value>Höhe wird berechnet...</value>
+  </data>
+  <data name="Plan_LocationSearch_Error" xml:space="preserve">
+    <value>Der Ort konnte nicht gesucht werden. Bitte erneut versuchen.</value>
+  </data>
   <data name="Plan_LocationName" xml:space="preserve">
     <value>Name des Ortes</value>
   </data>
@@ -1659,6 +1686,33 @@
   </data>
   <data name="Plan_Notes" xml:space="preserve">
     <value>Notizen</value>
+  </data>
+  <data name="Plan_Suggestions_Title" xml:space="preserve">
+    <value>Wichtige vorgeschlagene Objekte für dieses Zeitfenster</value>
+  </data>
+  <data name="Plan_Suggestions_Empty" xml:space="preserve">
+    <value>Keine sichtbaren Vorschläge für Datum, Uhrzeit und Ort.</value>
+  </data>
+  <data name="Plan_Suggestions_Error" xml:space="preserve">
+    <value>Objektvorschläge konnten nicht berechnet werden.</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Observed" xml:space="preserve">
+    <value>beobachtet</value>
+  </data>
+  <data name="Plan_Suggestions_SelectedLabel_Planned" xml:space="preserve">
+    <value>geplant</value>
+  </data>
+  <data name="Plan_Forecast_AutofillLoading" xml:space="preserve">
+    <value>Seeing und Transparenz werden aus der Vorhersage übernommen...</value>
+  </data>
+  <data name="Plan_Forecast_AutofillApplied" xml:space="preserve">
+    <value>Seeing und Transparenz mit der {0}-Vorhersage automatisch ausgefüllt.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillUnavailable" xml:space="preserve">
+    <value>Keine stündliche Vorhersage zum Auto-Ausfüllen von Seeing/Transparenz verfügbar.</value>
+  </data>
+  <data name="Plan_Forecast_AutofillError" xml:space="preserve">
+    <value>Vorhersage für Auto-Ausfüllen von Seeing/Transparenz konnte nicht geladen werden.</value>
   </data>
   <data name="Plan_AddTarget" xml:space="preserve">
     <value>+ Objekt hinzufügen</value>
