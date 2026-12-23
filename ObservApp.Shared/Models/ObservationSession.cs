@@ -96,6 +96,9 @@ public class ObservationSession : BaseModel
 	public static int NormalizeConditionValue(int value)
 		=> Math.Clamp(value, 1, 5);
 
+	public static bool IsPastOrPresent(DateTime sessionDate, DateTime now)
+		=> sessionDate <= now;
+
 	private static DateTimeOffset ToDateTimeOffsetUtc(DateTime value)
 	{
 		return value.Kind switch

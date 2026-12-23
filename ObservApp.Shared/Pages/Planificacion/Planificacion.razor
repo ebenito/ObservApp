@@ -416,6 +416,7 @@
     private string? _suggestionsError;
     private string? _forecastInfo;
     private string? _forecastError;
+    private bool _seeingTransparencyManuallyOverridden;
     private List<HourlyAstronomyForecast> _sessionForecastWindow = [];
     private DateTime? _date;
     private TimeSpan _startTime;
@@ -437,10 +438,10 @@
 
     private string _dateValue => _date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
     private string _timeValue => _startTime.ToString("hh\\:mm", CultureInfo.InvariantCulture);
-    private string TargetsSectionTitleKey => GetSessionLocalDateTime() <= DateTime.Now
+    private string TargetsSectionTitleKey => ObservationSession.IsPastOrPresent(GetSessionLocalDateTime(), DateTime.Now)
         ? "Plan_Section_Targets_Observed"
         : "Plan_Section_Targets_Planned";
-    private string SuggestionActionLabelKey => GetSessionLocalDateTime() <= DateTime.Now
+    private string SuggestionActionLabelKey => ObservationSession.IsPastOrPresent(GetSessionLocalDateTime(), DateTime.Now)
         ? "Plan_Suggestions_SelectedLabel_Observed"
         : "Plan_Suggestions_SelectedLabel_Planned";
 
@@ -528,6 +529,7 @@
         _session.AltitudeM = loadedSession.AltitudeM;
         _session.Seeing = loadedSession.Seeing;
         _session.Transparency = loadedSession.Transparency;
+        _seeingTransparencyManuallyOverridden = true;
         _session.CreatedAt = loadedSession.CreatedAt;
         _session.UpdatedAt = loadedSession.UpdatedAt;
         _session.Targets = loadedSession.Targets
@@ -568,6 +570,7 @@
         _session.AltitudeM = null;
         _session.Seeing = 3;
         _session.Transparency = 3;
+        _seeingTransparencyManuallyOverridden = false;
         _session.Targets.Clear();
 
         _date = DateTime.Today;
@@ -893,8 +896,11 @@
                 _sessionForecastWindow = [nearestHour];
             }
 
-            _session.Seeing = Math.Clamp(nearestHour.SeeingIndex, 1, 5);
-            _session.Transparency = Math.Clamp(nearestHour.TransparencyIndex, 1, 5);
+            if (!_seeingTransparencyManuallyOverridden)
+            {
+                _session.Seeing = ObservationSession.NormalizeConditionValue(nearestHour.SeeingIndex);
+                _session.Transparency = ObservationSession.NormalizeConditionValue(nearestHour.TransparencyIndex);
+            }
 
             var localHourText = nearestHour.TimeUtc.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture);
             _forecastInfo = L["Plan_Forecast_AutofillApplied", localHourText];
@@ -1043,6 +1049,7 @@
         }
 
         _session.Seeing = value;
+        _seeingTransparencyManuallyOverridden = true;
     }
 
     private void SetTransparency(int value)
@@ -1053,6 +1060,7 @@
         }
 
         _session.Transparency = value;
+        _seeingTransparencyManuallyOverridden = true;
     }
 
     private void AddTarget()

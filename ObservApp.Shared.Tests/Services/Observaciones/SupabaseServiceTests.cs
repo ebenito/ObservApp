@@ -72,6 +72,23 @@ public sealed class SupabaseServiceTests
 	}
 
 	[Theory]
+	[InlineData(2026, 12, 23, 15, 0, true)]
+	[InlineData(2026, 12, 23, 16, 0, false)]
+	public void IsPastOrPresent_UsesSessionDateAgainstNow(
+		int year,
+		int month,
+		int day,
+		int hour,
+		int minute,
+		bool expected)
+	{
+		var sessionDate = new DateTime(year, month, day, hour, minute, 0);
+		var now = new DateTime(2026, 12, 23, 15, 30, 0);
+
+		Assert.Equal(expected, ObservationSession.IsPastOrPresent(sessionDate, now));
+	}
+
+	[Theory]
 	[InlineData(0, 1)]
 	[InlineData(3, 3)]
 	[InlineData(9, 5)]
