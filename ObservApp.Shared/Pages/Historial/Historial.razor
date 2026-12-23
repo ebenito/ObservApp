@@ -82,11 +82,11 @@
                         <div class="hist-metrics">
                             <div class="hist-metric">
                                 <span class="hist-metric-label">@L["Hist_Seeing"]</span>
-                                <span class="hist-stars">@((MarkupString)RenderStars((int)session.Seeing))</span>
+                                <span class="hist-stars">@((MarkupString)RenderStars(NormalizeConditionValue(session.Seeing)))</span>
                             </div>
                             <div class="hist-metric">
                                 <span class="hist-metric-label">@L["Hist_Transparency"]</span>
-                                <span class="hist-stars">@((MarkupString)RenderStars((int)session.Transparency))</span>
+                                <span class="hist-stars">@((MarkupString)RenderStars(NormalizeConditionValue(session.Transparency)))</span>
                             </div>
                         </div>
 
@@ -157,11 +157,11 @@
                 </div>
                 <div class="hist-detail-field">
                     <span class="hist-detail-label">@L["Hist_Seeing"]</span>
-                    <span class="hist-detail-value">@((int)detailSession.Seeing) · @((MarkupString)RenderStars((int)detailSession.Seeing))</span>
+                    <span class="hist-detail-value">@NormalizeConditionValue(detailSession.Seeing) · @((MarkupString)RenderStars(NormalizeConditionValue(detailSession.Seeing)))</span>
                 </div>
                 <div class="hist-detail-field">
                     <span class="hist-detail-label">@L["Hist_Transparency"]</span>
-                    <span class="hist-detail-value">@((int)detailSession.Transparency) · @((MarkupString)RenderStars((int)detailSession.Transparency))</span>
+                    <span class="hist-detail-value">@NormalizeConditionValue(detailSession.Transparency) · @((MarkupString)RenderStars(NormalizeConditionValue(detailSession.Transparency)))</span>
                 </div>
                 <div class="hist-detail-field hist-detail-field--notes">
                     <span class="hist-detail-label">@L["Hist_Notes"]</span>
@@ -379,9 +379,12 @@
         return "—";
     }
 
+    private static int NormalizeConditionValue(int value)
+        => ObservationSession.NormalizeConditionValue(value);
+
     private static string RenderStars(int value)
     {
-        var normalized = Math.Clamp(value, 0, 5);
+        var normalized = NormalizeConditionValue(value);
         var builder = new StringBuilder();
         for (var i = 1; i <= 5; i++)
         {

@@ -93,6 +93,9 @@ public class ObservationSession : BaseModel
 		set => UpdatedAt = value.UtcDateTime;
 	}
 
+	public static int NormalizeConditionValue(int value)
+		=> Math.Clamp(value, 1, 5);
+
 	private static DateTimeOffset ToDateTimeOffsetUtc(DateTime value)
 	{
 		return value.Kind switch

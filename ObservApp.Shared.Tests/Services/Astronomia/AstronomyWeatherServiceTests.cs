@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
+using ObservApp.Shared.Models;
 using ObservApp.Shared.Services;
 using Xunit;
 
@@ -84,6 +85,24 @@ public sealed class AstronomyWeatherServiceTests
 	}
 
 	[Fact]
+	public void BuildSessionForecastWindow_WhenSessionStartsAtHalfHour_IncludesContainingHour()
+	{
+		var hourly = new List<HourlyAstronomyForecast>
+		{
+			NewHourlyRow(20),
+			NewHourlyRow(21),
+			NewHourlyRow(22),
+			NewHourlyRow(23),
+			NewHourlyRow(24)
+		};
+		var sessionUtc = new DateTime(2026, 12, 23, 20, 30, 0, DateTimeKind.Utc);
+
+		var window = AstronomyForecastWindowBuilder.Build(hourly, sessionUtc, durationHours: 3);
+
+		Assert.Equal([20, 21, 22, 23], window.Select(row => row.TimeUtc.Hour).ToArray());
+	}
+
+	[Fact]
 	public async Task GetForecastAsync_ParsesOpenMeteoTimesAsUtc()
 	{
 		var handler = new QueueHandler(
@@ -98,6 +117,13 @@ public sealed class AstronomyWeatherServiceTests
 		Assert.Equal(DateTimeKind.Utc, Assert.Single(result.Hourly).TimeUtc.Kind);
 		Assert.Equal("UTC", result.TimeZoneId);
 	}
+
+	private static HourlyAstronomyForecast NewHourlyRow(int hour)
+		=> new()
+		{
+			TimeUtc = new DateTime(2026, 12, 23, hour % 24, 0, 0, DateTimeKind.Utc)
+			.AddDays(hour >= 24 ? 1 : 0)
+		};
 
 	private static HttpResponseMessage Ok(string json)
 		=> new(HttpStatusCode.OK)

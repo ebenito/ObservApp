@@ -71,6 +71,15 @@ public sealed class SupabaseServiceTests
 		Assert.Equal("PGRST204", code);
 	}
 
+	[Theory]
+	[InlineData(0, 1)]
+	[InlineData(3, 3)]
+	[InlineData(9, 5)]
+	public void NormalizeConditionValue_ClampsToOneToFive(int value, int expected)
+	{
+		Assert.Equal(expected, ObservationSession.NormalizeConditionValue(value));
+	}
+
 	[Fact]
 	public void ObservationSessionSeeingTransparency_WhenSerialized_AreIntegerColumns()
 	{

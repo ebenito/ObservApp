@@ -923,11 +923,10 @@
                 return;
             }
 
-            _sessionForecastWindow = forecast.Hourly
-                .Where(item => item.TimeUtc >= sessionUtc && item.TimeUtc <= sessionUtc.AddHours(3))
-                .OrderBy(item => item.TimeUtc)
-                .Take(4)
-                .ToList();
+            _sessionForecastWindow = AstronomyForecastWindowBuilder.Build(
+                forecast.Hourly,
+                sessionUtc,
+                durationHours: 3);
 
             if (_sessionForecastWindow.Count == 0)
             {

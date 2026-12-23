@@ -124,8 +124,8 @@ public class SupabaseService : IObservationService
 
 			session.UserId = userId;
 			session.Date = EnsureUtcDateTime(session.Date, assumeUnspecifiedIsUtc: false);
-			session.Seeing = Math.Clamp(session.Seeing, 1, 5);
-			session.Transparency = Math.Clamp(session.Transparency, 1, 5);
+			session.Seeing = ObservationSession.NormalizeConditionValue(session.Seeing);
+			session.Transparency = ObservationSession.NormalizeConditionValue(session.Transparency);
 
 			if (session.Id == Guid.Empty)
 			{
@@ -264,8 +264,8 @@ public class SupabaseService : IObservationService
 	private static ObservationSession NormalizeSessionDate(ObservationSession session)
 	{
 		session.Date = EnsureUtcDateTime(session.Date, assumeUnspecifiedIsUtc: true);
-		session.Seeing = Math.Clamp(session.Seeing, 1, 5);
-		session.Transparency = Math.Clamp(session.Transparency, 1, 5);
+		session.Seeing = ObservationSession.NormalizeConditionValue(session.Seeing);
+		session.Transparency = ObservationSession.NormalizeConditionValue(session.Transparency);
 		return session;
 	}
 
