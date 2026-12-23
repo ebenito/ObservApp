@@ -119,6 +119,7 @@ builder.Services.AddSingleton<IEclipseExposureCalculatorService, EclipseExposure
 builder.Services.AddSingleton<ISolLunaCalculatorService, SolLunaCalculatorService>();
 builder.Services.AddSingleton<IHomeAstronomyService, HomeAstronomyService>();
 builder.Services.AddSingleton<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
+builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
 builder.Services.AddSingleton<IEclipseAudioService, WebEclipseAudioService>();
 builder.Services.AddSingleton<IEclipseNotificationService, WebEclipseNotificationService>();
 builder.Services.AddSingleton<IVersionService, VersionService>();

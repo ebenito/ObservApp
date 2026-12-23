@@ -53,6 +53,7 @@ static void ConfigureBuilder(WebApplicationBuilder builder)
     builder.Services.AddScoped<ISolLunaCalculatorService, SolLunaCalculatorService>();
     builder.Services.AddScoped<IHomeAstronomyService, HomeAstronomyService>();
     builder.Services.AddScoped<IEfemeridesAstronomyService, EfemeridesAstronomyService>();
+    builder.Services.AddSingleton<IAstronomyWeatherService, AstronomyWeatherService>();
     builder.Services.AddScoped<IEclipseAudioService, SsrEclipseAudioService>();
     builder.Services.AddScoped<IEclipseNotificationService, SsrEclipseNotificationService>();
     builder.Services.AddScoped<IRssFeedService, RssFeedService>();

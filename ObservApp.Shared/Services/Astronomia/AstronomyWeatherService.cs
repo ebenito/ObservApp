@@ -1,0 +1,316 @@
+namespace ObservApp.Shared.Services;
+
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Net.Http;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using ObservApp.Shared.Models;
+
+public sealed class AstronomyWeatherService : IAstronomyWeatherService
+{
+	private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(60);
+	private static readonly TimeSpan SevenTimerTimeout = TimeSpan.FromSeconds(4);
+
+	private readonly IHttpClientFactory _httpClientFactory;
+	private readonly ILogger<AstronomyWeatherService> _logger;
+
+	private readonly ConcurrentDictionary<string, CacheItem> _cache = new();
+
+	private sealed record CacheItem(DateTimeOffset ExpiresAtUtc, AstronomyForecastResult Data);
+
+	public AstronomyWeatherService(
+		IHttpClientFactory httpClientFactory,
+		ILogger<AstronomyWeatherService> logger)
+	{
+		_httpClientFactory = httpClientFactory;
+		_logger = logger;
+	}
+
+	public async Task<AstronomyForecastResult> GetForecastAsync(
+		double latitude,
+		double longitude,
+		CancellationToken cancellationToken = default)
+	{
+		var cacheKey = BuildCacheKey(latitude, longitude);
+		if (_cache.TryGetValue(cacheKey, out var cached) && cached.ExpiresAtUtc > DateTimeOffset.UtcNow)
+		{
+			return cached.Data;
+		}
+
+		var openMeteoTask = GetOpenMeteoAsync(latitude, longitude, cancellationToken);
+		var sevenTimerTask = GetSevenTimerSafeAsync(latitude, longitude, cancellationToken);
+		await Task.WhenAll(openMeteoTask, sevenTimerTask);
+
+		var openMeteo = await openMeteoTask;
+		if (openMeteo is null)
+		{
+			return new AstronomyForecastResult
+			{
+				ErrorCode = "Forecast_Error_OpenMeteoUnavailable",
+				WarningCode = null,
+				SevenTimerAvailable = false,
+				TimeZoneId = "UTC",
+				Hourly = []
+			};
+		}
+
+		var sevenTimer = await sevenTimerTask;
+		var result = MergeHourly(openMeteo, sevenTimer);
+		_cache[cacheKey] = new CacheItem(DateTimeOffset.UtcNow.Add(CacheTtl), result);
+
+		return result;
+	}
+
+	private async Task<OpenMeteoForecastDto?> GetOpenMeteoAsync(
+		double latitude,
+		double longitude,
+		CancellationToken cancellationToken)
+	{
+		try
+		{
+			var client = _httpClientFactory.CreateClient();
+			using var response = await client.GetAsync(BuildOpenMeteoUrl(latitude, longitude), cancellationToken);
+			if (!response.IsSuccessStatusCode)
+			{
+				_logger.LogWarning("Open-Meteo devolvió {StatusCode} para {Latitude},{Longitude}", (int)response.StatusCode, latitude, longitude);
+				return null;
+			}
+
+			await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+			return await JsonSerializer.DeserializeAsync<OpenMeteoForecastDto>(stream, cancellationToken: cancellationToken);
+		}
+		catch (OperationCanceledException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			_logger.LogWarning(ex, "Error consultando Open-Meteo para {Latitude},{Longitude}", latitude, longitude);
+			return null;
+		}
+	}
+
+	private async Task<SevenTimerAstroDto?> GetSevenTimerSafeAsync(
+		double latitude,
+		double longitude,
+		CancellationToken cancellationToken)
+	{
+		try
+		{
+			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			timeout.CancelAfter(SevenTimerTimeout);
+
+			var client = _httpClientFactory.CreateClient();
+			var url = $"https://www.7timer.info/bin/astro.php?lon={longitude.ToString(CultureInfo.InvariantCulture)}&lat={latitude.ToString(CultureInfo.InvariantCulture)}&product=astro&output=json";
+			using var response = await client.GetAsync(url, timeout.Token);
+			if (!response.IsSuccessStatusCode)
+			{
+				_logger.LogInformation("7Timer devolvió {StatusCode}, se aplicará fallback", (int)response.StatusCode);
+				return null;
+			}
+
+			await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+			return await JsonSerializer.DeserializeAsync<SevenTimerAstroDto>(stream, cancellationToken: timeout.Token);
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+		{
+			_logger.LogInformation("7Timer timeout/cancelado, se aplicará fallback");
+			return null;
+		}
+		catch (OperationCanceledException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			_logger.LogWarning(ex, "Error consultando 7Timer, se aplicará fallback");
+			return null;
+		}
+	}
+
+	private static AstronomyForecastResult MergeHourly(OpenMeteoForecastDto openMeteo, SevenTimerAstroDto? sevenTimer)
+	{
+		var series = BuildSevenTimerTimeline(sevenTimer);
+		var rows = new List<HourlyAstronomyForecast>(openMeteo.Hourly.Time.Count);
+
+		for (var i = 0; i < openMeteo.Hourly.Time.Count; i++)
+		{
+			var timeUtc = DateTime.Parse(
+				openMeteo.Hourly.Time[i],
+				CultureInfo.InvariantCulture,
+				DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+			var nearest = FindNearestSevenTimer(series, timeUtc, 90);
+			var seeing = nearest?.Seeing is int seeingRaw
+				? MapScale1To8Into1To5(seeingRaw)
+				: EstimateSeeingFromOpenMeteo(openMeteo, i);
+
+			var transparency = nearest?.Transparency is int transparencyRaw
+				? MapScale1To8Into1To5(transparencyRaw)
+				: EstimateTransparencyFromOpenMeteo(openMeteo, i);
+
+			var jetKmh = Pick(openMeteo.Hourly.WindSpeed250hPa, i)
+				?? Pick(openMeteo.Hourly.WindSpeed300hPa, i)
+				?? 0d;
+			var jetMs = jetKmh / 3.6;
+
+			rows.Add(new HourlyAstronomyForecast
+			{
+				TimeUtc = timeUtc,
+				CloudCoverTotal = (int)(Pick(openMeteo.Hourly.CloudCover, i) ?? 0),
+				CloudCoverLow = (int)(Pick(openMeteo.Hourly.CloudCoverLow, i) ?? 0),
+				CloudCoverMid = (int)(Pick(openMeteo.Hourly.CloudCoverMid, i) ?? 0),
+				CloudCoverHigh = (int)(Pick(openMeteo.Hourly.CloudCoverHigh, i) ?? 0),
+				Temperature = Pick(openMeteo.Hourly.Temperature2m, i) ?? 0d,
+				DewPoint = Pick(openMeteo.Hourly.DewPoint2m, i) ?? 0d,
+				RelativeHumidity = (int)(Pick(openMeteo.Hourly.RelativeHumidity2m, i) ?? 0),
+				PrecipitationMm = Pick(openMeteo.Hourly.Precipitation, i) ?? 0d,
+				PrecipitationProbability = (int)(Pick(openMeteo.Hourly.PrecipitationProbability, i) ?? 0),
+				WindSpeedKmh = Pick(openMeteo.Hourly.WindSpeed10m, i) ?? 0d,
+				WindGustsKmh = Pick(openMeteo.Hourly.WindGusts10m, i) ?? 0d,
+				JetStreamSpeedMs = jetMs,
+				SeeingIndex = seeing,
+				TransparencyIndex = transparency,
+				AstronomyQualityScore = ComputeQualityScore(
+					cloudTotal: (int)(Pick(openMeteo.Hourly.CloudCover, i) ?? 0),
+					seeing: seeing,
+					transparency: transparency,
+					windKmh: Pick(openMeteo.Hourly.WindSpeed10m, i) ?? 0d,
+					precipitationProbability: (int)(Pick(openMeteo.Hourly.PrecipitationProbability, i) ?? 0),
+					jetMs: jetMs),
+				IsSevenTimerFallback = nearest is null
+			});
+		}
+
+		return new AstronomyForecastResult
+		{
+			Hourly = rows,
+			TimeZoneId = "UTC",
+			GeneratedAtUtc = DateTime.UtcNow,
+			SevenTimerAvailable = series.Count > 0,
+			WarningCode = series.Count > 0 ? null : "Forecast_Warning_SevenTimerUnavailable"
+		};
+	}
+
+	private static List<(DateTime TimeUtc, int? Seeing, int? Transparency)> BuildSevenTimerTimeline(SevenTimerAstroDto? source)
+	{
+		if (source is null || string.IsNullOrWhiteSpace(source.Init) || source.DataSeries.Count == 0)
+		{
+			return [];
+		}
+
+		var initUtc = DateTime.ParseExact(
+			source.Init,
+			"yyyyMMddHH",
+			CultureInfo.InvariantCulture,
+			DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+		return source.DataSeries
+			.Select(item => (TimeUtc: initUtc.AddHours(item.TimePointHours), item.Seeing, item.Transparency))
+			.ToList();
+	}
+
+	private static (DateTime TimeUtc, int? Seeing, int? Transparency)? FindNearestSevenTimer(
+		IReadOnlyList<(DateTime TimeUtc, int? Seeing, int? Transparency)> series,
+		DateTime targetUtc,
+		int maxDeltaMinutes)
+	{
+		if (series.Count == 0)
+		{
+			return null;
+		}
+
+		var nearest = series.OrderBy(x => Math.Abs((x.TimeUtc - targetUtc).TotalMinutes)).First();
+		return Math.Abs((nearest.TimeUtc - targetUtc).TotalMinutes) <= maxDeltaMinutes ? nearest : null;
+	}
+
+	private static int MapScale1To8Into1To5(int value)
+	{
+		var clamped = Math.Clamp(value, 1, 8);
+		var direct = (int)Math.Round(1 + ((clamped - 1) * (4d / 7d)), MidpointRounding.AwayFromZero);
+		return 6 - direct;
+	}
+
+	private static int EstimateSeeingFromOpenMeteo(OpenMeteoForecastDto source, int index)
+	{
+		var cloud = Pick(source.Hourly.CloudCover, index) ?? 100;
+		var wind = Pick(source.Hourly.WindSpeed10m, index) ?? 40;
+		var liftedIndex = Pick(source.Hourly.LiftedIndex, index) ?? 6;
+
+		var score = 5;
+		if (cloud > 60) score--;
+		if (wind > 20) score--;
+		if (liftedIndex < -2) score--;
+
+		return Math.Clamp(score, 1, 5);
+	}
+
+	private static int EstimateTransparencyFromOpenMeteo(OpenMeteoForecastDto source, int index)
+	{
+		var humidity = Pick(source.Hourly.RelativeHumidity2m, index) ?? 100;
+		var cloudHigh = Pick(source.Hourly.CloudCoverHigh, index) ?? 100;
+		var precipitationProbability = Pick(source.Hourly.PrecipitationProbability, index) ?? 100;
+
+		var score = 5;
+		if (humidity > 85) score--;
+		if (cloudHigh > 60) score--;
+		if (precipitationProbability > 30) score--;
+
+		return Math.Clamp(score, 1, 5);
+	}
+
+	private static int ComputeQualityScore(
+		int cloudTotal,
+		int seeing,
+		int transparency,
+		double windKmh,
+		int precipitationProbability,
+		double jetMs)
+	{
+		var clearFraction = (100 - Math.Clamp(cloudTotal, 0, 100)) / 100d;
+
+		var seeingFactor = (seeing - 1) * 25;
+		var transparencyFactor = (transparency - 1) * 25;
+		var windPenalty = windKmh > 25 ? 15 : windKmh > 15 ? 8 : 0;
+		var precipitationPenalty = precipitationProbability > 50 ? 20 : precipitationProbability > 20 ? 10 : 0;
+		var jetPenalty = jetMs > 35 ? 20 : jetMs > 25 ? 10 : 0;
+
+		var baseQuality = (int)Math.Round(
+			seeingFactor * 0.40 +
+			transparencyFactor * 0.35 +
+			(100 - windPenalty) * 0.15 +
+			(100 - precipitationPenalty - jetPenalty) * 0.10,
+			MidpointRounding.AwayFromZero);
+
+		var score = (int)Math.Round(baseQuality * clearFraction, MidpointRounding.AwayFromZero);
+		return Math.Clamp(score, 0, 100);
+	}
+
+	private static T? Pick<T>(IReadOnlyList<T?> list, int index)
+		where T : struct
+	{
+		return index >= 0 && index < list.Count ? list[index] : null;
+	}
+
+	private static string BuildCacheKey(double latitude, double longitude)
+	{
+		var lat = Math.Round(latitude, 2, MidpointRounding.AwayFromZero);
+		var lon = Math.Round(longitude, 2, MidpointRounding.AwayFromZero);
+		return $"{lat.ToString("F2", CultureInfo.InvariantCulture)}:{lon.ToString("F2", CultureInfo.InvariantCulture)}";
+	}
+
+	private static string BuildOpenMeteoUrl(double latitude, double longitude)
+	{
+		var lat = latitude.ToString(CultureInfo.InvariantCulture);
+		var lon = longitude.ToString(CultureInfo.InvariantCulture);
+
+		return "https://api.open-meteo.com/v1/forecast" +
+			$"?latitude={lat}&longitude={lon}" +
+			"&timezone=UTC&forecast_days=5" +
+			"&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high," +
+			"temperature_2m,relative_humidity_2m,dew_point_2m,precipitation_probability," +
+			"precipitation,visibility,wind_speed_10m,wind_gusts_10m,wind_speed_300hPa," +
+			"wind_speed_250hPa,cape,lifted_index";
+	}
+}

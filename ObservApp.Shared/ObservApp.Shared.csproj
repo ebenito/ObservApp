@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
 
     <!-- Syncfusion Blazor -->
     <PackageReference Include="Syncfusion.Blazor.Core" Version="35.2.17" />
