@@ -13,6 +13,7 @@ Orden esperado en una base vacía:
 9. `20261223132000_observation_sessions_add_altitude_m.sql` — añade `altitude_m` a `observation_sessions`.
 10. `20261223145000_observation_sessions_schema_alignment.sql` — migración requerida antes de publicar la app actual; normaliza `targets` a JSONB, conserva/añade `altitude_m`, recompone RLS, trigger, permisos y recarga PostgREST.
 11. `20261223150000_observation_sessions_schema_verification.sql` — comprueba columnas, JSONB y permisos y falla explícitamente si la migración anterior no quedó aplicada.
+12. `20261223153000_complete_schema_verification.sql` — verificación integral del contrato de BD usado por ObservApp: tablas principales, tipos de `observation_sessions`, PK/FK, RLS, políticas, permisos, trigger y prueba opcional de payload real.
 
 ## Notas
 
