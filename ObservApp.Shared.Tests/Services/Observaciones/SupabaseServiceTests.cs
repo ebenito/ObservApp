@@ -58,6 +58,35 @@ public sealed class SupabaseServiceTests
 		Assert.Equal("Obs_Error_NotAuthenticated", sut.LastError);
 	}
 
+	[Fact]
+	public void EnsureUtcDateTime_WhenUnspecifiedFromDbAndAssumeUtc_KeepsClockValueInUtc()
+	{
+		var method = GetEnsureUtcDateTimeMethod();
+		var unspecified = new DateTime(2026, 12, 23, 23, 0, 0, DateTimeKind.Unspecified);
+
+		var result = (DateTime)method.Invoke(null, new object[] { unspecified, true })!;
+
+		Assert.Equal(DateTimeKind.Utc, result.Kind);
+		Assert.Equal(2026, result.Year);
+		Assert.Equal(12, result.Month);
+		Assert.Equal(23, result.Day);
+		Assert.Equal(23, result.Hour);
+		Assert.Equal(0, result.Minute);
+	}
+
+	[Fact]
+	public void EnsureUtcDateTime_WhenUnspecifiedFromUiAndAssumeLocal_ConvertsToUtc()
+	{
+		var method = GetEnsureUtcDateTimeMethod();
+		var unspecified = new DateTime(2026, 12, 23, 23, 0, 0, DateTimeKind.Unspecified);
+		var expected = DateTime.SpecifyKind(unspecified, DateTimeKind.Local).ToUniversalTime();
+
+		var result = (DateTime)method.Invoke(null, new object[] { unspecified, false })!;
+
+		Assert.Equal(expected, result);
+		Assert.Equal(DateTimeKind.Utc, result.Kind);
+	}
+
 	private static SupabaseService CreateService()
 	{
 		var options = new Supabase.SupabaseOptions
@@ -75,6 +104,14 @@ public sealed class SupabaseServiceTests
 	{
 		var field = typeof(SupabaseService).GetField("_initialized", BindingFlags.Instance | BindingFlags.NonPublic);
 		field!.SetValue(service, true);
+	}
+
+	private static MethodInfo GetEnsureUtcDateTimeMethod()
+	{
+		return typeof(SupabaseService).GetMethod(
+			"EnsureUtcDateTime",
+			BindingFlags.Static | BindingFlags.NonPublic)
+			?? throw new InvalidOperationException("No se encontró EnsureUtcDateTime");
 	}
 
 	private sealed class KeyLocalizer : IStringLocalizer<ObservApp.Resources.Strings.App>

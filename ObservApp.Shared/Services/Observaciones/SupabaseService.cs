@@ -121,7 +121,7 @@ public class SupabaseService : IObservationService
 			}
 
 			session.UserId = userId;
-			session.Date = EnsureUtcDateTime(session.Date);
+			session.Date = EnsureUtcDateTime(session.Date, assumeUnspecifiedIsUtc: false);
 
 			if (session.Id == Guid.Empty)
 			{
@@ -214,17 +214,19 @@ public class SupabaseService : IObservationService
 
 	private static ObservationSession NormalizeSessionDate(ObservationSession session)
 	{
-		session.Date = EnsureUtcDateTime(session.Date);
+		session.Date = EnsureUtcDateTime(session.Date, assumeUnspecifiedIsUtc: true);
 		return session;
 	}
 
-	private static DateTime EnsureUtcDateTime(DateTime value)
+	private static DateTime EnsureUtcDateTime(DateTime value, bool assumeUnspecifiedIsUtc)
 	{
 		var offset = value.Kind switch
 		{
 			DateTimeKind.Utc => new DateTimeOffset(value, TimeSpan.Zero),
 			DateTimeKind.Local => new DateTimeOffset(value),
-			_ => new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Local))
+			_ => assumeUnspecifiedIsUtc
+				? new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc), TimeSpan.Zero)
+				: new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Local))
 		};
 
 		return offset.UtcDateTime;

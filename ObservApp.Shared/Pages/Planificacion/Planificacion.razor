@@ -346,6 +346,7 @@
         _session.Latitude = loadedSession.Latitude;
         _session.Longitude = loadedSession.Longitude;
         _session.LocationName = loadedSession.LocationName;
+        _session.AltitudeM = loadedSession.AltitudeM;
         _session.Seeing = loadedSession.Seeing;
         _session.Transparency = loadedSession.Transparency;
         _session.Targets = loadedSession.Targets
@@ -362,11 +363,12 @@
             })
             .ToList();
 
-        _date = loadedSession.Date.Date;
-        _startTime = loadedSession.Date.TimeOfDay;
+        var localSessionDate = ToLocalDateTime(loadedSession.Date);
+        _date = localSessionDate.Date;
+        _startTime = localSessionDate.TimeOfDay;
         _latitude = loadedSession.Latitude;
         _longitude = loadedSession.Longitude;
-        _altitude = null;
+        _altitude = loadedSession.AltitudeM;
 
         _loading = false;
     }
@@ -380,6 +382,7 @@
         _session.LocationName = string.Empty;
         _session.Latitude = null;
         _session.Longitude = null;
+        _session.AltitudeM = null;
         _session.Seeing = SeeingCondition.Average;
         _session.Transparency = TransparencyCondition.Average;
         _session.Targets.Clear();
@@ -410,6 +413,18 @@
         {
             _startTime = parsedTime;
         }
+    }
+
+    private static DateTime ToLocalDateTime(DateTime value)
+    {
+        var utc = value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+
+        return utc.ToLocalTime();
     }
 
     private async Task OnLocationSelectorChanged(Microsoft.AspNetCore.Components.ChangeEventArgs args)
@@ -443,6 +458,7 @@
         _session.LocationName = option.Name;
         _session.Latitude = option.Latitude;
         _session.Longitude = option.Longitude;
+        _session.AltitudeM = option.AltitudeMeters;
     }
 
     private async Task OnUseGpsAsync()
@@ -464,6 +480,7 @@
         _altitude = gpsLocation.AltitudeMeters;
         _session.Latitude = gpsLocation.Latitude;
         _session.Longitude = gpsLocation.Longitude;
+        _session.AltitudeM = gpsLocation.AltitudeMeters;
 
         if (string.IsNullOrWhiteSpace(_session.LocationName))
         {
@@ -574,9 +591,11 @@
 
         _saving = true;
 
-        _session.Date = (_date ?? DateTime.Today).Date.Add(_startTime);
+        var localSessionDateTime = (_date ?? DateTime.Today).Date.Add(_startTime);
+        _session.Date = DateTime.SpecifyKind(localSessionDateTime, DateTimeKind.Local);
         _session.Latitude = _latitude;
         _session.Longitude = _longitude;
+        _session.AltitudeM = _altitude;
 
         var saved = await ObservationService.SaveAsync(_session);
         if (saved)

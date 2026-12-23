@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS observation_sessions (
   notes TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  altitude_m DOUBLE PRECISION,
   location_name TEXT,
   seeing INTEGER CHECK (seeing >= 1 AND seeing <= 5),
   transparency INTEGER CHECK (transparency >= 1 AND transparency <= 5),

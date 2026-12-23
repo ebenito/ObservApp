@@ -44,6 +44,10 @@ public class ObservationSession : BaseModel
 	[Column("location_name")]
 	public string LocationName { get; set; } = string.Empty;
 
+	/// <summary>Altitud del lugar de observación en metros sobre el nivel del mar.</summary>
+	[Column("altitude_m")]
+	public double? AltitudeM { get; set; }
+
 	/// <summary>Índice de seeing (1-5, siendo 5 excelente).</summary>
 	[Column("seeing")]
 	public SeeingCondition Seeing { get; set; } = SeeingCondition.Average;
