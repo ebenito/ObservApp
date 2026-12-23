@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using ObservApp.Shared.Models;
 using ObservApp.Shared.Services;
+using Supabase.Postgrest.Exceptions;
 using Xunit;
 
 namespace ObservApp.Shared.Tests.Services.Observaciones;
@@ -59,6 +60,28 @@ public sealed class SupabaseServiceTests
 	}
 
 	[Fact]
+	public void TryGetPostgrestCode_WhenContentHasCode_ReturnsCode()
+	{
+		var method = GetTryGetPostgrestCodeMethod();
+		var ex = CreatePostgrestExceptionWithContent("{\"code\":\"PGRST204\",\"message\":\"schema cache\"}");
+
+		var code = (string?)method.Invoke(null, [ex]);
+
+		Assert.Equal("PGRST204", code);
+	}
+
+	[Fact]
+	public void TryGetPostgrestCode_WhenContentIsInvalidJson_ReturnsNull()
+	{
+		var method = GetTryGetPostgrestCodeMethod();
+		var ex = CreatePostgrestExceptionWithContent("not-json");
+
+		var code = (string?)method.Invoke(null, [ex]);
+
+		Assert.Null(code);
+	}
+
+	[Fact]
 	public void EnsureUtcDateTime_WhenUnspecifiedFromDbAndAssumeUtc_KeepsClockValueInUtc()
 	{
 		var method = GetEnsureUtcDateTimeMethod();
@@ -112,6 +135,23 @@ public sealed class SupabaseServiceTests
 			"EnsureUtcDateTime",
 			BindingFlags.Static | BindingFlags.NonPublic)
 			?? throw new InvalidOperationException("No se encontró EnsureUtcDateTime");
+	}
+
+	private static MethodInfo GetTryGetPostgrestCodeMethod()
+	{
+		return typeof(SupabaseService).GetMethod(
+			"TryGetPostgrestCode",
+			BindingFlags.Static | BindingFlags.NonPublic)
+			?? throw new InvalidOperationException("No se encontró TryGetPostgrestCode");
+	}
+
+	private static PostgrestException CreatePostgrestExceptionWithContent(string content)
+	{
+		var exception = new PostgrestException("test");
+		var contentField = typeof(PostgrestException).GetField("<Content>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
+			?? throw new InvalidOperationException("No se encontró backing field de Content en PostgrestException");
+		contentField.SetValue(exception, content);
+		return exception;
 	}
 
 	private sealed class KeyLocalizer : IStringLocalizer<ObservApp.Resources.Strings.App>

@@ -3,6 +3,7 @@ namespace ObservApp.Shared.Services;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using ObservApp.Shared.Models;
+using System.Text.Json;
 using Supabase;
 using Supabase.Postgrest.Exceptions;
 using AppStrings = ObservApp.Resources.Strings.App;
@@ -155,8 +156,14 @@ public class SupabaseService : IObservationService
 		}
 		catch (PostgrestException ex)
 		{
-			_logger.LogError(ex, "Error de PostgREST al guardar la sesión de observación {ObservationId}.", session.Id);
-			LastError = _l[IsSchemaOrPermissionError(ex) ? "Obs_Error_DatabaseSetup" : "Obs_Error_Generic"];
+			_logger.LogError(ex, "Error de PostgREST al guardar la sesión de observación {ObservationId}. Content={Content}", session.Id, ex.Content);
+			var postgrestCode = TryGetPostgrestCode(ex);
+			LastError = postgrestCode switch
+			{
+				"PGRST204" or "42703" or "42P01" => _l["Obs_Error_DatabaseSetup"],
+				"42501" => _l["Obs_Error_NotAuthenticated"],
+				_ => _l["Obs_Error_Generic"]
+			};
 			return false;
 		}
 		catch (Exception ex)
@@ -197,17 +204,28 @@ public class SupabaseService : IObservationService
 		}
 	}
 
-	private static bool IsSchemaOrPermissionError(PostgrestException exception)
+	private static string? TryGetPostgrestCode(PostgrestException exception)
 	{
-		var diagnostic = $"{exception.Message} {exception.Content} {exception.Reason}";
-		return diagnostic.Contains("PGRST204", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("42501", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("42P01", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("42703", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("altitude_m", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("targets", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("permission", StringComparison.OrdinalIgnoreCase) ||
-			diagnostic.Contains("schema cache", StringComparison.OrdinalIgnoreCase);
+		if (string.IsNullOrWhiteSpace(exception.Content))
+		{
+			return null;
+		}
+
+		try
+		{
+			using var doc = JsonDocument.Parse(exception.Content);
+			if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+				doc.RootElement.TryGetProperty("code", out var codeElement) &&
+				codeElement.ValueKind == JsonValueKind.String)
+			{
+				return codeElement.GetString();
+			}
+		}
+		catch (JsonException)
+		{
+		}
+
+		return null;
 	}
 
 	private async Task EnsureInitializedAsync()
