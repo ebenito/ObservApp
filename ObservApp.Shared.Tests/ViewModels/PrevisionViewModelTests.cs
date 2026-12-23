@@ -38,6 +38,21 @@ public sealed class PrevisionViewModelTests
 	}
 
 	[Fact]
+	public async Task SetManualLocationAndRefreshAsync_UsesLocalizedManualLabel()
+	{
+		var locationService = new StubLocationStateService();
+		var sut = new PrevisionViewModel(
+			new StubWeatherService(),
+			locationService,
+			new StubFavoriteLocationsService([]),
+			new KeyLocalizer());
+
+		await sut.SetManualLocationAndRefreshAsync(40.4168, -3.7038, 667);
+
+		Assert.Contains("Forecast_LocationManual", locationService.CurrentLocation.Label);
+	}
+
+	[Fact]
 	public async Task RefreshCommand_WhenServiceReturnsWarning_ExposesForecastAndWarning()
 	{
 		var service = new StubWeatherService

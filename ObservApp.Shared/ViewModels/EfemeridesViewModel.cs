@@ -2,6 +2,7 @@ namespace ObservApp.Shared.ViewModels;
 
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Localization;
 using ObservApp.Shared.Models;
 using ObservApp.Shared.Services;
 
@@ -9,6 +10,7 @@ public partial class EfemeridesViewModel : ObservableObject, IDisposable
 {
 	private readonly ILocationStateService _locationState;
 	private readonly IFavoriteLocationsService _favoriteLocationsService;
+	private readonly IStringLocalizer<ObservApp.Resources.Strings.App> _localizer;
 
 	[ObservableProperty]
 	private DateTime fecha = DateTime.Today;
@@ -38,10 +40,12 @@ public partial class EfemeridesViewModel : ObservableObject, IDisposable
 
 	public EfemeridesViewModel(
 		ILocationStateService locationState,
-		IFavoriteLocationsService favoriteLocationsService)
+		IFavoriteLocationsService favoriteLocationsService,
+		IStringLocalizer<ObservApp.Resources.Strings.App> localizer)
 	{
 		_locationState = locationState;
 		_favoriteLocationsService = favoriteLocationsService;
+		_localizer = localizer;
 	}
 
 	public async Task InitializeAsync()
@@ -94,7 +98,7 @@ public partial class EfemeridesViewModel : ObservableObject, IDisposable
 		Longitude = lon;
 		AltitudeMeters = altMeters;
 		_locationState.SetManualLocation(lat, lon, altMeters,
-			$"Manual · {lat:F4}°, {lon:F4}°");
+			_localizer["Forecast_LocationManual", lat, lon].Value);
 		OnStateChanged?.Invoke();
 	}
 

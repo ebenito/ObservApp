@@ -2662,4 +2662,7 @@
   <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
     <value>Open-Meteo could not be loaded. Please try again later.</value>
   </data>
+  <data name="Forecast_LocationManual" xml:space="preserve">
+    <value>Manual · {0:F4}°, {1:F4}°</value>
+  </data>
 </root>

@@ -2662,4 +2662,7 @@
   <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
     <value>تعذر تحميل Open-Meteo. حاول مرة أخرى لاحقاً.</value>
   </data>
+  <data name="Forecast_LocationManual" xml:space="preserve">
+    <value>يدوي · {0:F4}°، {1:F4}°</value>
+  </data>
 </root>

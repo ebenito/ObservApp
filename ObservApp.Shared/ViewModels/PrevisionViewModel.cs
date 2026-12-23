@@ -154,7 +154,8 @@ public partial class PrevisionViewModel : ObservableObject, IDisposable
 		Latitude = lat;
 		Longitude = lon;
 		AltitudeMeters = altMeters;
-		_locationState.SetManualLocation(lat, lon, altMeters, $"Manual · {lat:F4}°, {lon:F4}°");
+		_locationState.SetManualLocation(lat, lon, altMeters,
+			_localizer["Forecast_LocationManual", lat, lon].Value);
 		OnStateChanged?.Invoke();
 		await RefreshAsync();
 	}

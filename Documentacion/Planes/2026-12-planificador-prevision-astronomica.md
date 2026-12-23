@@ -1,7 +1,7 @@
 # Plan de implementación — Mejora de Planificación + Previsión astronómica
 
 Fecha: 2026-12-23  
-Estado: **Implementado y validado** — fases 0 a 5 completadas; pendiente únicamente despliegue operativo de migraciones Supabase y publicación de los hosts.
+Estado: **Implementado y validado** — fases 0 a 5 completadas; quedan validaciones operativas/reales previas al despliegue y publicación de los hosts.
 
 ---
 
@@ -656,11 +656,18 @@ Validación técnica:
 - Fase 2: `/prevision`, ViewModel, navegación y localización implementados.
 - Fase 3: búsqueda por nombre, mapa y autocompletado de ubicación implementados.
 - Fase 4: sugerencias de objetos, nombre dinámico observado/planificado y seeing/transparencia implementados.
-- Fase 5: recursos de 8 idiomas, ajuste de estrellas y ventana horaria meteológica implementados.
+- Fase 5: recursos de 8 idiomas, navegación `/prevision`, ajuste visual responsive, estrellas normalizadas y ventana horaria meteológica implementados.
 
 Validación final:
-- `dotnet test ObservApp.Shared.Tests/`: 362 correctos, 1 omitido por credenciales de integración.
-- `dotnet build ObservApp.slnx -m:1`: compilación correcta.
+- `dotnet test ObservApp.Shared.Tests/`: 371 correctos, 1 omitido por credenciales de integración.
+- `dotnet build ObservApp.slnx -m:1`: compilación correcta, sin warnings ni errores.
 - `npm test` en `api/`: 6 tests correctos.
+- Pruebas específicas de localización, meteo, búsqueda de ubicación y observaciones: correctas.
 
-Pendiente operativo: aplicar las migraciones Supabase documentadas antes de publicar y validar el guardado real en un usuario autenticado.
+## Pendientes operativos y manuales
+
+1. Aplicar y confirmar las migraciones Supabase en el entorno publicado, especialmente `observation_sessions` y su verificación completa.
+2. Ejecutar el test autenticado de `SupabaseService` con las variables `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `OBSAPP_TEST_EMAIL` y `OBSAPP_TEST_PASSWORD`.
+3. Verificar desde el navegador publicado el proxy de 7Timer y el fallback si el proveedor directo falla.
+4. Validar manualmente en MAUI y web: búsqueda de ubicación, elevación, mapa, fecha/hora, sugerencias, checks observados/planificados, seeing/transparencia y guardado/edición.
+5. Publicar MAUI, WASM/SSR y Azure Functions después de completar las comprobaciones anteriores.
