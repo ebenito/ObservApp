@@ -504,6 +504,8 @@
         _session.AltitudeM = loadedSession.AltitudeM;
         _session.Seeing = loadedSession.Seeing;
         _session.Transparency = loadedSession.Transparency;
+        _session.CreatedAt = loadedSession.CreatedAt;
+        _session.UpdatedAt = loadedSession.UpdatedAt;
         _session.Targets = loadedSession.Targets
             .Select(t => new ObservationTarget
             {

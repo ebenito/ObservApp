@@ -128,16 +128,18 @@ public class SupabaseService : IObservationService
 				session.Id = Guid.NewGuid();
 			}
 
-			var existing = await _supabase
+			var existingResult = await _supabase
 				.From<ObservationSession>()
 				.Where(o => o.Id == session.Id && o.UserId == userId)
-				.Single();
+				.Range(0, 0)
+				.Get();
 
-			if (existing != null)
+			var existing = existingResult?.Models?.FirstOrDefault();
+			if (existing is not null)
 			{
 				await _supabase
 					.From<ObservationSession>()
-					.Where(o => o.Id == session.Id)
+					.Where(o => o.Id == session.Id && o.UserId == userId)
 					.Update(session);
 			}
 			else
