@@ -88,8 +88,8 @@
                         <th>@L["Forecast_Wind"]</th>
                         <th>@L["Forecast_Gusts"]</th>
                         <th>@L["Forecast_JetStream"]</th>
-                        <th>@L["Forecast_Seeing"]</th>
-                        <th>@L["Forecast_Transparency"]</th>
+                        <th>@L["Forecast_Seeing"] <ForecastMetricTooltip TooltipKey="Forecast_Tooltip_Seeing" /></th>
+                        <th>@L["Forecast_Transparency"] <ForecastMetricTooltip TooltipKey="Forecast_Tooltip_Transparency" /></th>
                         <th>@L["Forecast_DewRisk"]</th>
                         <th>@L["Forecast_Quality"]</th>
                     </tr>
@@ -107,8 +107,26 @@
                             <td>@($"{row.WindSpeedKmh:F1} km/h")</td>
                             <td>@($"{row.WindGustsKmh:F1} km/h")</td>
                             <td>@($"{row.JetStreamSpeedMs:F1} m/s")</td>
-                            <td>@row.SeeingIndex</td>
-                            <td>@row.TransparencyIndex</td>
+                            <td>
+                                <span class="@GetOpticalValueClass(row.SeeingSource)">@GetSeeingDisplay(row)</span>
+                                @if (row.IsPlanetarySeeingSuitable.HasValue)
+                                {
+                                    <span class="forecast-suitability @(row.IsPlanetarySeeingSuitable.Value ? "forecast-suitability--yes" : "forecast-suitability--no")"
+                                          aria-label="@(row.IsPlanetarySeeingSuitable.Value ? L["Forecast_Suitability_Planetary_Yes"] : L["Forecast_Suitability_Planetary_No"])">
+                                        @(row.IsPlanetarySeeingSuitable.Value ? "✓" : "!")
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <span class="@GetOpticalValueClass(row.TransparencySource)">@GetTransparencyDisplay(row)</span>
+                                @if (row.IsDeepSkyTransparencySuitable.HasValue)
+                                {
+                                    <span class="forecast-suitability @(row.IsDeepSkyTransparencySuitable.Value ? "forecast-suitability--yes" : "forecast-suitability--no")"
+                                          aria-label="@(row.IsDeepSkyTransparencySuitable.Value ? L["Forecast_Suitability_DeepSky_Yes"] : L["Forecast_Suitability_DeepSky_No"])">
+                                        @(row.IsDeepSkyTransparencySuitable.Value ? "✓" : "!")
+                                    </span>
+                                }
+                            </td>
                             <td>@(row.HasDewRisk ? L["Forecast_DewRisk_Yes"] : L["Forecast_DewRisk_No"])</td>
                             <td><strong>@($"{row.AstronomyQualityScore}%")</strong></td>
                         </tr>
@@ -116,6 +134,11 @@
                 </tbody>
             </table>
         </section>
+        <div class="forecast-source-legend" aria-label="@L["Forecast_Source_Legend_Title"]">
+            <span class="forecast-source-legend-title">@L["Forecast_Source_Legend_Title"]</span>
+            <span><i class="forecast-source-swatch forecast-source-swatch--7timer"></i>@L["Forecast_Source_SevenTimer"]</span>
+            <span><i class="forecast-source-swatch forecast-source-swatch--open-meteo"></i>@L["Forecast_Source_OpenMeteoFallback"]</span>
+        </div>
     }
 </div>
 
@@ -197,6 +220,19 @@
             await VM.SetManualLocationAndRefreshAsync(_lat, _lon, _altMeters);
         }
     }
+
+    private string GetSeeingDisplay(HourlyAstronomyForecast row)
+        => row.SeeingArcsecRange ?? L["Forecast_OpticalDataUnavailable"].Value;
+
+    private string GetTransparencyDisplay(HourlyAstronomyForecast row)
+        => row.TransparencyExtinctionRange is null
+            ? L["Forecast_OpticalDataUnavailable"].Value
+            : $"{row.TransparencyExtinctionRange} mag";
+
+    private static string GetOpticalValueClass(AstronomyMetricSource source)
+        => source == AstronomyMetricSource.OpenMeteo
+            ? "forecast-optical-value forecast-optical-value--fallback"
+            : "forecast-optical-value";
 
     private static string GetQualityClass(int quality)
     {

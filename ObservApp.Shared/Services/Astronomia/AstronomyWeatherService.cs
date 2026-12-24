@@ -182,14 +182,40 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 				CultureInfo.InvariantCulture,
 				DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 
-			var nearest = FindNearestSevenTimer(series, timeUtc, 90);
-			var seeing = nearest?.Seeing is int seeingRaw
-				? MapScale1To8Into1To5(seeingRaw)
-				: EstimateSeeingFromOpenMeteo(openMeteo, i);
+			var sevenTimerPoint = FindContainingSevenTimer(series, timeUtc);
+			var seeingRaw = NormalizeSevenTimerScale(sevenTimerPoint?.Seeing);
+			var transparencyRaw = NormalizeSevenTimerScale(sevenTimerPoint?.Transparency);
+			var seeingSource = AstronomyMetricSource.Unavailable;
+			var transparencySource = AstronomyMetricSource.Unavailable;
 
-			var transparency = nearest?.Transparency is int transparencyRaw
-				? MapScale1To8Into1To5(transparencyRaw)
-				: EstimateTransparencyFromOpenMeteo(openMeteo, i);
+			if (seeingRaw.HasValue)
+			{
+				seeingSource = AstronomyMetricSource.SevenTimer;
+			}
+			else
+			{
+				seeingRaw = EstimateSeeingScaleFromOpenMeteo(openMeteo, i);
+				if (seeingRaw.HasValue)
+				{
+					seeingSource = AstronomyMetricSource.OpenMeteo;
+				}
+			}
+
+			if (transparencyRaw.HasValue)
+			{
+				transparencySource = AstronomyMetricSource.SevenTimer;
+			}
+			else
+			{
+				transparencyRaw = EstimateTransparencyScaleFromOpenMeteo(openMeteo, i);
+				if (transparencyRaw.HasValue)
+				{
+					transparencySource = AstronomyMetricSource.OpenMeteo;
+				}
+			}
+
+			var seeing = seeingRaw.HasValue ? MapScale1To8Into1To5(seeingRaw.Value) : 0;
+			var transparency = transparencyRaw.HasValue ? MapScale1To8Into1To5(transparencyRaw.Value) : 0;
 
 			var jetKmh = Pick(openMeteo.Hourly.WindSpeed250hPa, i)
 				?? Pick(openMeteo.Hourly.WindSpeed300hPa, i)
@@ -211,16 +237,31 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 				WindSpeedKmh = Pick(openMeteo.Hourly.WindSpeed10m, i) ?? 0d,
 				WindGustsKmh = Pick(openMeteo.Hourly.WindGusts10m, i) ?? 0d,
 				JetStreamSpeedMs = jetMs,
+				SevenTimerSeeingScale = seeingSource == AstronomyMetricSource.SevenTimer ? seeingRaw : null,
+				SevenTimerTransparencyScale = transparencySource == AstronomyMetricSource.SevenTimer ? transparencyRaw : null,
+				SevenTimerLiftedIndex = sevenTimerPoint?.LiftedIndex,
+				SeeingArcsecRange = seeingRaw.HasValue ? MapSeeingToArcsecRange(seeingRaw.Value) : null,
+				TransparencyExtinctionRange = transparencyRaw.HasValue
+					? MapTransparencyToExtinctionRange(transparencyRaw.Value)
+					: null,
 				SeeingIndex = seeing,
 				TransparencyIndex = transparency,
+				SeeingSource = seeingSource,
+				TransparencySource = transparencySource,
 				AstronomyQualityScore = ComputeQualityScore(
 					cloudTotal: (int)(Pick(openMeteo.Hourly.CloudCover, i) ?? 0),
+					cloudLow: (int)(Pick(openMeteo.Hourly.CloudCoverLow, i) ?? 0),
+					cloudMid: (int)(Pick(openMeteo.Hourly.CloudCoverMid, i) ?? 0),
+					cloudHigh: (int)(Pick(openMeteo.Hourly.CloudCoverHigh, i) ?? 0),
 					seeing: seeing,
 					transparency: transparency,
 					windKmh: Pick(openMeteo.Hourly.WindSpeed10m, i) ?? 0d,
+					windGustsKmh: Pick(openMeteo.Hourly.WindGusts10m, i) ?? 0d,
 					precipitationProbability: (int)(Pick(openMeteo.Hourly.PrecipitationProbability, i) ?? 0),
+					dewPoint: Pick(openMeteo.Hourly.DewPoint2m, i) ?? 0d,
+					temperature: Pick(openMeteo.Hourly.Temperature2m, i) ?? 0d,
 					jetMs: jetMs),
-				IsSevenTimerFallback = nearest is null
+				IsSevenTimerFallback = seeingSource == AstronomyMetricSource.OpenMeteo || transparencySource == AstronomyMetricSource.OpenMeteo
 			});
 		}
 
@@ -230,11 +271,15 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 			TimeZoneId = "UTC",
 			GeneratedAtUtc = DateTime.UtcNow,
 			SevenTimerAvailable = series.Count > 0,
-			WarningCode = series.Count > 0 ? null : "Forecast_Warning_SevenTimerUnavailable"
+			WarningCode = series.Count == 0
+				? null
+				: rows.Any(row => !row.HasSeeingData || !row.HasTransparencyData)
+					? "Forecast_Warning_SevenTimerUnavailable"
+					: null
 		};
 	}
 
-	private static List<(DateTime TimeUtc, int? Seeing, int? Transparency)> BuildSevenTimerTimeline(SevenTimerAstroDto? source)
+	private static List<SevenTimerTimelinePoint> BuildSevenTimerTimeline(SevenTimerAstroDto? source)
 	{
 		if (source is null || string.IsNullOrWhiteSpace(source.Init) || source.DataSeries.Count == 0)
 		{
@@ -248,22 +293,87 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 			DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 
 		return source.DataSeries
-			.Select(item => (TimeUtc: initUtc.AddHours(item.TimePointHours), item.Seeing, item.Transparency))
+			.Select(item => new SevenTimerTimelinePoint(
+				initUtc.AddHours(item.TimePointHours),
+				item.Seeing,
+				item.Transparency,
+				item.LiftedIndex))
+			.OrderBy(item => item.TimeUtc)
 			.ToList();
 	}
 
-	private static (DateTime TimeUtc, int? Seeing, int? Transparency)? FindNearestSevenTimer(
-		IReadOnlyList<(DateTime TimeUtc, int? Seeing, int? Transparency)> series,
-		DateTime targetUtc,
-		int maxDeltaMinutes)
+	private static SevenTimerTimelinePoint? FindContainingSevenTimer(
+		IReadOnlyList<SevenTimerTimelinePoint> series,
+		DateTime targetUtc)
 	{
-		if (series.Count == 0)
+		return series.LastOrDefault(point =>
+			point.TimeUtc <= targetUtc && targetUtc < point.TimeUtc.AddHours(3));
+	}
+
+	private sealed record SevenTimerTimelinePoint(
+		DateTime TimeUtc,
+		int? Seeing,
+		int? Transparency,
+		int? LiftedIndex);
+
+	private static int? NormalizeSevenTimerScale(int? value)
+		=> value is >= 1 and <= 8 ? value : null;
+
+	private static int? EstimateSeeingScaleFromOpenMeteo(OpenMeteoForecastDto source, int index)
+	{
+		var wind = Pick(source.Hourly.WindSpeed10m, index);
+		var gust = Pick(source.Hourly.WindGusts10m, index);
+		var cloud = Pick(source.Hourly.CloudCover, index);
+		if (!wind.HasValue && !gust.HasValue && !cloud.HasValue)
 		{
 			return null;
 		}
 
-		var nearest = series.OrderBy(x => Math.Abs((x.TimeUtc - targetUtc).TotalMinutes)).First();
-		return Math.Abs((nearest.TimeUtc - targetUtc).TotalMinutes) <= maxDeltaMinutes ? nearest : null;
+		var effectiveWind = gust ?? wind;
+		var scale = 2;
+		if (effectiveWind.HasValue)
+		{
+			if (effectiveWind.Value > 10) scale++;
+			if (effectiveWind.Value > 20) scale++;
+			if (effectiveWind.Value > 30) scale++;
+		}
+		if (cloud.HasValue)
+		{
+			if (cloud.Value > 30) scale++;
+			if (cloud.Value > 70) scale++;
+		}
+
+		return Math.Clamp(scale, 1, 8);
+	}
+
+	private static int? EstimateTransparencyScaleFromOpenMeteo(OpenMeteoForecastDto source, int index)
+	{
+		var humidity = Pick(source.Hourly.RelativeHumidity2m, index);
+		var cloudHigh = Pick(source.Hourly.CloudCoverHigh, index);
+		var precipitationProbability = Pick(source.Hourly.PrecipitationProbability, index);
+		if (!humidity.HasValue && !cloudHigh.HasValue && !precipitationProbability.HasValue)
+		{
+			return null;
+		}
+
+		var scale = 2;
+		if (humidity.HasValue)
+		{
+			if (humidity.Value > 60) scale++;
+			if (humidity.Value > 75) scale++;
+			if (humidity.Value > 85) scale++;
+		}
+		if (cloudHigh.HasValue)
+		{
+			if (cloudHigh.Value > 20) scale++;
+			if (cloudHigh.Value > 60) scale++;
+		}
+		if (precipitationProbability.HasValue && precipitationProbability.Value > 30)
+		{
+			scale++;
+		}
+
+		return Math.Clamp(scale, 1, 8);
 	}
 
 	private static int MapScale1To8Into1To5(int value)
@@ -273,59 +383,75 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 		return 6 - direct;
 	}
 
-	private static int EstimateSeeingFromOpenMeteo(OpenMeteoForecastDto source, int index)
+	private static string MapSeeingToArcsecRange(int value) => value switch
 	{
-		var cloud = Pick(source.Hourly.CloudCover, index) ?? 100;
-		var wind = Pick(source.Hourly.WindSpeed10m, index) ?? 40;
-		var liftedIndex = Pick(source.Hourly.LiftedIndex, index) ?? 6;
+		1 => "< 0.5\"",
+		2 => "0.5\"–0.75\"",
+		3 => "0.75\"–1.0\"",
+		4 => "1.0\"–1.25\"",
+		5 => "1.25\"–1.5\"",
+		6 => "1.5\"–2.0\"",
+		7 => "2.0\"–2.5\"",
+		_ => "> 2.5\""
+	};
 
-		var score = 5;
-		if (cloud > 60) score--;
-		if (wind > 20) score--;
-		if (liftedIndex < -2) score--;
-
-		return Math.Clamp(score, 1, 5);
-	}
-
-	private static int EstimateTransparencyFromOpenMeteo(OpenMeteoForecastDto source, int index)
+	private static string MapTransparencyToExtinctionRange(int value) => value switch
 	{
-		var humidity = Pick(source.Hourly.RelativeHumidity2m, index) ?? 100;
-		var cloudHigh = Pick(source.Hourly.CloudCoverHigh, index) ?? 100;
-		var precipitationProbability = Pick(source.Hourly.PrecipitationProbability, index) ?? 100;
-
-		var score = 5;
-		if (humidity > 85) score--;
-		if (cloudHigh > 60) score--;
-		if (precipitationProbability > 30) score--;
-
-		return Math.Clamp(score, 1, 5);
-	}
+		1 => "< 0.3",
+		2 => "0.3–0.4",
+		3 => "0.4–0.5",
+		4 => "0.5–0.6",
+		5 => "0.6–0.7",
+		6 => "0.7–0.85",
+		7 => "0.85–1.0",
+		_ => "> 1.0"
+	};
 
 	private static int ComputeQualityScore(
 		int cloudTotal,
+		int cloudLow,
+		int cloudMid,
+		int cloudHigh,
 		int seeing,
 		int transparency,
 		double windKmh,
+		double windGustsKmh,
 		int precipitationProbability,
+		double dewPoint,
+		double temperature,
 		double jetMs)
 	{
-		var clearFraction = (100 - Math.Clamp(cloudTotal, 0, 100)) / 100d;
-
-		var seeingFactor = (seeing - 1) * 25;
-		var transparencyFactor = (transparency - 1) * 25;
-		var windPenalty = windKmh > 25 ? 15 : windKmh > 15 ? 8 : 0;
-		var precipitationPenalty = precipitationProbability > 50 ? 20 : precipitationProbability > 20 ? 10 : 0;
-		var jetPenalty = jetMs > 35 ? 20 : jetMs > 25 ? 10 : 0;
-
-		var baseQuality = (int)Math.Round(
-			seeingFactor * 0.40 +
-			transparencyFactor * 0.35 +
-			(100 - windPenalty) * 0.15 +
-			(100 - precipitationPenalty - jetPenalty) * 0.10,
+		var layerWeightedCloud = (int)Math.Round(
+			cloudLow * 0.60 + cloudMid * 0.80 + cloudHigh * 1.0,
 			MidpointRounding.AwayFromZero);
+		var effectiveCloud = Math.Max(cloudTotal, layerWeightedCloud);
+		var clearFraction = (100 - Math.Clamp(effectiveCloud, 0, 100)) / 100d;
 
-		var score = (int)Math.Round(baseQuality * clearFraction, MidpointRounding.AwayFromZero);
-		return Math.Clamp(score, 0, 100);
+		var windPenalty = windKmh > 25 ? 18 : windKmh > 15 ? 9 : 0;
+		var gustPenalty = windGustsKmh > 40 ? 12 : windGustsKmh > 25 ? 6 : 0;
+		var precipitationPenalty = precipitationProbability > 70 ? 30 : precipitationProbability > 30 ? 12 : 0;
+		var dewPenalty = temperature - dewPoint <= 1 ? 15 : temperature - dewPoint <= 2 ? 7 : 0;
+		var jetPenalty = jetMs > 35 ? 12 : jetMs > 25 ? 6 : 0;
+		var weatherQuality = Math.Max(0, 100 - windPenalty - gustPenalty - precipitationPenalty - dewPenalty - jetPenalty);
+
+		var opticalScores = new List<int>(2);
+		if (seeing > 0)
+		{
+			opticalScores.Add((seeing - 1) * 25);
+		}
+		if (transparency > 0)
+		{
+			opticalScores.Add((transparency - 1) * 25);
+		}
+
+		var baseQuality = opticalScores.Count == 0
+			? weatherQuality
+			: weatherQuality * 0.70 + opticalScores.Average() * 0.30;
+
+		return Math.Clamp(
+			(int)Math.Round(baseQuality * clearFraction, MidpointRounding.AwayFromZero),
+			0,
+			100);
 	}
 
 	private static T? Pick<T>(IReadOnlyList<T?> list, int index)
@@ -362,6 +488,6 @@ public sealed class AstronomyWeatherService : IAstronomyWeatherService
 			"&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high," +
 			"temperature_2m,relative_humidity_2m,dew_point_2m,precipitation_probability," +
 			"precipitation,visibility,wind_speed_10m,wind_gusts_10m,wind_speed_300hPa," +
-			"wind_speed_250hPa,cape,lifted_index";
+			"wind_speed_250hPa";
 	}
 }

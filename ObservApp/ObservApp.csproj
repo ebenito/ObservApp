@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0-android</TargetFrameworks>
-        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.26100.0</TargetFrameworks>
+        <TargetFrameworks>net11.0-android</TargetFrameworks>
+        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.26100.0</TargetFrameworks>
 
         <OutputType>Exe</OutputType>
         <RootNamespace>ObservApp</RootNamespace>
@@ -40,14 +40,14 @@
          Pasar -p:RuntimeIdentifier=win-x64 como propiedad global contamina el TFM
          Android de ObservApp.Shared (UseMonoRuntime=true) y el restore pide
          Microsoft.NETCore.App.Runtime.Mono.win-x64, que no existe en NuGet.
-         Uso: dotnet build/publish -f net10.0-windows10.0.26100.0 -p:RuntimeIdentifierOverride=win-x64 -->
+         Uso: dotnet build/publish -f net11.0-windows10.0.26100.0 -p:RuntimeIdentifierOverride=win-x64 -->
     <PropertyGroup Condition="$(TargetFramework.Contains('-windows')) and '$(RuntimeIdentifierOverride)' != ''">
         <RuntimeIdentifier>$(RuntimeIdentifierOverride)</RuntimeIdentifier>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
+    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-android|AnyCPU'">
       <AndroidKeyStore>False</AndroidKeyStore>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-android|AnyCPU'">
+    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
       <AndroidKeyStore>False</AndroidKeyStore>
     </PropertyGroup>
 
@@ -78,14 +78,14 @@
 
     <ItemGroup>
       <!-- MAUI core -->
-      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.16" />
-      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.16" />
-      <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.16" />
-      <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
-      <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.130" />
-      <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
-      <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
-      <PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+      <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="11.0.20" />
+      <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+      <PackageReference Include="Plugin.Maui.Audio" Version="5.1.0" />
 
       <!-- Supabase — nombre correcto del paquete desde v1.x -->
       <PackageReference Include="Supabase" Version="8.19.0" />
@@ -94,16 +94,12 @@
       <PackageReference Include="CosineKitty.AstronomyEngine" Version="2.1.19" />
 
       <!-- Community Toolkit MAUI — permisos, share, toast nativo Android -->
-      <PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+      <PackageReference Include="CommunityToolkit.Maui" Version="18.0.0" />
       <PackageReference Include="Syncfusion.Licensing" Version="36.1.30" />
   </ItemGroup>
 
 	<ItemGroup>
 		<EmbeddedResource Include="appsettings.json" />
 		<EmbeddedResource Include="appsettings.Local.json" Condition="Exists('appsettings.Local.json')" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <PackageReference Update="GitVersion.MsBuild" Version="6.8.2" />
 	</ItemGroup>
 </Project>

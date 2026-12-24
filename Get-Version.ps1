@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 <#
 .SYNOPSIS
 	Script para obtener la versión actual de GitVersion localmente
@@ -22,7 +22,7 @@ if (-not $gitversion) {
 }
 
 # Obtener versión
-$output = dotnet-gitversion /output json /nofetch 2>$null | ConvertFrom-Json
+$output = dotnet-gitversion --output json --no-fetch 2>$null | ConvertFrom-Json
 
 Write-Host "✓ Versión actual:" -ForegroundColor Green
 Write-Host "  SemVer (uso: Assembly.dll): $($output.SemVer)" -ForegroundColor Cyan
@@ -30,7 +30,7 @@ Write-Host "  Major.Minor: $($output.Major).$($output.Minor)" -ForegroundColor C
 Write-Host "  Full Version: $($output.FullSemVer)" -ForegroundColor Cyan
 Write-Host "  Informational: $($output.InformationalVersion)" -ForegroundColor Cyan
 Write-Host "  Branch: $($output.BranchName)" -ForegroundColor Cyan
-Write-Host "  Commits: $($output.CommitsSinceVersionSource)" -ForegroundColor Cyan
+Write-Host "  Commits: $($output.CommitCountSourceDistance)" -ForegroundColor Cyan
 
 Write-Host "`n💡 Para actualizar la versión, crea un nuevo tag:" -ForegroundColor Yellow
 Write-Host "   git tag v$($output.Major).$($output.Minor).$($output.Patch + 1)" -ForegroundColor White

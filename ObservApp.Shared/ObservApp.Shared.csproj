@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <TargetFrameworks>net10.0-android;net10.0-windows10.0.26100.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net11.0-android;net11.0-windows10.0.26100.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ObservApp</RootNamespace>
@@ -10,9 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
 
     <!-- Syncfusion Blazor -->
     <PackageReference Include="Syncfusion.Blazor.Core" Version="36.1.30" />
@@ -47,10 +47,6 @@
     <EmbeddedResource Include="Resources\equipment-catalog.json">
       <LogicalName>ObservApp.Shared.Resources.equipment-catalog.json</LogicalName>
     </EmbeddedResource>
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Update="GitVersion.MsBuild" Version="6.8.2" />
   </ItemGroup>
 
   <ItemGroup>

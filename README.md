@@ -1,10 +1,10 @@
 # 🔭 ObservApp
 
-**Aplicación multiplataforma para astrofotografía y observación astronómica visual**, construida con **.NET 10**, **.NET MAUI** y **Blazor WebAssembly**.
+**Aplicación multiplataforma para astrofotografía y observación astronómica visual**, construida con **.NET 11**, **.NET MAUI** y **Blazor WebAssembly**.
 
 Disponible como app nativa (Android y Windows) y como aplicación web progresiva, compartiendo toda la lógica y componentes UI gracias a una arquitectura de proyecto compartido con abstracción de plataforma mediante inyección de dependencias.
 
-**Estado actual:** Arquitectura base establecida · Geolocalización multiplataforma · Calculadora Sol y Luna · Suite de 8 idiomas completa · Autenticación con Supabase · Persistencia de sesiones de observación · Versionado automático con GitVersion.
+**Estado actual:** Arquitectura compartida MAUI/Web · Geolocalización multiplataforma · Planificador de sesiones · Previsión meteorológica astronómica · Efemérides y calculadoras · Suite de 8 idiomas completa · Autenticación y persistencia con Supabase · Versionado automático con GitVersion.
 
 ---
 
@@ -14,10 +14,11 @@ Disponible como app nativa (Android y Windows) y como aplicación web progresiva
 |---|---|---|
 | 🏠 **Inicio** | Panel de bienvenida y acceso rápido | ✅ Disponible |
 | 🗺️ **Mapa** | Gestión de ubicaciones con mapa interactivo (`/mapa`) | ✅ Disponible |
-| 📅 **Planificación** | Crear y gestionar sesiones de observación | ✅ Disponible |
+| 📅 **Planificación** | Buscar ubicaciones, preparar objetos visibles y consultar meteo antes de crear/editar una sesión | ✅ Disponible |
+| 🌦️ **Previsión astronómica** | Pronóstico horario Open-Meteo + seeing/transparencia 7Timer en `/prevision` | ✅ Disponible |
 | 🌌 **Efemérides** | Datos de posición de cuerpos celestes | ✅ Disponible |
 | 🧮 **Calculadoras** | Suite de herramientas de cálculo astronómico | ✅ Disponible |
-| 📂 **Historial** | Registro de sesiones anteriores | ✅ Disponible |
+| 📂 **Historial** | Registro y edición directa de sesiones anteriores | ✅ Disponible |
 | ⚙️ **Configuración** | Idioma, tema y preferencias | ✅ Disponible |
 | 👤 **Autenticación** | Login seguro con Supabase | ✅ Disponible |
 
@@ -52,6 +53,28 @@ Disponible como app nativa (Android y Windows) y como aplicación web progresiva
 - ✅ **Búsqueda de lugares** — Integración con Nominatim (OpenStreetMap)
 - ✅ **Consulta automática de altitud** — API Open-Meteo Elevation
 - ✅ **Geolocalización** — GPS/navegador para ubicación actual
+- ✅ **Reutilización en Planificación** — Búsqueda por nombre, mapa y autocompletado de latitud, longitud y altitud
+
+### 📅 Planificación y sesiones
+
+- ✅ **Ubicación completa** — Selector de favoritas/ubicaciones guardadas, búsqueda por nombre, mapa y GPS
+- ✅ **Objetos observados o planificados** — Título y acción adaptados a una fecha pasada, presente o futura
+- ✅ **Sugerencias de objetos visibles** — Recomendaciones para la fecha, hora, ubicación y ventana de observación, seleccionables con checks
+- ✅ **Alta manual de objetos** — Conserva la edición detallada de nombre, tipo, constelación, ocular, aumentos, valoración y notas
+- ✅ **Previsión integrada** — Ventana meteorológica de la sesión con nubes, precipitación, viento, rocío y calidad óptica
+- ✅ **Seeing y transparencia** — Autocompletado desde los datos disponibles sin sobrescribir valores editados manualmente
+- ✅ **Historial** — Las sesiones de portada e historial abren directamente su planificación para edición completa
+
+### 🌦️ Previsión astronómica
+
+La página `/prevision` combina dos fuentes con responsabilidades diferenciadas:
+
+- **Open-Meteo Forecast (resolución horaria):** nubosidad total y por capas (bajas, medias y altas), temperatura, humedad, punto de rocío, precipitación, viento en superficie, rachas y jet stream.
+- **7Timer! ASTRO (bloques de 3 h):** seeing, transparencia y `lifted_index` para calidad óptica. Los bloques se alinean con las horas de Open-Meteo en UTC.
+- **Fallback óptico:** si 7Timer no aporta seeing o transparencia para una hora, se muestra una estimación de Open-Meteo cuando hay datos suficientes. Los valores estimados se distinguen únicamente por color de texto y una leyenda bajo la tabla.
+- **Lectura observacional:** seeing expresado como rango de segundos de arco, transparencia como magnitudes perdidas por masa de aire e indicadores de aptitud para planetaria/estrellas dobles y cielo profundo.
+- **Caché:** 60 minutos por coordenadas redondeadas para evitar solicitudes redundantes.
+- **Accesibilidad:** tooltips disponibles con hover, foco de teclado, `title` y ARIA en Seeing y Transparencia.
 
 ---
 
@@ -101,14 +124,16 @@ El idioma se persiste automáticamente: en web mediante `localStorage`, en MAUI 
 |---|---|---|
 | **.NET** | 10 | Framework base |
 | **.NET MAUI** | 10 | App nativa Android / Windows |
-| **Blazor WebAssembly** | .NET 10 | App web interactiva (cliente) |
-| **Blazor SSR** | .NET 10 | Host web con renderizado en servidor |
+| **Blazor WebAssembly** | .NET 11 | App web interactiva (cliente) |
+| **Blazor SSR** | .NET 11 | Host web con renderizado en servidor |
 | **CommunityToolkit.Mvvm** | 8.4.0 | ViewModels con source generators |
 | **Syncfusion Blazor** | Última | Componentes UI avanzados |
 | **Leaflet.js** | Última | Mapas interactivos para ubicaciones |
 | **CosineKitty.AstronomyEngine** | Última | Cálculos astronómicos offline precisos |
-| **JSInterop** | .NET 10 | Acceso a APIs del navegador desde .NET |
-| **Supabase** | 1.6.0 | Backend serverless: autenticación, BD PostgreSQL y realtime |
+| **Open-Meteo Forecast/Elevation** | API pública | Meteorología horaria, elevación y fallback óptico |
+| **7Timer! ASTRO** | API pública | Seeing, transparencia y estabilidad atmosférica en bloques de 3 h |
+| **JSInterop** | .NET 11 | Acceso a APIs del navegador desde .NET |
+| **Supabase** | 1.6.0 | Backend serverless: autenticación y BD PostgreSQL |
 | **GitVersion** | 6.0.0 | Versionado automático basado en tags Git |
 
 ---
@@ -142,6 +167,7 @@ observation_sessions (
   notes TEXT,
   latitude DOUBLE PRECISION,
   longitude DOUBLE PRECISION,
+  altitude_m DOUBLE PRECISION,
   location_name TEXT,
   seeing INTEGER CHECK (seeing >= 1 AND seeing <= 5),
   transparency INTEGER CHECK (transparency >= 1 AND transparency <= 5),
@@ -265,7 +291,7 @@ dotnet watch run --launch-profile https
 
 **Versión MAUI (Android):**
 ```powershell
-dotnet build ObservApp -f net10.0-android
+dotnet build ObservApp -f net11.0-android
 # Luego desplegar desde Visual Studio al emulador o dispositivo
 ```
 
@@ -289,7 +315,7 @@ dotnet build ObservApp -f net10.0-android
 
 ### Requisitos previos
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [Visual Studio 2026](https://visualstudio.microsoft.com/) con las cargas de trabajo:
   - **.NET MAUI** (para la app nativa)
   - **ASP.NET y desarrollo web** (para la app web)
@@ -417,6 +443,7 @@ El historial de cambios y releases se mantiene en la carpeta `Documentacion/chan
 
 | Archivo | Descripción |
 |---------|-------------|
+| [2026_12_planificacion_prevision_astronomica.md](Documentacion/changelog/2026_12_planificacion_prevision_astronomica.md) | Planificador, previsión Open-Meteo/7Timer, migraciones, navegación y localización |
 | [2026_09_25_MejorasCopilot.md](Documentacion/changelog/2026_09_25_MejorasCopilot.md) | Mejoras técnicas: DI, eliminación de `eval`, catálogo RSS centralizado |
 | [2026_08-Efemerides.md](Documentacion/changelog/2026_08-Efemerides.md) | Feature: página de Efemérides con catálogo DSO embebido y filtros |
 | [2025_01-autenticacion-supabase.md](Documentacion/changelog/2025_01-autenticacion-supabase.md) | Feature: autenticación Supabase y persistencia de sesiones de observación |

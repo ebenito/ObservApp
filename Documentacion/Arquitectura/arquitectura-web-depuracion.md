@@ -2,7 +2,7 @@
 
 ## Arquitectura Blazor WebAssembly con Renderizado Interactivo
 
-ObservApp Web utiliza el nuevo modelo de **Blazor United** (.NET 10) que combina:
+ObservApp Web utiliza el nuevo modelo de **Blazor United** (.NET 11) que combina:
 
 ```
 ┌─────────────────────────────────────────────────┐

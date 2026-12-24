@@ -25,7 +25,9 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  GITVERSION_TOOL_VERSION: '6.3.0'
+  GITVERSION_TOOL_VERSION: '7.0.2'
+  # GitVersion 7 envía telemetría por defecto; además su aviso en stderr corrompería el JSON
+  DO_NOT_TRACK: '1'
 
 jobs:
   test-shared:
@@ -34,27 +36,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
             Directory.Build.props
             global.json
 
-      - name: Restore Shared tests (net10.0)
-        run: dotnet restore ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0
+      - name: Restore Shared tests (net11.0)
+        run: dotnet restore ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0
 
       - name: Run Shared tests
-        run: dotnet test --project ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj --configuration Release --framework net10.0 -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 --no-restore
+        run: dotnet test --project ObservApp.Shared.Tests/ObservApp.Shared.Tests.csproj --configuration Release --framework net11.0 -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 --no-restore
 
-      - name: Restore Shared quality gate (net10.0)
-        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0
+      - name: Restore Shared quality gate (net11.0)
+        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0
 
-      - name: API and nullable quality gate (net10.0)
-        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release --no-restore -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 -warnaserror:CS0618,CS8602
+      - name: API and nullable quality gate (net11.0)
+        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release --no-restore -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 -warnaserror:CS0618,CS8602
 
   test-api:
     runs-on: ubuntu-latest
@@ -89,10 +91,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -143,7 +145,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
 
-          dotnet-gitversion /output json /nofetch | Out-File -FilePath gitversion.json -Encoding UTF8
+          dotnet-gitversion --output json --no-fetch | Out-File -FilePath gitversion.json -Encoding UTF8
 
           $json = Get-Content gitversion.json | ConvertFrom-Json
           $SEMVER = $json.SemVer
@@ -163,13 +165,13 @@ jobs:
           echo '{"SyncfusionLicenseKey": "${{ secrets.SYNCFUSION_LICENSE_KEY }}"}' > ObservApp/appsettings.Local.json
 
       - name: Restore Android
-        run: dotnet restore ObservApp/ObservApp.csproj -p:TargetFramework=net10.0-android
+        run: dotnet restore ObservApp/ObservApp.csproj -p:TargetFramework=net11.0-android
 
       - name: Build Android
-        run: dotnet build ObservApp/ObservApp.csproj --framework net10.0-android --configuration Release
+        run: dotnet build ObservApp/ObservApp.csproj --framework net11.0-android --configuration Release
 
       - name: Publish Android
-        run: dotnet publish ObservApp/ObservApp.csproj --framework net10.0-android --configuration Release --no-restore --output ObservApp/publish/android
+        run: dotnet publish ObservApp/ObservApp.csproj --framework net11.0-android --configuration Release --no-restore --output ObservApp/publish/android
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v5
@@ -189,10 +191,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -212,7 +214,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference = 'Stop'
 
-          dotnet-gitversion /output json /nofetch | Out-File -FilePath gitversion.json -Encoding UTF8
+          dotnet-gitversion --output json --no-fetch | Out-File -FilePath gitversion.json -Encoding UTF8
 
           $json = Get-Content gitversion.json | ConvertFrom-Json
           $SEMVER = $json.SemVer
@@ -245,13 +247,13 @@ jobs:
       # de Windows. Un RuntimeIdentifier global contamina el TFM Android de ObservApp.Shared
       # y el restore pide Microsoft.NETCore.App.Runtime.Mono.win-x64, que no existe (NU1102).
       - name: Restore Windows
-        run: dotnet restore ObservApp/ObservApp.csproj -p:TargetFramework=net10.0-windows10.0.26100.0 -p:RuntimeIdentifierOverride=win-x64
+        run: dotnet restore ObservApp/ObservApp.csproj -p:TargetFramework=net11.0-windows10.0.26100.0 -p:RuntimeIdentifierOverride=win-x64
 
       # Sin --no-restore: el restore explicito corre en Debug y no descarga los runtime packs
       # win-x64 que exige Release (PublishReadyToRun=true) -> NETSDK1112. El restore
       # implicito aqui es seguro porque RuntimeIdentifierOverride no es un RID global.
       - name: Build Windows
-        run: dotnet build ObservApp/ObservApp.csproj --framework net10.0-windows10.0.26100.0 --configuration Release -p:RuntimeIdentifierOverride=win-x64
+        run: dotnet build ObservApp/ObservApp.csproj --framework net11.0-windows10.0.26100.0 --configuration Release -p:RuntimeIdentifierOverride=win-x64
 
       # El MSIX no se genera en --output: lo escribe el empaquetador en AppxPackageDir.
       # Sin certificado en CI: paquete sin firmar (AppxPackageSigningEnabled=false) y sin
@@ -260,7 +262,7 @@ jobs:
       - name: Publish Windows
         run: >
           dotnet publish ObservApp/ObservApp.csproj
-          --framework net10.0-windows10.0.26100.0
+          --framework net11.0-windows10.0.26100.0
           --configuration Release
           --no-restore
           -p:RuntimeIdentifierOverride=win-x64
@@ -289,10 +291,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -313,7 +315,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          dotnet-gitversion /output json /nofetch > gitversion.json
+          dotnet-gitversion --output json --no-fetch > gitversion.json
 
           VERSION="$(jq -r '.SemVer' gitversion.json)"
           FULL_VERSION="$(jq -r '.FullSemVer' gitversion.json)"
@@ -341,8 +343,8 @@ jobs:
           }
           EOF
 
-      - name: Restore Web Client (net10.0)
-        run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net10.0
+      - name: Restore Web Client (net11.0)
+        run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net11.0
 
       - name: Publish Blazor WASM standalone
         shell: bash
@@ -353,7 +355,7 @@ jobs:
             --configuration Release \
             --output ./publish/web \
             --no-restore \
-            -p:TargetFramework=net10.0 \
+            -p:TargetFramework=net11.0 \
             -p:DefineConstants=STANDALONE_WASM \
             -p:DebuggerSupport=false \
             -p:CopyOutputSymbolsToPublishDirectory=false \

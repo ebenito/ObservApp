@@ -104,7 +104,7 @@ Documentacion/
 ## 🔗 Enlaces Útiles
 
 - [Repositorio GitHub](https://github.com/ebenito/ObservApp)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [Blazor WebAssembly](https://learn.microsoft.com/es-es/aspnet/core/blazor/hosting-models#blazor-webassembly)
 - [.NET MAUI](https://learn.microsoft.com/es-es/dotnet/maui/)
 - [Syncfusion Blazor Components](https://www.syncfusion.com/blazor-components)
