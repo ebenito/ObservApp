@@ -348,8 +348,12 @@ El historial está en [Documentacion/changelog/](Documentacion/changelog/INDEX.m
 
 ## 🤝 Contribuciones
 
-Las contribuciones son bienvenidas. Abre un *issue* antes de enviar un *pull request* para comentar el cambio.
+Las contribuciones son bienvenidas. Abre un *issue* antes de enviar un *pull request* para comentar el cambio. Al contribuir aceptas que tu aportación se publique con la misma licencia del proyecto.
 
 ## 📄 Licencia
 
-Este proyecto está bajo la licencia **MIT**.
+ObservApp se distribuye bajo la licencia **[PolyForm Noncommercial 1.0.0](LICENSE.md)**. Puedes usar, estudiar, modificar y compartir el código para cualquier fin **no comercial** (uso personal, aficionados, educación, investigación, organizaciones sin ánimo de lucro), siempre que conserves el aviso de copyright y los términos de la licencia. **No está permitido** ningún uso comercial, incluido publicar la app o una versión derivada de pago, con anuncios o con compras integradas.
+
+Para cualquier uso comercial, abre un [issue en GitHub](https://github.com/ebenito/ObservApp/issues).
+
+El nombre ObservApp y su logo no forman parte de la licencia. Syncfusion es un componente propietario con licencia propia, así que para compilar el proyecto necesitas tu propia clave.
