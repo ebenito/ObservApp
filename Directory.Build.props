@@ -60,9 +60,11 @@
 	</Target>
 
 	<!-- Los manifiestos de Android (versionName) y de MSIX (Identity.Version) se generan antes
-	     de compilar, es decir, antes de GetVersion. Se fuerza a calcular la versión antes. -->
+	     de compilar, es decir, antes de GetVersion. Se fuerza a calcular la versión antes.
+	     DisableGitVersionTask solo vale 'false' si los props de GitVersion.MsBuild están importados:
+	     si el restore no trae el paquete para un TFM, GetVersion no existe y no hay que exigirlo (MSB4057). -->
 	<Target Name="ObservAppGitVersionBeforeManifests"
 	        BeforeTargets="_GetAndroidPackageName;MauiGeneratePackageAppxManifest"
 	        DependsOnTargets="GetVersion"
-	        Condition="'$(_ObservAppUseGitVersionMsBuild)' == 'true'" />
+	        Condition="'$(_ObservAppUseGitVersionMsBuild)' == 'true' and '$(DisableGitVersionTask)' == 'false'" />
 </Project>
