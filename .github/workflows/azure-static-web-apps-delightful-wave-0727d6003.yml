@@ -12,7 +12,9 @@ on:
       - master
 
 env:
-  GITVERSION_TOOL_VERSION: '6.3.0'
+  GITVERSION_TOOL_VERSION: '7.0.2'
+  # GitVersion 7 envía telemetría por defecto; además su aviso en stderr corrompería el JSON
+  DO_NOT_TRACK: '1'
 
 permissions:
   contents: read
@@ -92,7 +94,7 @@ jobs:
           # so we intentionally avoid `git fetch --unshallow` here.
           # Run GitVersion and fallback to a safe version if it fails
           set +e
-          dotnet-gitversion /output json /nofetch /diag gitversion.log > gitversion.json 2>&1
+          dotnet-gitversion --output json --no-fetch --diagnose --log-file gitversion.log > gitversion.json 2>&1
           GV_EXIT=$?
           set -e
 

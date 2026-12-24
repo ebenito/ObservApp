@@ -2,6 +2,8 @@
 
 Probado en local el 24-12-2026 con GitVersion 7.0.2 (`GitVersion.MsBuild` y `GitVersion.Tool`).
 
+**Estado:** aplicada en la rama `feature/net11` (24-12-2026).
+
 ## Por qué falla al actualizar el NuGet
 
 GitVersion 7 ya no lee `gitversion.yml` en formato v6 y la compilación se para con:
@@ -74,6 +76,9 @@ env:
 ### 6. Scripts y documentación
 
 - `Get-Version.ps1` línea 25: `dotnet-gitversion --output json --no-fetch`.
+- v7 renombra `CommitsSinceVersionSource` a `CommitCountSourceDistance` (`Get-Version.ps1` línea 33). Los workflows solo usan `SemVer`, `FullSemVer`, `InformationalVersion`, `Major`, `Minor` y `MajorMinorPatch`, que no cambian.
+- `Get-Version.ps1` necesita BOM UTF-8: sin él, Windows PowerShell 5.1 lee mal los emojis y el script no funciona.
+- `config migrate` borra los comentarios de `gitversion.yml`; hay que volver a ponerlos a mano.
 - `CLAUDE.md` (sección CI/CD): "GitVersion 6.3" pasa a "GitVersion 7".
 
 ### 7. Verificar en local

@@ -14,8 +14,4 @@
     <PackageReference Include="Syncfusion.Licensing" Version="36.1.30" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Update="GitVersion.MsBuild" Version="6.8.2" />
-  </ItemGroup>
-
 </Project>

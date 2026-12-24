@@ -102,8 +102,4 @@
 		<EmbeddedResource Include="appsettings.json" />
 		<EmbeddedResource Include="appsettings.Local.json" Condition="Exists('appsettings.Local.json')" />
 	</ItemGroup>
-
-	<ItemGroup>
-	  <PackageReference Update="GitVersion.MsBuild" Version="6.8.2" />
-	</ItemGroup>
 </Project>

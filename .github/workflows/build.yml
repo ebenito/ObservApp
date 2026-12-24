@@ -25,7 +25,9 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  GITVERSION_TOOL_VERSION: '6.3.0'
+  GITVERSION_TOOL_VERSION: '7.0.2'
+  # GitVersion 7 envía telemetría por defecto; además su aviso en stderr corrompería el JSON
+  DO_NOT_TRACK: '1'
 
 jobs:
   test-shared:
@@ -143,7 +145,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
 
-          dotnet-gitversion /output json /nofetch | Out-File -FilePath gitversion.json -Encoding UTF8
+          dotnet-gitversion --output json --no-fetch | Out-File -FilePath gitversion.json -Encoding UTF8
 
           $json = Get-Content gitversion.json | ConvertFrom-Json
           $SEMVER = $json.SemVer
@@ -212,7 +214,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference = 'Stop'
 
-          dotnet-gitversion /output json /nofetch | Out-File -FilePath gitversion.json -Encoding UTF8
+          dotnet-gitversion --output json --no-fetch | Out-File -FilePath gitversion.json -Encoding UTF8
 
           $json = Get-Content gitversion.json | ConvertFrom-Json
           $SEMVER = $json.SemVer
@@ -313,7 +315,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          dotnet-gitversion /output json /nofetch > gitversion.json
+          dotnet-gitversion --output json --no-fetch > gitversion.json
 
           VERSION="$(jq -r '.SemVer' gitversion.json)"
           FULL_VERSION="$(jq -r '.FullSemVer' gitversion.json)"

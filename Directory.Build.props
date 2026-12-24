@@ -39,7 +39,7 @@
 	</PropertyGroup>
 
 	<ItemGroup Condition="'$(_ObservAppUseGitVersionMsBuild)' == 'true'">
-		<PackageReference Include="GitVersion.MsBuild" Version="6.3.0" PrivateAssets="all" />
+		<PackageReference Include="GitVersion.MsBuild" Version="7.0.2" PrivateAssets="all" />
 	</ItemGroup>
 
 	<!-- GitVersion.MsBuild rellena Version/FileVersion/InformationalVersion, pero no conoce

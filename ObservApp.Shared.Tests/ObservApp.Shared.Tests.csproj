@@ -29,8 +29,4 @@
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Update="GitVersion.MsBuild" Version="6.8.2" />
-  </ItemGroup>
-
 </Project>
