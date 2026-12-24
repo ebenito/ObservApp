@@ -62,7 +62,16 @@
             var fit = Markers.Count > 0 && (FitOnChange || Markers.Count > _renderedCount);
             _renderedMarkers = Markers;
             _renderedCount = Markers.Count;
-            await JS.InvokeVoidAsync("observApp.multiMap.setMarkers", _containerId, Markers.Select(ToJs).ToArray(), fit);
+            try
+            {
+                await JS.InvokeVoidAsync("observApp.multiMap.setMarkers", _containerId, Markers.Select(ToJs).ToArray(), fit);
+            }
+            catch (JSException ex)
+            {
+                // Se reintenta en el siguiente render.
+                _renderedMarkers = null;
+                Console.WriteLine($"[ObsMap] {ex.Message}");
+            }
         }
     }
 
@@ -71,7 +80,14 @@
     {
         if (_ready)
         {
-            await JS.InvokeVoidAsync("observApp.multiMap.focus", _containerId, KindKey(kind), id, 14);
+            try
+            {
+                await JS.InvokeVoidAsync("observApp.multiMap.focus", _containerId, KindKey(kind), id, 14);
+            }
+            catch (JSException ex)
+            {
+                Console.WriteLine($"[ObsMap] {ex.Message}");
+            }
         }
     }
 
@@ -80,7 +96,14 @@
     {
         if (_ready)
         {
-            await JS.InvokeVoidAsync("observApp.multiMap.fitAll", _containerId);
+            try
+            {
+                await JS.InvokeVoidAsync("observApp.multiMap.fitAll", _containerId);
+            }
+            catch (JSException ex)
+            {
+                Console.WriteLine($"[ObsMap] {ex.Message}");
+            }
         }
     }
 

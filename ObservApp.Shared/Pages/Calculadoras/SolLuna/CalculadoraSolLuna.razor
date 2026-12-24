@@ -540,13 +540,11 @@
         _gpsLoading = true;
         _gpsError = null;
         _gpsSource = null;
-        StateHasChanged();
 
         await LocationState.SetGpsLocationAsync();
         _gpsError = LocationState.LastError;
 
         _gpsLoading = false;
-        StateHasChanged();
     }
 
     // ── Handlers ─────────────────────────────────────────────────────────────
