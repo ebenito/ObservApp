@@ -19,6 +19,7 @@
 		<Version Condition="'$(GITVERSION_SEMVER)' != ''">$(GITVERSION_SEMVER)</Version>
 		<FileVersion Condition="'$(GITVERSION_FULLSEMVER)' != ''">$(GITVERSION_FULLSEMVER)</FileVersion>
 		<InformationalVersion Condition="'$(GITVERSION_INFORMATIONALVERSION)' != ''">$(GITVERSION_INFORMATIONALVERSION)</InformationalVersion>
+		<IncludeSourceRevisionInInformationalVersion Condition="'$(GITVERSION_INFORMATIONALVERSION)' != ''">false</IncludeSourceRevisionInInformationalVersion>
 
 		<!-- Versión visible (APK versionName / MSIX Identity.Version): sin sufijos de prerelease.
 		     MSIX exige 4 números; MAUI compone ApplicationDisplayVersion + "." + ApplicationVersion. -->
@@ -26,10 +27,10 @@
 		<ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == '' and '$(GITVERSION_MAJOR)' != '' and '$(GITVERSION_MINOR)' != ''">$(GITVERSION_MAJOR).$(GITVERSION_MINOR).0</ApplicationDisplayVersion>
 
 		<!-- 3) Reserva (solo si no hay CI ni GitVersion.MsBuild). Mantener alineado con el último tag. -->
-		<Version Condition="'$(Version)' == ''">1.7.0</Version>
-		<FileVersion Condition="'$(FileVersion)' == ''">1.7.0.0</FileVersion>
-		<InformationalVersion Condition="'$(InformationalVersion)' == ''">1.7.0</InformationalVersion>
-		<ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">1.7.0</ApplicationDisplayVersion>
+		<Version Condition="'$(Version)' == ''">1.7.5</Version>
+		<FileVersion Condition="'$(FileVersion)' == ''">1.7.5.0</FileVersion>
+		<InformationalVersion Condition="'$(InformationalVersion)' == ''">1.7.5</InformationalVersion>
+		<ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">1.7.5</ApplicationDisplayVersion>
 	</PropertyGroup>
 
 	<!-- 2) Local: GitVersion.MsBuild. Desactivable con -p:DisableGitVersionMsBuild=true -->
@@ -39,16 +40,29 @@
 	</PropertyGroup>
 
 	<ItemGroup Condition="'$(_ObservAppUseGitVersionMsBuild)' == 'true'">
-		<PackageReference Include="GitVersion.MsBuild" Version="6.3.0" PrivateAssets="all" />
+		<PackageReference Include="GitVersion.MsBuild" Version="7.0.2" PrivateAssets="all" />
 	</ItemGroup>
 
-	<!-- GitVersion.MsBuild rellena Version/FileVersion/InformationalVersion, pero no conoce
-	     ApplicationDisplayVersion (MAUI). Se toma de su MajorMinorPatch tras calcularla. -->
+	<!-- GitVersion.MsBuild solo rellena FileVersion/InformationalVersion si están vacías, y la
+	     reserva (3) ya les ha dado valor; tampoco conoce ApplicationDisplayVersion (MAUI).
+	     Tras calcular la versión se sobrescriben las cuatro con los valores de GitVersion. -->
 	<Target Name="ObservAppApplyGitVersionDisplayVersion"
 	        AfterTargets="GetVersion"
 	        Condition="'$(_ObservAppUseGitVersionMsBuild)' == 'true' and '$(GitVersion_MajorMinorPatch)' != ''">
 		<PropertyGroup>
+			<Version>$(GitVersion_SemVer)</Version>
+			<FileVersion>$(GitVersion_AssemblySemFileVer)</FileVersion>
+			<InformationalVersion>$(GitVersion_InformationalVersion)</InformationalVersion>
+			<!-- La de GitVersion ya incluye ".Sha.<commit>"; evita que el SDK añada "+<commit>" otra vez -->
+			<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 			<ApplicationDisplayVersion>$(GitVersion_MajorMinorPatch)</ApplicationDisplayVersion>
 		</PropertyGroup>
 	</Target>
+
+	<!-- Los manifiestos de Android (versionName) y de MSIX (Identity.Version) se generan antes
+	     de compilar, es decir, antes de GetVersion. Se fuerza a calcular la versión antes. -->
+	<Target Name="ObservAppGitVersionBeforeManifests"
+	        BeforeTargets="_GetAndroidPackageName;MauiGeneratePackageAppxManifest"
+	        DependsOnTargets="GetVersion"
+	        Condition="'$(_ObservAppUseGitVersionMsBuild)' == 'true'" />
 </Project>

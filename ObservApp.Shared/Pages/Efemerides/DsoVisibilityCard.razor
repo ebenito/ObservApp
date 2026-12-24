@@ -23,7 +23,7 @@
                      referrerpolicy="no-referrer"
                      role="button"
                      tabindex="0"
-                     @onclick="OpenLightbox"
+                     @onclick="OpenLightboxAsync"
                      @onkeydown="OnThumbKey"
                      @onerror="() => OnImageError.InvokeAsync(Item)" />
             }
@@ -154,19 +154,26 @@
     [Inject] public IJSRuntime JS { get; set; } = default!;
     [Inject] public IStringLocalizer<ObservApp.Resources.Strings.App> L { get; set; } = default!;
 
-    private void OpenLightbox()
+    private async Task OpenLightboxAsync()
     {
         if (Item.ThumbnailFailed)
             return;
 
         var url = EfemeridesUiFormatter.BuildDsoLargeImageUrl(Item.Dso);
         var alt = EfemeridesUiFormatter.DsoThumbnailAltText(Item.Dso);
-        _ = JS.InvokeVoidAsync("showDsoLightbox", url, alt);
+        try
+        {
+            await JS.InvokeVoidAsync("showDsoLightbox", url, alt);
+        }
+        catch (JSException ex)
+        {
+            Console.WriteLine($"[DsoVisibilityCard] {ex.Message}");
+        }
     }
 
-    private void OnThumbKey(KeyboardEventArgs e)
+    private async Task OnThumbKey(KeyboardEventArgs e)
     {
         if (e.Key == "Enter" || e.Key == " ")
-            OpenLightbox();
+            await OpenLightboxAsync();
     }
 }

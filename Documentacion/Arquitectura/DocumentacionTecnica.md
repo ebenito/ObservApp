@@ -1,6 +1,6 @@
 # ObservApp — Documentación técnica
 
-> **Aplicación de astronomía** construida con **.NET MAUI Blazor Hybrid** (.NET 10),
+> **Aplicación de astronomía** construida con **.NET MAUI Blazor Hybrid** (.NET 11),
 > que comparte la interfaz de usuario con un proyecto **Blazor WebAssembly** (`ObservApp.Web`).
 > Permite registrar sesiones de observación, consultar efemérides y planificar salidas astronómicas.
 

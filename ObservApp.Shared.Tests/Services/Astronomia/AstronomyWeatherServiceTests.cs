@@ -26,6 +26,13 @@ public sealed class AstronomyWeatherServiceTests
 		var row = Assert.Single(result.Hourly);
 		Assert.Equal(5, row.SeeingIndex);
 		Assert.Equal(1, row.TransparencyIndex);
+		Assert.Equal(1, row.SevenTimerSeeingScale);
+		Assert.Equal(8, row.SevenTimerTransparencyScale);
+		Assert.Equal("< 0.5\"", row.SeeingArcsecRange);
+		Assert.Equal("> 1.0", row.TransparencyExtinctionRange);
+		Assert.True(row.IsPlanetarySeeingSuitable);
+		Assert.False(row.IsDeepSkyTransparencySuitable);
+		Assert.Equal(1, row.SevenTimerLiftedIndex);
 		Assert.False(row.IsSevenTimerFallback);
 	}
 
@@ -61,8 +68,16 @@ public sealed class AstronomyWeatherServiceTests
 
 		var row = Assert.Single(result.Hourly);
 		Assert.True(row.IsSevenTimerFallback);
+		Assert.True(row.HasSeeingData);
+		Assert.True(row.HasTransparencyData);
+		Assert.Equal(AstronomyMetricSource.OpenMeteo, row.SeeingSource);
+		Assert.Equal(AstronomyMetricSource.OpenMeteo, row.TransparencySource);
+		Assert.NotNull(row.SeeingArcsecRange);
+		Assert.NotNull(row.TransparencyExtinctionRange);
+		Assert.Null(row.SevenTimerSeeingScale);
+		Assert.Null(row.SevenTimerTransparencyScale);
 		Assert.False(result.SevenTimerAvailable);
-		Assert.Equal("Forecast_Warning_SevenTimerUnavailable", result.WarningCode);
+		Assert.Null(result.WarningCode);
 	}
 
 	[Fact]
@@ -100,6 +115,23 @@ public sealed class AstronomyWeatherServiceTests
 		var window = AstronomyForecastWindowBuilder.Build(hourly, sessionUtc, durationHours: 3);
 
 		Assert.Equal([20, 21, 22, 23], window.Select(row => row.TimeUtc.Hour).ToArray());
+	}
+
+	[Fact]
+	public async Task GetForecastAsync_AssignsThreeHourSevenTimerBlockToEachContainingUtcHour()
+	{
+		var handler = new QueueHandler(
+		[
+			Ok(OpenMeteoJsonWithTimes(21, 22, 23, 24)),
+			Ok(SevenTimerJsonWithBlocks())
+		]);
+
+		var sut = new AstronomyWeatherService(new FakeHttpClientFactory(handler), NullLogger<AstronomyWeatherService>.Instance);
+		var result = await sut.GetForecastAsync(40.4, -3.7, TestContext.Current.CancellationToken);
+
+		Assert.Equal([2, 2, 2, 5], result.Hourly.Select(row => row.SevenTimerSeeingScale).ToArray());
+		Assert.All(result.Hourly, row => Assert.False(row.IsSevenTimerFallback));
+		Assert.All(result.Hourly, row => Assert.Equal(DateTimeKind.Utc, row.TimeUtc.Kind));
 	}
 
 	[Fact]
@@ -159,6 +191,36 @@ public sealed class AstronomyWeatherServiceTests
 		""";
 	}
 
+	private static string OpenMeteoJsonWithTimes(params int[] hours)
+	{
+		var times = hours.Select(hour =>
+			$"\"{(hour == 24 ? new DateTime(2026, 12, 24, 0, 0, 0) : new DateTime(2026, 12, 23, hour, 0, 0)):yyyy-MM-ddTHH:mm}\"");
+		var values = string.Join(',', Enumerable.Repeat("0", hours.Length));
+		var decimals = string.Join(',', Enumerable.Repeat("0.0", hours.Length));
+
+		return $$"""
+		{
+		  "timezone": "UTC",
+		  "hourly": {
+			"time": [{{string.Join(',', times)}}],
+			"cloud_cover": [{{values}}],
+			"cloud_cover_low": [{{values}}],
+			"cloud_cover_mid": [{{values}}],
+			"cloud_cover_high": [{{values}}],
+			"temperature_2m": [{{decimals}}],
+			"relative_humidity_2m": [{{values}}],
+			"dew_point_2m": [{{decimals}}],
+			"precipitation_probability": [{{values}}],
+			"precipitation": [{{decimals}}],
+			"wind_speed_10m": [{{decimals}}],
+			"wind_gusts_10m": [{{decimals}}],
+			"wind_speed_300hPa": [{{decimals}}],
+			"wind_speed_250hPa": [{{decimals}}]
+		  }
+		}
+		""";
+	}
+
 	private static string SevenTimerJson(string init, int timepoint, int seeing, int transparency)
 	{
 		return $$"""
@@ -177,6 +239,16 @@ public sealed class AstronomyWeatherServiceTests
 		}
 		""";
 	}
+
+	private static string SevenTimerJsonWithBlocks() => """
+	{
+	  "init": "2026122300",
+	  "dataseries": [
+		{ "timepoint": 21, "seeing": 2, "transparency": 2, "lifted_index": 1 },
+		{ "timepoint": 24, "seeing": 5, "transparency": 5, "lifted_index": 0 }
+	  ]
+	}
+	""";
 
 	private sealed class FakeHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
 	{

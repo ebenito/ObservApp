@@ -1,0 +1,13 @@
+@inject IStringLocalizer<ObservApp.Resources.Strings.App> L
+
+<span class="forecast-metric-tooltip" tabindex="0" role="note" aria-label="@TooltipText" title="@TooltipText">
+    <span aria-hidden="true">ⓘ</span>
+    <span class="forecast-metric-tooltip__content" role="tooltip">@TooltipText</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string TooltipKey { get; set; } = string.Empty;
+
+    private string TooltipText => L[TooltipKey].Value.Replace("**", string.Empty, StringComparison.Ordinal);
+}

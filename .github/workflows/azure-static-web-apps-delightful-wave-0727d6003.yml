@@ -12,7 +12,9 @@ on:
       - master
 
 env:
-  GITVERSION_TOOL_VERSION: '6.3.0'
+  GITVERSION_TOOL_VERSION: '7.0.2'
+  # GitVersion 7 envía telemetría por defecto; además su aviso en stderr corrompería el JSON
+  DO_NOT_TRACK: '1'
 
 permissions:
   contents: read
@@ -45,10 +47,10 @@ jobs:
           echo "Tags available:"
           git tag -l || true
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -92,7 +94,7 @@ jobs:
           # so we intentionally avoid `git fetch --unshallow` here.
           # Run GitVersion and fallback to a safe version if it fails
           set +e
-          dotnet-gitversion /output json /nofetch /diag gitversion.log > gitversion.json 2>&1
+          dotnet-gitversion --output json --no-fetch --diagnose --log-file gitversion.log > gitversion.json 2>&1
           GV_EXIT=$?
           set -e
 
@@ -165,13 +167,13 @@ jobs:
           fi
 
       - name: Restore Web Client
-        run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net10.0
+        run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net11.0
 
-      - name: Restore Shared quality gate (net10.0)
-        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 --no-cache
+      - name: Restore Shared quality gate (net11.0)
+        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 --no-cache
 
-      - name: API and nullable quality gate (net10.0)
-        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 -warnaserror:CS0618,CS8602 --no-restore
+      - name: API and nullable quality gate (net11.0)
+        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 -warnaserror:CS0618,CS8602 --no-restore
 
       - name: Publish Blazor WASM standalone
         shell: bash
@@ -182,7 +184,7 @@ jobs:
             --configuration Release \
             --output ./publish/web \
             --no-restore \
-            -p:TargetFramework=net10.0 \
+            -p:TargetFramework=net11.0 \
             -p:DefineConstants=STANDALONE_WASM \
             -p:DebuggerSupport=false \
             -p:CopyOutputSymbolsToPublishDirectory=false \
@@ -252,3 +254,21 @@ jobs:
           api_location: "api"
           output_location: ""
           skip_app_build: true
+
+  # Borra el entorno de previsualización al cerrar (o fusionar) la PR.
+  # El plan Free solo admite 3 entornos de staging: sin este job se acumulan
+  # y los despliegues de PR fallan con "maximum number of staging environments".
+  close_pull_request_job:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    name: Close Pull Request Job
+    env:
+      AZURE_STATIC_WEB_APPS_API_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+    steps:
+      - name: Close Pull Request
+        if: env.AZURE_STATIC_WEB_APPS_API_TOKEN != ''
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: "close"
+          app_location: ""

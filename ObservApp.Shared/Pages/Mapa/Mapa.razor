@@ -438,7 +438,6 @@
         }
 
         _busy = true;
-        StateHasChanged();
         try
         {
             byte[] bytes;
@@ -489,7 +488,6 @@
         finally
         {
             _busy = false;
-            StateHasChanged();
         }
     }
 

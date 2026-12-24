@@ -8,7 +8,7 @@
 
 ## Qué es ObservApp
 
-Aplicación de astronomía multiplataforma (.NET 10) que comparte toda la UI en `ObservApp.Shared` (Razor Class Library) entre:
+Aplicación de astronomía multiplataforma (.NET 11) que comparte toda la UI en `ObservApp.Shared` (Razor Class Library) entre:
 - **MAUI** → Android + Windows (`ObservApp/`)
 - **Web** → Blazor WASM deployado en Azure Static Web Apps (`ObservApp.Web.Client/` + `ObservApp.Web/`)
 
@@ -28,7 +28,7 @@ No inventar rutas, ViewModels ni servicios. Verificar su existencia real con las
 
 ## Stack en una línea
 
-`.NET 10` · `MAUI Blazor Hybrid` · `Blazor WASM` · `Syncfusion Blazor 35.x` · `CommunityToolkit.Mvvm` · `CosineKitty.AstronomyEngine` · `Supabase 8.x` · `Leaflet.js` · `GitVersion`
+`.NET 11` · `MAUI Blazor Hybrid` · `Blazor WASM` · `Syncfusion Blazor 35.x` · `CommunityToolkit.Mvvm` · `CosineKitty.AstronomyEngine` · `Supabase 8.x` · `Leaflet.js` · `GitVersion`
 
 ---
 
@@ -116,5 +116,5 @@ dotnet build ObservApp.slnx
 
 - `build.yml` → Android APK + Windows MSIX + Web WASM
 - `azure-static-web-apps-*.yml` → deploy automático en Azure Static Web Apps (plan Free, límite 250 MB)
-- Versiones: GitVersion 6.3 por tags `vX.Y.Z`
-- MSIX local: `dotnet publish ObservApp/ObservApp.csproj -f net10.0-windows10.0.26100.0 -c Release -p:PublishProfile=MSIX-win-x64`. Los perfiles usan `RuntimeIdentifierOverride` (nunca `RuntimeIdentifier`, que contamina el TFM Android: NU1102 o DLL de Shared obsoleta). `Package.appxmanifest` debe mantener `Version="0.0.0.0"` (lo rellena GitVersion); el asistente "Crear paquetes de aplicación" de VS lo sobrescribe, revertirlo
+- Versiones: GitVersion 7 (configuración v7 en `gitversion.yml`) por tags `vX.Y.Z`
+- MSIX local: `dotnet publish ObservApp/ObservApp.csproj -f net11.0-windows10.0.26100.0 -c Release -p:PublishProfile=MSIX-win-x64`. Los perfiles usan `RuntimeIdentifierOverride` (nunca `RuntimeIdentifier`, que contamina el TFM Android: NU1102 o DLL de Shared obsoleta). `Package.appxmanifest` debe mantener `Version="0.0.0.0"` (lo rellena GitVersion); el asistente "Crear paquetes de aplicación" de VS lo sobrescribe, revertirlo

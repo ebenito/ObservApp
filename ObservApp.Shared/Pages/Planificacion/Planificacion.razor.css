@@ -320,6 +320,11 @@
     color: var(--obs-comet);
 }
 
+.plan-forecast-fallback {
+    color: #d8b4fe;
+    font-weight: 700;
+}
+
 @keyframes plan-spin {
     to {
         transform: rotate(360deg);

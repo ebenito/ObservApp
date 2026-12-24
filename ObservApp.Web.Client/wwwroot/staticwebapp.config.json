@@ -19,9 +19,9 @@
   },
   "routes": [
     {
-      "route": "/_framework/blazor.boot.json",
+      "route": "/_framework/blazor.webassembly.js",
       "headers": {
-        "Cache-Control": "no-cache, no-store, must-revalidate"
+        "Cache-Control": "no-cache"
       }
     },
     {

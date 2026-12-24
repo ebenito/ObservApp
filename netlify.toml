@@ -2,7 +2,7 @@
 # (job build-web de .github/workflows/build.yml), que publica el artefacto
 # "ObservApp-Web" y lo despliega en Netlify con la CLI (job deploy-netlify).
 #
-# Netlify no puede compilar .NET 10: el comando de build descarga el último
+# Netlify no puede compilar .NET 11: el comando de build descarga el último
 # artefacto ObservApp-Web ya compilado y lo deja en publish/web/wwwroot.
 #
 # Las builds que Netlify lanza por su cuenta al hacer push se cancelan

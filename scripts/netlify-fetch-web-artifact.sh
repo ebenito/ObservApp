@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Descarga el último artefacto "ObservApp-Web" que publica el job build-web
 # (.github/workflows/build.yml) y lo deja listo en publish/web/wwwroot para que
-# Netlify lo publique. Netlify no puede compilar .NET 10, así que reutiliza la
+# Netlify lo publique. Netlify no puede compilar .NET 11, así que reutiliza la
 # compilación de GitHub Actions.
 #
 # Los artefactos de GitHub solo se descargan con autenticación; nightly.link

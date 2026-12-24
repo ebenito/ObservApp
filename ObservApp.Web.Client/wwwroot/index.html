@@ -6,6 +6,9 @@
                                    user-scalable=no, viewport-fit=cover" />
     <title>ObservApp</title>
     <base href="/" />
+    <!-- Lo rellena el publish (OverrideHtmlAssetPlaceholders): dotnet.js y el runtime se cargan por
+         su nombre con hash, así cada versión usa URLs nuevas pese a la caché "immutable" de /_framework/* -->
+    <script type="importmap"></script>
 
     <!-- Syncfusion Material Dark theme -->
     <link href="_content/Syncfusion.Blazor.Themes/material3-dark.css" rel="stylesheet" />
@@ -73,7 +76,10 @@
         IMPORTANTE: blazor.webassembly.js (standalone WASM)
         NO usar blazor.web.js (ese es del servidor ASP.NET Core)
         NO usar blazor.webview.js (ese es de MAUI)
+        En hosting estático blazor.webassembly.js no lleva hash: staticwebapp.config.json lo sirve
+        con no-cache. "?v=net11" invalida una única vez la copia "immutable" que guardaban los
+        navegadores con la configuración anterior; no hace falta cambiarlo en cada versión.
     -->
-    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_framework/blazor.webassembly.js?v=net11"></script>
 </body>
 </html>
