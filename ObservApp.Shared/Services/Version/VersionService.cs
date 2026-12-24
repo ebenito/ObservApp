@@ -15,7 +15,7 @@ public interface IVersionService
 	string GetFullVersion();
 
 	/// <summary>
-	/// Obtiene la versión formateada para UI (ej: "v1.7.0 · .NET 11")
+	/// Obtiene la versión formateada para UI (ej: "v1.7.5 · .NET 11")
 	/// </summary>
 	string GetFormattedVersion();
 
@@ -37,7 +37,7 @@ public class VersionService : IVersionService
 {
 	private readonly Version? _assemblyVersion;
 	private readonly string? _informationalVersion;
-	private const string DefaultVersion = "1.7.0";
+	private const string DefaultVersion = "1.7.5";
 	private const string DefaultFramework = ".NET 11";
 
 	public VersionService()
