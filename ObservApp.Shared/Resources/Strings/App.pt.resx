@@ -2657,12 +2657,42 @@
     <value>Qualidade</value>
   </data>
   <data name="Forecast_Warning_SevenTimerUnavailable" xml:space="preserve">
-    <value>O 7Timer está indisponível agora; previsão estimada exibida.</value>
+    <value>O 7Timer está indisponível e o Open-Meteo não fornece dados ópticos suficientes.</value>
+  </data>
+  <data name="Forecast_Source_SevenTimer" xml:space="preserve">
+    <value>7Timer</value>
+  </data>
+  <data name="Forecast_Source_OpenMeteoFallback" xml:space="preserve">
+    <value>Open-Meteo (estimado)</value>
+  </data>
+  <data name="Forecast_Source_Legend_Title" xml:space="preserve">
+    <value>Fonte de seeing/transparência:</value>
   </data>
   <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
     <value>Não foi possível carregar o Open-Meteo. Tente mais tarde.</value>
   </data>
   <data name="Forecast_LocationManual" xml:space="preserve">
     <value>Manual · {0:F4}°, {1:F4}°</value>
+  </data>
+  <data name="Forecast_Tooltip_Seeing" xml:space="preserve">
+    <value>**Seeing (Estabilidade atmosférica):** Mede quanto a turbulência do ar distorce a imagem. É expresso em segundos de arco ("). Um valor baixo (&lt; 1.0") significa ar calmo e imagens nítidas, ideal para planetas, Lua e estrelas duplas com grande ampliação. Um valor alto (&gt; 2.0") faz os astros parecerem fervilhar ou ficar desfocados.</value>
+  </data>
+  <data name="Forecast_Tooltip_Transparency" xml:space="preserve">
+    <value>**Transparência (Claridade do céu):** Mede quanta luz atravessa a atmosfera sem ser bloqueada por humidade, poeira ou cirros. É medida em magnitudes perdidas por massa de ar. Um valor baixo (&lt; 0.4 mag) indica um céu limpo e escuro, indispensável para objetos fracos de céu profundo, como galáxias e nebulosas.</value>
+  </data>
+  <data name="Forecast_OpticalDataUnavailable" xml:space="preserve">
+    <value>Indisponível</value>
+  </data>
+  <data name="Forecast_Suitability_Planetary_Yes" xml:space="preserve">
+    <value>Adequado para planetas e estrelas duplas</value>
+  </data>
+  <data name="Forecast_Suitability_Planetary_No" xml:space="preserve">
+    <value>Não ideal para planetas ou estrelas duplas</value>
+  </data>
+  <data name="Forecast_Suitability_DeepSky_Yes" xml:space="preserve">
+    <value>Adequado para objetos de céu profundo</value>
+  </data>
+  <data name="Forecast_Suitability_DeepSky_No" xml:space="preserve">
+    <value>Não ideal para objetos fracos de céu profundo</value>
   </data>
 </root>

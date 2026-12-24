@@ -2657,12 +2657,42 @@
     <value>الجودة</value>
   </data>
   <data name="Forecast_Warning_SevenTimerUnavailable" xml:space="preserve">
-    <value>خدمة 7Timer غير متاحة حالياً؛ يتم عرض توقعات تقديرية.</value>
+    <value>خدمة 7Timer غير متاحة ولا يوفر Open-Meteo بيانات بصرية كافية.</value>
+  </data>
+  <data name="Forecast_Source_SevenTimer" xml:space="preserve">
+    <value>7Timer</value>
+  </data>
+  <data name="Forecast_Source_OpenMeteoFallback" xml:space="preserve">
+    <value>Open-Meteo (تقديري)</value>
+  </data>
+  <data name="Forecast_Source_Legend_Title" xml:space="preserve">
+    <value>مصدر الرؤية/الشفافية:</value>
   </data>
   <data name="Forecast_Error_OpenMeteoUnavailable" xml:space="preserve">
     <value>تعذر تحميل Open-Meteo. حاول مرة أخرى لاحقاً.</value>
   </data>
   <data name="Forecast_LocationManual" xml:space="preserve">
     <value>يدوي · {0:F4}°، {1:F4}°</value>
+  </data>
+  <data name="Forecast_Tooltip_Seeing" xml:space="preserve">
+    <value>**الرؤية (الاستقرار الجوي):** تقيس مقدار تشويه اضطراب الهواء للصورة. تُعبّر عنها بالثواني القوسية ("). تعني القيمة المنخفضة (&lt; 1.0") هواءً هادئاً وصوراً حادة، وهي مثالية للكواكب والقمر والنجوم المزدوجة عند تكبيرات عالية. تجعل القيمة المرتفعة (&gt; 2.0") الأجرام تبدو كأنها تغلي أو ضبابية.</value>
+  </data>
+  <data name="Forecast_Tooltip_Transparency" xml:space="preserve">
+    <value>**الشفافية (صفاء السماء):** تقيس كمية الضوء التي تعبر الغلاف الجوي دون أن تحجبها الرطوبة أو الغبار أو السحب الرقيقة. تُقاس بالأقدار المفقودة لكل كتلة هوائية. تشير القيمة المنخفضة (&lt; 0.4 mag) إلى سماء صافية ومظلمة، ضرورية للأجرام الخافتة في السماء العميقة مثل المجرات والسدم.</value>
+  </data>
+  <data name="Forecast_OpticalDataUnavailable" xml:space="preserve">
+    <value>غير متاح</value>
+  </data>
+  <data name="Forecast_Suitability_Planetary_Yes" xml:space="preserve">
+    <value>مناسب للكواكب والنجوم المزدوجة</value>
+  </data>
+  <data name="Forecast_Suitability_Planetary_No" xml:space="preserve">
+    <value>ليس مثالياً للكواكب أو النجوم المزدوجة</value>
+  </data>
+  <data name="Forecast_Suitability_DeepSky_Yes" xml:space="preserve">
+    <value>مناسب لأجرام السماء العميقة</value>
+  </data>
+  <data name="Forecast_Suitability_DeepSky_No" xml:space="preserve">
+    <value>ليس مثالياً للأجرام الخافتة في السماء العميقة</value>
   </data>
 </root>

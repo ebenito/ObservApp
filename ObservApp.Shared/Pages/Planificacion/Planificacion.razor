@@ -197,7 +197,7 @@
                 </div>
 
                 <div class="plan-field">
-                    <label>@L["Plan_Seeing"]</label>
+                    <label>@L["Plan_Seeing"] <ForecastMetricTooltip TooltipKey="Forecast_Tooltip_Seeing" /></label>
                     <div class="plan-stars">
                         @for (var star = 1; star <= 5; star++)
                         {
@@ -210,7 +210,7 @@
                 </div>
 
                 <div class="plan-field">
-                    <label>@L["Plan_Transparency"]</label>
+                    <label>@L["Plan_Transparency"] <ForecastMetricTooltip TooltipKey="Forecast_Tooltip_Transparency" /></label>
                     <div class="plan-stars">
                         @for (var star = 1; star <= 5; star++)
                         {
@@ -250,7 +250,7 @@
                                         <span>@L["Forecast_Precipitation"]: @hour.PrecipitationProbability% · @hour.PrecipitationMm.ToString("0.0", CultureInfo.CurrentCulture) mm</span>
                                         <span>@L["Forecast_Wind"]: @hour.WindSpeedKmh.ToString("0", CultureInfo.CurrentCulture) km/h · @L["Forecast_Gusts"]: @hour.WindGustsKmh.ToString("0", CultureInfo.CurrentCulture) km/h</span>
                                         <span>@L["Forecast_JetStream"]: @hour.JetStreamSpeedMs.ToString("0.0", CultureInfo.CurrentCulture) m/s</span>
-                                        <span>@L["Forecast_Seeing"]/@L["Forecast_Transparency"]: @hour.SeeingIndex/5 · @hour.TransparencyIndex/5</span>
+                                        <span>@L["Forecast_Seeing"]/<span class="@(hour.SeeingSource == AstronomyMetricSource.OpenMeteo ? "plan-forecast-fallback" : string.Empty)">@(hour.SeeingArcsecRange ?? L["Forecast_OpticalDataUnavailable"].Value)</span> · @L["Forecast_Transparency"]/<span class="@(hour.TransparencySource == AstronomyMetricSource.OpenMeteo ? "plan-forecast-fallback" : string.Empty)">@(hour.TransparencyExtinctionRange is null ? L["Forecast_OpticalDataUnavailable"].Value : $"{hour.TransparencyExtinctionRange} mag")</span></span>
                                         <span>@L["Forecast_DewRisk"]: @(hour.HasDewRisk ? L["Forecast_DewRisk_Yes"] : L["Forecast_DewRisk_No"])</span>
                                         <span>@L["Forecast_Quality"]: @hour.AstronomyQualityScore%</span>
                                     </div>
@@ -1005,8 +1005,15 @@
 
             if (!_seeingTransparencyManuallyOverridden)
             {
-                _session.Seeing = ObservationSession.NormalizeConditionValue(nearestHour.SeeingIndex);
-                _session.Transparency = ObservationSession.NormalizeConditionValue(nearestHour.TransparencyIndex);
+                if (nearestHour.SeeingIndex > 0)
+                {
+                    _session.Seeing = ObservationSession.NormalizeConditionValue(nearestHour.SeeingIndex);
+                }
+
+                if (nearestHour.TransparencyIndex > 0)
+                {
+                    _session.Transparency = ObservationSession.NormalizeConditionValue(nearestHour.TransparencyIndex);
+                }
             }
 
             var localHourText = nearestHour.TimeUtc.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture);

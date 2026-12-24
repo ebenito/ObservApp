@@ -28,6 +28,4 @@ public sealed class OpenMeteoHourlyDto
 	[JsonPropertyName("wind_gusts_10m")] public List<double?> WindGusts10m { get; set; } = [];
 	[JsonPropertyName("wind_speed_300hPa")] public List<double?> WindSpeed300hPa { get; set; } = [];
 	[JsonPropertyName("wind_speed_250hPa")] public List<double?> WindSpeed250hPa { get; set; } = [];
-	[JsonPropertyName("cape")] public List<double?> Cape { get; set; } = [];
-	[JsonPropertyName("lifted_index")] public List<double?> LiftedIndex { get; set; } = [];
 }

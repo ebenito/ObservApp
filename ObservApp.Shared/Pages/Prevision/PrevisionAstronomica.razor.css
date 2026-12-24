@@ -149,6 +149,70 @@
     background: rgba(231, 111, 81, 0.14);
 }
 
+.forecast-suitability {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: 6px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+.forecast-suitability--yes {
+    color: var(--obs-aurora);
+}
+
+.forecast-suitability--no {
+    color: var(--obs-mars);
+}
+
+.forecast-optical-value--fallback {
+    color: #d8b4fe;
+    font-weight: 700;
+}
+
+.forecast-source-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 10px;
+    color: var(--obs-comet);
+    font-size: .76rem;
+}
+
+.forecast-source-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.forecast-source-legend-title {
+    font-weight: 700;
+    color: var(--obs-moon);
+}
+
+.forecast-source-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 3px;
+    flex: 0 0 12px;
+}
+
+.forecast-source-swatch--7timer {
+    background: var(--obs-moon);
+}
+
+.forecast-source-swatch--open-meteo {
+    background: #d8b4fe;
+}
+
 @media (max-width: 980px) {
     .forecast-location-body {
         grid-template-columns: repeat(2, minmax(0, 1fr));
