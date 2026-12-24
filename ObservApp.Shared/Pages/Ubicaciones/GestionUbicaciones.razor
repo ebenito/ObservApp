@@ -297,7 +297,6 @@
     {
         _gpsLoading = true;
         _gpsError = null;
-        StateHasChanged();
         try
         {
             var loc = await GeoService.GetCurrentLocationAsync(highAccuracy: true);
@@ -327,7 +326,6 @@
         finally
         {
             _gpsLoading = false;
-            StateHasChanged();
         }
     }
     private async Task OnSearchKeyUp(KeyboardEventArgs e)
@@ -343,7 +341,6 @@
         _searchLoading = true;
         _hasSearched = true;
         _searchResults = null;
-        StateHasChanged();
         try
         {
             var url = $"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(_searchQuery)}&format=json&limit=5";
@@ -363,7 +360,6 @@
         finally
         {
             _searchLoading = false;
-            StateHasChanged();
         }
     }
     private async Task SelectSearchResult(NominatimResult result)

@@ -275,13 +275,11 @@
     {
         _gpsLoading = true;
         _gpsError   = null;
-        StateHasChanged();
 
         await LocationState.SetGpsLocationAsync();
         _gpsError = LocationState.LastError;
 
         _gpsLoading = false;
-        StateHasChanged();
     }
 
     private async Task OnFavLocationSelected(string val)

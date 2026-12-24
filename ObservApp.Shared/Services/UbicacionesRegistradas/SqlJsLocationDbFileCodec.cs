@@ -30,7 +30,10 @@ public class SqlJsLocationDbFileCodec : ILocationDbFileCodec
 			return new LocationDbReadResult(LocationDbReadStatus.NotSqlite, Array.Empty<LegacyLocationEntry>());
 		}
 
+		// BL0016: sin try/catch a propósito; Mapa.razor captura la excepción y muestra el error localizado.
+#pragma warning disable BL0016
 		var result = await _js.InvokeAsync<JsReadResult>("observApp.locationDb.read", fileBytes);
+#pragma warning restore BL0016
 
 		return result.Error switch
 		{
@@ -40,8 +43,11 @@ public class SqlJsLocationDbFileCodec : ILocationDbFileCodec
 		};
 	}
 
+	// BL0016: sin try/catch a propósito; Mapa.razor captura la excepción y muestra el error localizado.
+#pragma warning disable BL0016
 	public async Task<byte[]> WriteAsync(IReadOnlyList<LegacyLocationEntry> rows) =>
 		await _js.InvokeAsync<byte[]>("observApp.locationDb.write", rows);
+#pragma warning restore BL0016
 
 	private sealed class JsReadResult
 	{
