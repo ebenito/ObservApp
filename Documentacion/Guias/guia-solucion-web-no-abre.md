@@ -237,4 +237,4 @@ Si después de todos estos pasos la versión web sigue sin abrirse:
 1. Verificar los logs de Visual Studio en la ventana de Salida
 2. Revisar si hay excepciones en la consola del navegador (F12)
 3. Comprobar que no hay firewall bloqueando localhost
-4. Verificar que .NET 10 SDK está correctamente instalado: `dotnet --version`
+4. Verificar que .NET 11 SDK está correctamente instalado: `dotnet --version`

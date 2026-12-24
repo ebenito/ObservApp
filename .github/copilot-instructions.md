@@ -7,7 +7,7 @@
 
 ## 1. Qué es este proyecto
 
-App de astronomía multiplataforma (.NET 10, MAUI Blazor Hybrid + Blazor WASM).  
+App de astronomía multiplataforma (.NET 11, MAUI Blazor Hybrid + Blazor WASM).  
 Toda la UI vive en `ObservApp.Shared` (Razor Class Library). Los hosts MAUI (`ObservApp`) y Web (`ObservApp.Web` + `ObservApp.Web.Client`) solo aportan implementaciones de servicios dependientes de plataforma.
 
 ---

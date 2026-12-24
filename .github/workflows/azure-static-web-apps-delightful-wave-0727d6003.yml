@@ -45,10 +45,10 @@ jobs:
           echo "Tags available:"
           git tag -l || true
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -165,13 +165,13 @@ jobs:
           fi
 
       - name: Restore Web Client
-        run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net10.0
+        run: dotnet restore ObservApp.Web.Client/ObservApp.Web.Client.csproj -p:TargetFramework=net11.0
 
-      - name: Restore Shared quality gate (net10.0)
-        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 --no-cache
+      - name: Restore Shared quality gate (net11.0)
+        run: dotnet restore ObservApp.Shared/ObservApp.Shared.csproj -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 --no-cache
 
-      - name: API and nullable quality gate (net10.0)
-        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release -p:TargetFramework=net10.0 -p:TargetFrameworks=net10.0 -warnaserror:CS0618,CS8602 --no-restore
+      - name: API and nullable quality gate (net11.0)
+        run: dotnet build ObservApp.Shared/ObservApp.Shared.csproj --configuration Release -p:TargetFramework=net11.0 -p:TargetFrameworks=net11.0 -warnaserror:CS0618,CS8602 --no-restore
 
       - name: Publish Blazor WASM standalone
         shell: bash
@@ -182,7 +182,7 @@ jobs:
             --configuration Release \
             --output ./publish/web \
             --no-restore \
-            -p:TargetFramework=net10.0 \
+            -p:TargetFramework=net11.0 \
             -p:DefineConstants=STANDALONE_WASM \
             -p:DebuggerSupport=false \
             -p:CopyOutputSymbolsToPublishDirectory=false \

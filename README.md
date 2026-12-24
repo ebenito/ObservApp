@@ -1,6 +1,6 @@
 # 🔭 ObservApp
 
-**Aplicación multiplataforma para astrofotografía y observación astronómica visual**, construida con **.NET 10**, **.NET MAUI** y **Blazor WebAssembly**.
+**Aplicación multiplataforma para astrofotografía y observación astronómica visual**, construida con **.NET 11**, **.NET MAUI** y **Blazor WebAssembly**.
 
 Disponible como app nativa (Android y Windows) y como aplicación web progresiva, compartiendo toda la lógica y componentes UI gracias a una arquitectura de proyecto compartido con abstracción de plataforma mediante inyección de dependencias.
 
@@ -124,15 +124,15 @@ El idioma se persiste automáticamente: en web mediante `localStorage`, en MAUI 
 |---|---|---|
 | **.NET** | 10 | Framework base |
 | **.NET MAUI** | 10 | App nativa Android / Windows |
-| **Blazor WebAssembly** | .NET 10 | App web interactiva (cliente) |
-| **Blazor SSR** | .NET 10 | Host web con renderizado en servidor |
+| **Blazor WebAssembly** | .NET 11 | App web interactiva (cliente) |
+| **Blazor SSR** | .NET 11 | Host web con renderizado en servidor |
 | **CommunityToolkit.Mvvm** | 8.4.0 | ViewModels con source generators |
 | **Syncfusion Blazor** | Última | Componentes UI avanzados |
 | **Leaflet.js** | Última | Mapas interactivos para ubicaciones |
 | **CosineKitty.AstronomyEngine** | Última | Cálculos astronómicos offline precisos |
 | **Open-Meteo Forecast/Elevation** | API pública | Meteorología horaria, elevación y fallback óptico |
 | **7Timer! ASTRO** | API pública | Seeing, transparencia y estabilidad atmosférica en bloques de 3 h |
-| **JSInterop** | .NET 10 | Acceso a APIs del navegador desde .NET |
+| **JSInterop** | .NET 11 | Acceso a APIs del navegador desde .NET |
 | **Supabase** | 1.6.0 | Backend serverless: autenticación y BD PostgreSQL |
 | **GitVersion** | 6.0.0 | Versionado automático basado en tags Git |
 
@@ -291,7 +291,7 @@ dotnet watch run --launch-profile https
 
 **Versión MAUI (Android):**
 ```powershell
-dotnet build ObservApp -f net10.0-android
+dotnet build ObservApp -f net11.0-android
 # Luego desplegar desde Visual Studio al emulador o dispositivo
 ```
 
@@ -315,7 +315,7 @@ dotnet build ObservApp -f net10.0-android
 
 ### Requisitos previos
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [Visual Studio 2026](https://visualstudio.microsoft.com/) con las cargas de trabajo:
   - **.NET MAUI** (para la app nativa)
   - **ASP.NET y desarrollo web** (para la app web)
