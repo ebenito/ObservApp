@@ -85,7 +85,7 @@
       <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="11.0.20" />
       <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
       <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
-      <PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
+      <PackageReference Include="Plugin.Maui.Audio" Version="5.1.0" />
 
       <!-- Supabase — nombre correcto del paquete desde v1.x -->
       <PackageReference Include="Supabase" Version="8.19.0" />
